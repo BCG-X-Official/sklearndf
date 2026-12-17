@@ -14,6 +14,14 @@ Release Notes
 `scikit-learn 1.7 <https://scikit-learn.org/1.7>`_, and drops support for
 *scikit-learn* |nbsp| 1.2 and earlier, and Python |nbsp| 3.8 and earlier.
 
+2.4.3
+~~~~~
+
+- API: limit *gamma-pytools* to versions below 3.1, since *pytools* |nbsp| 3.1 removes
+  ``AllTracker`` and is not compatible with *sklearndf* |nbsp| 2.4;
+  *sklearndf* |nbsp| 2.5 supports *pytools* |nbsp| 3.1
+
+
 2.4.2
 ~~~~~
 
