@@ -60,7 +60,7 @@ tests:
           then:
             - typing_inspect ${{ env.get('FACET_V_TYPING_INSPECT') }}
     script:
-      - conda list
+      - pip list
       - python -c 'import sklearndf; import os; assert sklearndf.__version__ == os.environ["PKG_VERSION"]'
       - cd "${FACET_PATH}/sklearndf"
       - pytest -vs test
