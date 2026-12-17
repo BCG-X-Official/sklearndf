@@ -60,10 +60,14 @@ tests:
           then:
             - typing_inspect ${{ env.get('FACET_V_TYPING_INSPECT') }}
     script:
-      - pip list
-      - python -c 'import sklearndf; import os; assert sklearndf.__version__ == os.environ["PKG_VERSION"]'
-      - cd "${FACET_PATH}/sklearndf"
-      - pytest -vs test
+      # the test environment is isolated, so pass on the path to the source tree
+      env:
+        FACET_PATH: ${{ env.get('FACET_PATH') }}
+      content:
+        - pip list
+        - python -c 'import sklearndf; import os; assert sklearndf.__version__ == os.environ["PKG_VERSION"]'
+        - cd "${FACET_PATH}/sklearndf"
+        - pytest -vs test
 
 about:
   license: OSL-2.0
