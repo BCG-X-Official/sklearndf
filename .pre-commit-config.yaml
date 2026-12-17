@@ -42,4 +42,4 @@ repos:
         language_version: python310
         additional_dependencies:
           - numpy~=2.2
-          - gamma-pytools~=3.0
+          - gamma-pytools>=3.0,<3.1a
