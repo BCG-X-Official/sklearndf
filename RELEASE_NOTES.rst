@@ -17,6 +17,8 @@ Release Notes
 2.4.3
 ~~~~~
 
+- API: limit *pandas* to versions below 3, since the string dtype changes in
+  *pandas* |nbsp| 3 are not handled by *sklearndf* |nbsp| 2.4
 - API: limit *gamma-pytools* to versions below 3.1, since *pytools* |nbsp| 3.1 removes
   ``AllTracker`` and is not compatible with *sklearndf* |nbsp| 2.4;
   *sklearndf* |nbsp| 2.5 supports *pytools* |nbsp| 3.1
