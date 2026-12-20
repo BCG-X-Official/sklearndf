@@ -4,14 +4,13 @@ Estimator adapter classes to handle numpy arrays in meta-estimators.
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
-from scipy import sparse
-
 from pytools.api import inheritdoc, subsdoc
+from scipy import sparse
 
 from sklearndf import (
     ClassifierDF,
@@ -28,8 +27,8 @@ __all__ = [
     "ClassifierNPDF",
     "EstimatorNPDF",
     "LearnerNPDF",
-    "SupervisedLearnerNPDF",
     "RegressorNPDF",
+    "SupervisedLearnerNPDF",
     "TransformerNPDF",
 ]
 
@@ -94,11 +93,11 @@ class EstimatorNPDF(
         return self.delegate.is_fitted
 
     def fit(
-        self: T_EstimatorNPDF,
+        self,
         X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
         y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
-    ) -> T_EstimatorNPDF:
+    ) -> Self:
         """[see superclass]"""
         self.delegate.fit(
             self._ensure_X_frame(X), self._ensure_y_series_or_frame(y), **fit_params
@@ -130,34 +129,30 @@ class EstimatorNPDF(
                     f"expected column name {column_names[0]} but got {X.name}"
                 )
             return X.to_frame()
-        elif isinstance(X, pd.DataFrame):
+        if isinstance(X, pd.DataFrame):
             if column_names and X.columns.to_list() != column_names:
                 raise ValueError(
                     f"expected column names {column_names} "
                     f"but got {X.columns.to_list()}"
                 )
             return X
-        else:
-            try:
-                ndim = X.ndim
-            except AttributeError:
-                raise TypeError(
-                    f"expected numpy array, sparse matrix, pandas series or data frame "
-                    f"but got a {type(X).__name__}"
+        try:
+            ndim = X.ndim
+        except AttributeError:
+            raise TypeError(
+                f"expected numpy array, sparse matrix, pandas series or data frame "
+                f"but got a {type(X).__name__}"
+            )
+        if ndim != 2:
+            raise TypeError(f"expected 2-dimensional array but got {ndim} dimensions")
+        if column_names is not None:
+            if X.shape[1] != len(column_names):
+                raise ValueError(
+                    f"expected {len(column_names)} columns but got {X.shape[1]}"
                 )
-            if ndim != 2:
-                raise TypeError(
-                    f"expected 2-dimensional array but got {ndim} dimensions"
-                )
-            if column_names is not None:
-                if X.shape[1] != len(column_names):
-                    raise ValueError(
-                        f"expected {len(column_names)} columns but got {X.shape[1]}"
-                    )
-            if isinstance(X, sparse.spmatrix):
-                return pd.DataFrame.sparse.from_spmatrix(X, columns=column_names)
-            else:
-                return pd.DataFrame(X, columns=column_names)
+        if isinstance(X, sparse.spmatrix):
+            return pd.DataFrame.sparse.from_spmatrix(X, columns=column_names)
+        return pd.DataFrame(X, columns=column_names)
 
     @staticmethod
     def _ensure_y_series_or_frame(
@@ -166,14 +161,12 @@ class EstimatorNPDF(
         if isinstance(y, np.ndarray):
             if y.ndim == 1:
                 return pd.Series(y)
-            elif y.ndim == 2:
+            if y.ndim == 2:
                 return pd.DataFrame(y)
-            else:
-                raise TypeError(
-                    f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
-                )
-        else:
-            return y
+            raise TypeError(
+                f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
+            )
+        return y
 
 
 # noinspection PyPep8Naming

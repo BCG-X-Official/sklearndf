@@ -72,7 +72,6 @@ def iterate_classes(
     excluding: str | Iterable[str] | None = None,
 ) -> list[type[EstimatorWrapperDF[BaseEstimator]]]:
     """Helper to return all classes with matching name from Python module(s)"""
-
     if not isinstance(from_modules, Iterable):
         from_modules = (from_modules,)
 
@@ -102,7 +101,6 @@ def get_sklearndf_wrapper_class(
 
 def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
     """Check if transformers & learners raise NotFittedError"""
-
     test_x = pd.DataFrame(data=list(range(10)))
 
     def check_sklearndf_call(
@@ -132,8 +130,8 @@ def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
                 assert repr(sklearndf_exception) == repr(sklearn_exception), (
                     "sklearndf raised a different error as sklearn"
                     f" for {_estimator.__class__.__name__}:\n"
-                    f"sklearndf: {repr(sklearndf_exception)} \n"
-                    f"sklearn:   {repr(sklearn_exception)}"
+                    f"sklearndf: {sklearndf_exception!r} \n"
+                    f"sklearn:   {sklearn_exception!r}"
                 )
 
     if isinstance(estimator, LearnerDF):

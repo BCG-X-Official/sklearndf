@@ -9,14 +9,13 @@ import pytest
 import scipy.sparse as sp
 import sklearn
 from numpy.testing import assert_array_equal
+from pytools.expression import freeze, make_expression
+from pytools.expression.atomic import Id
 from sklearn.base import BaseEstimator, is_classifier
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
 from sklearn.utils import estimator_html_repr
-
-from pytools.expression import freeze, make_expression
-from pytools.expression.atomic import Id
 
 from sklearndf import __sklearn_1_6__, __sklearn_version__
 from sklearndf.classification import SVCDF, DecisionTreeClassifierDF
@@ -203,7 +202,6 @@ def test_html_repr() -> None:
     finally:
         # reset the display config to its original value
         sklearn.set_config(display=display_original)
-        pass
 
 
 def test_get_params() -> None:

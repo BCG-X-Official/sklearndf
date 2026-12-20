@@ -113,8 +113,7 @@ class NumpyTransformerWrapperDF(
                 ]
             ).tocsr()
 
-        else:
-            return df.values
+        return df.values
 
     def _get_sparse_threshold(self) -> float:
         # return the density below which _frame_or_series_to_array will
@@ -251,7 +250,7 @@ class NComponentsDimensionalityReductionWrapperDF(
     @property
     def _n_components_(self) -> int:
         return cast(
-            int,
+            "int",
             getattr(
                 self.native_estimator,
                 NComponentsDimensionalityReductionWrapperDF._ATTR_N_COMPONENTS,
@@ -269,7 +268,7 @@ class PCAWrapperDF(NComponentsDimensionalityReductionWrapperDF[PCA]):
 
     @property
     def _n_components_(self) -> int:
-        return cast(int, self._native_estimator.n_components_)
+        return cast("int", self._native_estimator.n_components_)
 
 
 class ComponentsDimensionalityReductionWrapperDF(
@@ -357,15 +356,13 @@ class ColumnTransformerSparseFrames(
                 stacked = hstack_frames(Xs)
             self.sparse_output_ = is_sparse_frame(stacked)
             return stacked
-        else:
-            if n_samples is None:
-                # Do not pass n_samples if we did not receive it, for backwards
-                # compatibility
-                # noinspection PyArgumentList
-                return super()._hstack(Xs)
-            else:
-                # Only pass n_samples if we receive it
-                return super()._hstack(Xs, n_samples=n_samples)
+        if n_samples is None:
+            # Do not pass n_samples if we did not receive it, for backwards
+            # compatibility
+            # noinspection PyArgumentList
+            return super()._hstack(Xs)
+        # Only pass n_samples if we receive it
+        return super()._hstack(Xs, n_samples=n_samples)
 
 
 class ColumnTransformerWrapperDF(
@@ -425,7 +422,6 @@ class ColumnTransformerWrapperDF(
         :return: the series with index the column names of the output dataframe and
         values the corresponding input column names.
         """
-
         # If True, get_feature_names_out will prefix all feature names with the name of
         # the transformer that generated that feature
         verbose_feature_names_out: bool = getattr(
@@ -509,11 +505,8 @@ class ImputerWrapperDF(
             stats: npt.NDArray[Any],
         ) -> list[bool] | npt.NDArray[np.bool_]:
             if issubclass(stats.dtype.type, float):
-                return cast(npt.NDArray[np.bool_], np.isnan(stats))
-            else:
-                return [
-                    x is None or (isinstance(x, float) and np.isnan(x)) for x in stats
-                ]
+                return cast("npt.NDArray[np.bool_]", np.isnan(stats))
+            return [x is None or (isinstance(x, float) and np.isnan(x)) for x in stats]
 
         # implementation for SimpleImputer
         if hasattr(delegate_estimator, "statistics_"):
@@ -547,8 +540,7 @@ class ImputerWrapperDF(
             return pd.concat(
                 [features_original, missing_indicator.feature_names_original_]
             )
-        else:
-            return features_original
+        return features_original
 
 
 class MissingIndicatorWrapperDF(
@@ -576,7 +568,7 @@ class IsomapWrapperDF(BaseMultiOutputWrapperDF[Isomap], metaclass=ABCMeta):
 
     @property
     def _n_components_(self) -> int:
-        return cast(int, self.native_estimator.embedding_.shape[1])
+        return cast("int", self.native_estimator.embedding_.shape[1])
 
 
 class AdditiveChi2SamplerWrapperDF(
@@ -590,7 +582,7 @@ class AdditiveChi2SamplerWrapperDF(
     def _n_components_(self) -> int:
         assert self._features_in is not None, "estimator is fitted"
         return len(self._features_in) * (
-            2 * cast(int, self.native_estimator.sample_steps) + 1
+            2 * cast("int", self.native_estimator.sample_steps) + 1
         )
 
 
@@ -632,12 +624,12 @@ class OneHotEncoderWrapperDF(TransformerWrapperDF[OneHotEncoder], metaclass=ABCM
             drop = self.drop
             if drop is None:
                 return
-            elif isinstance(drop, str):
+            if isinstance(drop, str):
                 if drop == "first":
                     # drop one category for all features
                     n -= 1
                     return
-                elif drop == "if_binary":
+                if drop == "if_binary":
                     # drop one category only for binary features
                     n[n == 2] = 1
                     return
@@ -716,15 +708,14 @@ class KBinsDiscretizerWrapperDF(
 
             return pd.Series(index=features_out, data=features_in)
 
-        elif self.native_estimator.encode == "ordinal":
+        if self.native_estimator.encode == "ordinal":
             return pd.Series(
                 index=self.feature_names_in_.astype(str) + "_bin",
                 data=self.feature_names_in_,
             )
-        else:
-            raise ValueError(
-                f"unexpected value for property encode={self.native_estimator.encode}"
-            )
+        raise ValueError(
+            f"unexpected value for property encode={self.native_estimator.encode}"
+        )
 
 
 class EmbeddingWrapperDF(
@@ -739,7 +730,7 @@ class EmbeddingWrapperDF(
     """
 
     def _get_n_outputs(self) -> int:
-        return cast(int, self.native_estimator.n_outputs_)
+        return cast("int", self.native_estimator.n_outputs_)
 
     @property
     def _n_components_(self) -> int:
@@ -784,7 +775,7 @@ class VectorizerWrapperDF(
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:
         assert len(X.columns) == 1
-        return cast(npt.NDArray[Any], X.iloc[:, 0].values)
+        return cast("npt.NDArray[Any]", X.iloc[:, 0].values)
 
 
 #

@@ -7,13 +7,13 @@ import pytest
 from sklearn.base import is_classifier
 from sklearn.multioutput import ClassifierChain, MultiOutputClassifier
 
-import sklearndf.classification as classification
 from sklearndf import (
     ClassifierDF,
     __sklearn_1_5__,
     __sklearn_1_6__,
     __sklearn_1_8__,
     __sklearn_version__,
+    classification,
 )
 from sklearndf.classification.wrapper import ThresholdClassifierWrapperDF
 from test.sklearndf import check_expected_not_fitted_error, iterate_classes

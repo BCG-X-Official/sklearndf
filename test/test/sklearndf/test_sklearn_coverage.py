@@ -195,7 +195,6 @@ def test_regressor_coverage(sklearn_regressor_cls: type[RegressorMixin]) -> None
 )
 def test_transformer_coverage(sklearn_transformer_cls: type[TransformerMixin]) -> None:
     """Check if each sklearn transformer has a wrapped sklearndf counterpart."""
-
     sklearn_classes: dict[type[BaseEstimator], type[EstimatorDF]] = (
         sklearn_delegate_classes(sklearndf.transformation)
     )
@@ -208,9 +207,10 @@ def test_transformer_coverage(sklearn_transformer_cls: type[TransformerMixin]) -
     argnames="sklearn_pipeline_cls", argvalues=sklearn_pipeline_classes()
 )
 def test_pipeline_coverage(sklearn_pipeline_cls: type[Pipeline]) -> None:
-    """Check if each sklearn pipeline estimator has
-    a wrapped sklearndf counterpart."""
-
+    """
+    Check if each sklearn pipeline estimator has
+    a wrapped sklearndf counterpart.
+    """
     # noinspection PyTypeChecker
     sklearn_classes = sklearn_delegate_classes(sklearndf.pipeline)
 

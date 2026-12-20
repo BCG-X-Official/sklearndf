@@ -19,12 +19,13 @@ import warnings
 from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import update_wrapper
-from typing import Any, Generic, Literal, TypeAlias, TypeVar, Union, cast
+from typing import Any, Generic, Literal, Self, TypeAlias, TypeVar, Union, cast
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
 import sklearn.utils.metaestimators as sklearn_meta
+from pytools.api import inheritdoc, public_module_prefix
 from scipy import sparse
 from sklearn.base import (
     BaseEstimator,
@@ -34,8 +35,6 @@ from sklearn.base import (
     RegressorMixin,
     TransformerMixin,
 )
-
-from pytools.api import inheritdoc, public_module_prefix
 
 from sklearndf import (
     ClassifierDF,
@@ -140,7 +139,7 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
         if native is None:
             return cls
 
-        wrapper_cls = cast(type[EstimatorWrapperDF[T_NativeEstimator]], cls)
+        wrapper_cls = cast("type[EstimatorWrapperDF[T_NativeEstimator]]", cls)
 
         if not issubclass(native, wrapper_cls.__native_base_class__):
             raise TypeError(
@@ -154,7 +153,7 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
         wrapper_cls.__signature__ = inspect.signature(native)
         wrapper_init = _make_init(wrapper_cls)
         wrapper_init.__signature__ = inspect.signature(native.__init__)  # type: ignore
-        setattr(wrapper_cls, "__init__", wrapper_init)
+        wrapper_cls.__init__ = wrapper_init  # type: ignore[method-assign]
         wrapper_module = namespace["__module__"]
 
         _mirror_attributes(
@@ -188,7 +187,7 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
 def _make_init(cls: type) -> Callable[..., None]:
     def __init__(self: type, *args: Any, **kwargs: Any) -> None:
         """"""
-        cast(EstimatorWrapperDF, super(cls, self)).__init__(  # type: ignore
+        cast("EstimatorWrapperDF", super(cls, self)).__init__(  # type: ignore
             *args, **kwargs
         )
 
@@ -231,8 +230,8 @@ class EstimatorWrapperDF(
 
         # check if a fitted estimator was passed by class method is_fitted
         fitted_delegate_context = cast(
-            tuple[T_NativeEstimator, pd.Index, list[str] | None] | None,
-            kwargs.get(EstimatorWrapperDF.__ARG_FITTED_DELEGATE_CONTEXT, None),
+            "tuple[T_NativeEstimator, pd.Index, list[str] | None] | None",
+            kwargs.get(EstimatorWrapperDF.__ARG_FITTED_DELEGATE_CONTEXT),
         )
 
         _native_estimator: T_NativeEstimator
@@ -253,9 +252,7 @@ class EstimatorWrapperDF(
 
         self._validate_delegate_estimator()
 
-    def __new__(
-        cls: type[T_EstimatorWrapperDF], *args: Any, **kwargs: Any
-    ) -> T_EstimatorWrapperDF:
+    def __new__(cls, *args: Any, **kwargs: Any) -> Self:
         try:
             cls.__wrapped__
         except AttributeError:
@@ -264,7 +261,7 @@ class EstimatorWrapperDF(
                 "need to specify class argument 'native' in class definition"
             )
         else:
-            return cast(T_EstimatorWrapperDF, super().__new__(cls))
+            return cast("Self", super().__new__(cls))
 
     @property
     def is_fitted(self) -> bool:
@@ -342,7 +339,7 @@ class EstimatorWrapperDF(
     def _estimator_type(self) -> str | None:
         try:
             # noinspection PyProtectedMember
-            return cast(str, self.native_estimator._estimator_type)
+            return cast("str", self.native_estimator._estimator_type)
         except AttributeError:
             return None
 
@@ -353,11 +350,11 @@ class EstimatorWrapperDF(
 
     @classmethod
     def from_fitted(
-        cls: type[T_EstimatorWrapperDF],
+        cls,
         estimator: T_NativeEstimator,
         features_in: pd.Index,
         output_names: list[str] | None = None,
-    ) -> T_EstimatorWrapperDF:
+    ) -> Self:
         """
         Make a new wrapped DF estimator, delegating to a given native estimator that
         has already been fitted.
@@ -367,7 +364,6 @@ class EstimatorWrapperDF(
         :param output_names: the number of outputs in y used for fitting the estimator
         :return: the wrapped data frame estimator
         """
-
         return cls(
             **{
                 EstimatorWrapperDF.__ARG_FITTED_DELEGATE_CONTEXT: (
@@ -380,22 +376,21 @@ class EstimatorWrapperDF(
 
     def get_params(self, deep: bool = True) -> Mapping[str, Any]:
         """[see superclass]"""
-        return cast(Mapping[str, Any], self._native_estimator.get_params(deep=deep))
+        return cast("Mapping[str, Any]", self._native_estimator.get_params(deep=deep))
 
-    def set_params(self: T_EstimatorWrapperDF, **params: Any) -> T_EstimatorWrapperDF:
+    def set_params(self, **params: Any) -> Self:
         """[see superclass]"""
         self._native_estimator.set_params(**params)
         return self
 
     # noinspection PyPep8Naming
     def fit(
-        self: T_EstimatorWrapperDF,
+        self,
         X: pd.DataFrame | pd.Series,
         y: pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
-    ) -> T_EstimatorWrapperDF:
+    ) -> Self:
         """[see superclass]"""
-
         self._reset_fit()
 
         try:
@@ -434,7 +429,7 @@ class EstimatorWrapperDF(
     ) -> T_NativeEstimator:
         # noinspection PyUnresolvedReferences
         return cast(
-            T_NativeEstimator,
+            "T_NativeEstimator",
             self._native_estimator.fit(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -570,8 +565,7 @@ class EstimatorWrapperDF(
         features_in = self._get_features_in()
         if X.columns.is_(features_in):
             return X
-        else:
-            return X.reindex(columns=features_in, copy=False)
+        return X.reindex(columns=features_in, copy=False)
 
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(
@@ -759,8 +753,7 @@ class TransformerWrapperDF(
         if inverse:
             # when doing an inverse transform, we need X as a numpy array
             return x_adjusted.values
-        else:
-            return self._adjust_X_type_for_delegate(x_adjusted)
+        return self._adjust_X_type_for_delegate(x_adjusted)
 
     # noinspection PyPep8Naming
     def _adjust_X_columns_for_delegate(
@@ -773,10 +766,8 @@ class TransformerWrapperDF(
             features_out = self.feature_names_out_
             if X.columns.is_(features_out):
                 return X
-            else:
-                return X.reindex(columns=features_out, copy=False)
-        else:
-            return super()._adjust_X_columns_for_delegate(X)
+            return X.reindex(columns=features_out, copy=False)
+        return super()._adjust_X_columns_for_delegate(X)
 
     @staticmethod
     def _transformed_to_df(
@@ -795,19 +786,18 @@ class TransformerWrapperDF(
                 expected_index=index,
             )
             return transformed
-        elif isinstance(transformed, sparse.spmatrix):
+        if isinstance(transformed, sparse.spmatrix):
             return pd.DataFrame.sparse.from_spmatrix(
                 data=transformed, index=index, columns=columns
             )
-        else:
-            return pd.DataFrame(data=transformed, index=index, columns=columns)
+        return pd.DataFrame(data=transformed, index=index, columns=columns)
 
     # noinspection PyPep8Naming
     def _transform(
         self, X: pd.DataFrame
     ) -> npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame:
         return cast(
-            npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame,
+            "npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame",
             self.native_estimator.transform(self._prepare_X_for_delegate(X)),
         )
 
@@ -816,7 +806,7 @@ class TransformerWrapperDF(
         self, X: pd.DataFrame, y: pd.Series | None, **fit_params: Any
     ) -> npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame:
         return cast(
-            npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame,
+            "npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame",
             self.native_estimator.fit_transform(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -828,7 +818,7 @@ class TransformerWrapperDF(
     def _inverse_transform(self, X: pd.DataFrame) -> npt.NDArray[Any]:
         try:
             inverse_transform_fn = cast(
-                Callable[[npt.NDArray[Any]], npt.NDArray[Any]],
+                "Callable[[npt.NDArray[Any]], npt.NDArray[Any]]",
                 self.native_estimator.inverse_transform,
             )
         except AttributeError:
@@ -913,9 +903,9 @@ class LearnerWrapperDF(
 
         if isinstance(y, pd.Series):
             return y.rename(outputs[0])
-        elif isinstance(y, pd.DataFrame):
+        if isinstance(y, pd.DataFrame):
             return y.set_axis(outputs, axis=1)
-        elif isinstance(y, np.ndarray):
+        if isinstance(y, np.ndarray):
             if len(y) == len(X):
                 # predictions are usually provided as a numpy array the same length as X
                 if y.ndim == 1:
@@ -962,7 +952,7 @@ class SupervisedLearnerWrapperDF(
             raise TypeError("arg sample_weight must be None or a Series")
 
         return cast(
-            float,
+            "float",
             self.native_estimator.score(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -1012,7 +1002,7 @@ class ClassifierWrapperDF(
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         return cast(
-            npt.NDArray[Any] | list[npt.NDArray[Any]],
+            "npt.NDArray[Any] | list[npt.NDArray[Any]]",
             self._native_estimator.classes_,
         )
 
@@ -1021,7 +1011,6 @@ class ClassifierWrapperDF(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
         """[see superclass]"""
-
         self._ensure_delegate_method("predict_proba")
 
         X, _ = self._validate_parameter_types(X, None)
@@ -1039,7 +1028,6 @@ class ClassifierWrapperDF(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
         """[see superclass]"""
-
         self._ensure_delegate_method("predict_log_proba")
 
         X, _ = self._validate_parameter_types(X, None)
@@ -1057,7 +1045,6 @@ class ClassifierWrapperDF(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
         """[see superclass]"""
-
         self._ensure_delegate_method("decision_function")
 
         X, _ = self._validate_parameter_types(X, None)
@@ -1094,7 +1081,7 @@ class ClassifierWrapperDF(
         if isinstance(prediction, pd.DataFrame):
             return prediction.set_axis(classes, axis=1)
 
-        elif isinstance(prediction, np.ndarray):
+        if isinstance(prediction, np.ndarray):
             if len(prediction) == len(X):
                 # predictions of probabilities are usually provided as a NumPy array
                 # the same length as X
@@ -1102,7 +1089,7 @@ class ClassifierWrapperDF(
                     # for a binary classifier, we get a series with probabilities
                     # for the second class
                     return pd.Series(data=prediction, index=X.index, name=classes[1])
-                elif prediction.ndim == 2:
+                if prediction.ndim == 2:
                     # for a multi-class classifiers, we get a two-dimensional NumPy
                     # array with probabilities for each class
                     return pd.DataFrame(data=prediction, index=X.index, columns=classes)
@@ -1111,10 +1098,9 @@ class ClassifierWrapperDF(
                 f"{prediction.shape}"
             )
 
-        else:
-            raise TypeError(
-                f"unexpected type or prediction result: {type(prediction).__name__}"
-            )
+        raise TypeError(
+            f"unexpected type or prediction result: {type(prediction).__name__}"
+        )
 
     # noinspection PyPep8Naming
     def score(
@@ -1163,7 +1149,6 @@ class ClusterWrapperDF(
         **fit_predict_params: Any,
     ) -> pd.Series | pd.DataFrame:
         """[see superclass]"""
-
         self._reset_fit()
 
         try:
@@ -1278,14 +1263,14 @@ class MetaEstimatorWrapperDF(
                 f"meta-estimator of type {type(self).__name__} does not have "
                 f"attribute {self._ATTR_ESTIMATOR} or {self._ATTR_BASE_ESTIMATOR}"
             )
-        df_wrapper = cast(BaseLearner, self._df_wrapper)
+        df_wrapper = cast("BaseLearner", self._df_wrapper)
         if df_wrapper is None:
             # we had initialized with a native estimator, so return it as is
-            return cast(BaseLearner, estimator)
-        elif self.is_fitted:
+            return cast("BaseLearner", estimator)
+        if self.is_fitted:
             return type(
                 cast(
-                    EstimatorWrapperDF[RegressorMixin | ClassifierMixin],
+                    "EstimatorWrapperDF[RegressorMixin | ClassifierMixin]",
                     df_wrapper,
                 )
             ).from_fitted(
@@ -1293,8 +1278,7 @@ class MetaEstimatorWrapperDF(
                 features_in=self.feature_names_in_,
                 output_names=self.output_names_,
             )
-        else:
-            return df_wrapper
+        return df_wrapper
 
     @property
     def estimators(self) -> Sequence[tuple[str, BaseLearner]]:
@@ -1317,7 +1301,7 @@ class MetaEstimatorWrapperDF(
             return estimators
 
         # wrappers are None for estimators that were initialized as native estimators
-        wrappers = cast(Sequence[BaseLearner | None], df_wrapper)
+        wrappers = cast("Sequence[BaseLearner | None]", df_wrapper)
         if self.is_fitted:
             return [
                 (
@@ -1327,7 +1311,7 @@ class MetaEstimatorWrapperDF(
                         if wrapper is None
                         else type(
                             cast(
-                                EstimatorWrapperDF[RegressorMixin | ClassifierMixin],
+                                "EstimatorWrapperDF[RegressorMixin | ClassifierMixin]",
                                 wrapper,
                             )
                         ).from_fitted(
@@ -1339,11 +1323,10 @@ class MetaEstimatorWrapperDF(
                 )
                 for (name, estimator), wrapper in zip(estimators, wrappers)
             ]
-        else:
-            return [
-                (name, estimator if wrapper is None else wrapper)
-                for (name, estimator), wrapper in zip(estimators, wrappers)
-            ]
+        return [
+            (name, estimator if wrapper is None else wrapper)
+            for (name, estimator), wrapper in zip(estimators, wrappers)
+        ]
 
     def _validate_delegate_estimator(self) -> None:
         native_meta_estimator: T_NativeEstimator = self.native_estimator
@@ -1397,7 +1380,7 @@ class MetaEstimatorWrapperDF(
                 f"meta-estimator of type {type(self).__name__} must have one of "
                 f"attributes {self._ATTRS_ESTIMATOR_STR}, but none found"
             )
-        elif len(estimator_attributes) > 1:
+        if len(estimator_attributes) > 1:
             raise ValueError(
                 f"meta-estimator of type {type(self).__name__} must not have more "
                 f"than one of attributes {self._ATTRS_ESTIMATOR_STR}, "
@@ -1473,12 +1456,11 @@ def _make_alias(
             delegate_cls=delegate_cls,
             delegate_method=delegate,
         )
-    elif inspect.isdatadescriptor(delegate):
+    if inspect.isdatadescriptor(delegate):
         return _make_descriptor_alias(
             delegate_cls=delegate_cls, delegate_descriptor=delegate
         )
-    else:
-        return None
+    return None
 
 
 def _make_method_alias(
@@ -1506,10 +1488,10 @@ def _make_descriptor_alias(delegate_cls: type, delegate_descriptor: Any) -> prop
     class_name = _full_class_name(cls=delegate_cls)
     return property(
         fget=lambda self: delegate_descriptor.__get__(self._native_estimator),
-        fset=lambda self, value: cast(Callable[..., None], delegate_descriptor.__set__)(
-            self._native_estimator, value
-        ),
-        fdel=lambda self: cast(Callable[..., None], delegate_descriptor.__delete__)(
+        fset=lambda self, value: cast(
+            "Callable[..., None]", delegate_descriptor.__set__
+        )(self._native_estimator, value),
+        fdel=lambda self: cast("Callable[..., None]", delegate_descriptor.__delete__)(
             self._native_estimator
         ),
         doc=f"See documentation of :class:`{class_name}`.",
@@ -1523,7 +1505,7 @@ def _make_forwarder(delegate_method: T_Callable) -> T_Callable:
     ) -> Any:
         return delegate_method(self._native_estimator, *args, **kwargs)
 
-    return cast(T_Callable, _forwarder)
+    return cast("T_Callable", _forwarder)
 
 
 def _update_wrapper(

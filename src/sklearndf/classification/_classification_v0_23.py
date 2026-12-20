@@ -15,4 +15,4 @@ __all__: list[str] = []
 #
 
 
-# todo: add classification implementations for sklearn 0.23
+# TODO: add classification implementations for sklearn 0.23

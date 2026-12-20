@@ -4,7 +4,7 @@ Core implementation of :mod:`sklearndf.regression.wrapper`
 
 import logging
 from abc import ABCMeta
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, Generic, Self, TypeVar, cast
 
 import numpy.typing as npt
 import pandas as pd
@@ -24,9 +24,9 @@ log = logging.getLogger(__name__)
 __all__ = [
     "IsotonicRegressionWrapperDF",
     "MetaRegressorWrapperDF",
-    "RegressorTransformerWrapperDF",
-    "PartialFitRegressorWrapperDF",
     "MultiOutputRegressorWrapperDF",
+    "PartialFitRegressorWrapperDF",
+    "RegressorTransformerWrapperDF",
 ]
 
 
@@ -57,8 +57,6 @@ class MetaRegressorWrapperDF(
     :class:`sklearn.base.MetaEstimatorMixin`.
     """
 
-    pass
-
 
 class PartialFitRegressorWrapperDF(
     RegressorWrapperDF[T_NativeRegressor],
@@ -72,11 +70,11 @@ class PartialFitRegressorWrapperDF(
 
     # noinspection PyPep8Naming
     def partial_fit(
-        self: T_PartialFitRegressorWrapperDF,
+        self,
         X: pd.Series | pd.DataFrame,
         y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
-    ) -> T_PartialFitRegressorWrapperDF:
+    ) -> Self:
         """
         Perform incremental fit on a batch of samples.
 
@@ -96,13 +94,13 @@ class PartialFitRegressorWrapperDF(
 
     # noinspection PyPep8Naming
     def _partial_fit(
-        self: T_PartialFitRegressorWrapperDF,
+        self,
         X: pd.DataFrame,
         y: pd.Series | pd.DataFrame,
         **partial_fit_params: Any | None,
-    ) -> T_PartialFitRegressorWrapperDF:
+    ) -> Self:
         return cast(
-            T_PartialFitRegressorWrapperDF,
+            "Self",
             self._native_estimator.partial_fit(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -123,8 +121,6 @@ class MultiOutputRegressorWrapperDF(
     Abstract base class of DF wrappers for multi-output regressors.
     """
 
-    pass
-
 
 class RegressorTransformerWrapperDF(
     RegressorWrapperDF[T_NativeRegressor],
@@ -135,8 +131,6 @@ class RegressorTransformerWrapperDF(
     """
     DF wrapper for combined regressors and column preserving transformers.
     """
-
-    pass
 
 
 class IsotonicRegressionWrapperDF(

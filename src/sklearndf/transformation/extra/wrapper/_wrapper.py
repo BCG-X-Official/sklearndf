@@ -18,7 +18,7 @@ from sklearndf.wrapper import MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 
-__all__ = ["BorutaPyWrapperDF", "ARFSWrapperDF", "ARFSMetaEstimatorWrapperDF"]
+__all__ = ["ARFSMetaEstimatorWrapperDF", "ARFSWrapperDF", "BorutaPyWrapperDF"]
 
 try:
     # import boruta classes only if installed

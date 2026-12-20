@@ -149,7 +149,7 @@ def test_fit_transform(
     assert issubclass(wrapper_class, TransformerDF)
 
     # initialize both kind of transformers
-    transformer_native = cast(TransformerMixin, sklearn_cls())
+    transformer_native = cast("TransformerMixin", sklearn_cls())
     transformer_df = wrapper_class()
 
     # for sklearn >=0.22 - check if not_fitted error is raised properly:

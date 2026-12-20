@@ -94,7 +94,7 @@ class PipelineWrapperDF(
 
         List of (name, transformer) tuples (transformers implement fit/transform).
         """
-        return cast(list[tuple[str, EstimatorDF]], self.native_estimator.steps)
+        return cast("list[tuple[str, EstimatorDF]]", self.native_estimator.steps)
 
     def __len__(self) -> int:
         """The number of steps of the pipeline."""
@@ -110,22 +110,20 @@ class PipelineWrapperDF(
         the sub-pipeline will affect the larger pipeline and vice-versa.
         However, replacing a value in ``steps`` will not change a copy.
         """
-
         if isinstance(ind, slice):
             base_pipeline = self.native_estimator
             if ind.step not in (1, None):
                 raise ValueError("Pipeline slicing only supports a step of 1")
 
             return cast(
-                EstimatorDF,
+                "EstimatorDF",
                 self.__class__(
                     steps=base_pipeline.steps[ind],
                     memory=base_pipeline.memory,
                     verbose=base_pipeline.verbose,
                 ),
             )
-        else:
-            return cast(EstimatorDF, self.native_estimator[ind])
+        return cast("EstimatorDF", self.native_estimator[ind])
 
     @staticmethod
     def _is_passthrough(estimator: EstimatorDF | str | None) -> bool:
@@ -142,7 +140,7 @@ class PipelineWrapperDF(
             transformer_steps: Sequence[tuple[str, EstimatorDF]],
         ) -> Iterator[tuple[str, TransformerDF]]:
             return (
-                (name, cast(TransformerDF, transformer))
+                (name, cast("TransformerDF", transformer))
                 for name, transformer in transformer_steps
                 if not self._is_passthrough(transformer)
             )
@@ -156,8 +154,7 @@ class PipelineWrapperDF(
 
         if isinstance(final_estimator, TransformerDF):
             return _iter_not_none(steps)
-        else:
-            return _iter_not_none(steps[:-1])
+        return _iter_not_none(steps[:-1])
 
     def _get_features_original(self) -> pd.Series:
         col_mappings = [
@@ -206,7 +203,7 @@ class PipelineWrapperDF(
     @property
     def _estimator_type(self) -> str:
         # noinspection PyProtectedMember
-        return cast(str, self.native_estimator._estimator_type)
+        return cast("str", self.native_estimator._estimator_type)
 
     if __sklearn_version__ >= __sklearn_1_6__:
 
@@ -216,7 +213,7 @@ class PipelineWrapperDF(
 
     def _more_tags(self) -> dict[str, Any]:
         return cast(
-            dict[str, Any], getattr(self.native_estimator, "_more_tags", lambda: {})()
+            "dict[str, Any]", getattr(self.native_estimator, "_more_tags", dict)()
         )
 
 
@@ -236,8 +233,7 @@ class FeatureUnionSparseFrames(
             return hstack_frames(
                 Xs, prefixes=[name for name, _ in self.transformer_list]
             )
-        else:
-            return super()._hstack(Xs)
+        return super()._hstack(Xs)
 
 
 class FeatureUnionWrapperDF(
@@ -302,7 +298,7 @@ class FeatureUnionWrapperDF(
                         isinstance(transformer, FunctionTransformer)
                         and transformer.func is None
                     )
-                    else cast(TransformerDF, transformer).feature_names_out_
+                    else cast("TransformerDF", transformer).feature_names_out_
                 ),
                 name_prefix=name,
             )
@@ -312,5 +308,4 @@ class FeatureUnionWrapperDF(
 
         if len(indices) == 0:
             return pd.Index()
-        else:
-            return indices[0].append(indices[1:])
+        return indices[0].append(indices[1:])

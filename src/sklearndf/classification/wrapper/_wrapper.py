@@ -5,7 +5,7 @@ Core implementation of :mod:`sklearndf.classification.wrapper`
 import logging
 from abc import ABCMeta
 from collections.abc import Sequence
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, Generic, Self, TypeVar, cast
 
 import numpy.typing as npt
 import pandas as pd
@@ -53,8 +53,6 @@ class LinearDiscriminantAnalysisWrapperDF(
     :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
     """
 
-    pass
-
 
 class MetaClassifierWrapperDF(
     ClassifierWrapperDF[T_NativeClassifier],
@@ -66,8 +64,6 @@ class MetaClassifierWrapperDF(
     Abstract base class of DF wrappers for classifiers implementing
     :class:`sklearn.base.MetaEstimatorMixin`.
     """
-
-    pass
 
 
 class PartialFitClassifierWrapperDF(
@@ -82,12 +78,12 @@ class PartialFitClassifierWrapperDF(
 
     # noinspection PyPep8Naming
     def partial_fit(
-        self: T_PartialFitClassifierWrapperDF,
+        self,
         X: pd.Series | pd.DataFrame,
         y: pd.Series | pd.DataFrame,
         classes: Sequence[Any] | None = None,
         sample_weight: pd.Series | None = None,
-    ) -> T_PartialFitClassifierWrapperDF:
+    ) -> Self:
         """
         Perform incremental fit on a batch of samples.
 
@@ -109,13 +105,13 @@ class PartialFitClassifierWrapperDF(
 
     # noinspection PyPep8Naming
     def _partial_fit(
-        self: T_PartialFitClassifierWrapperDF,
+        self,
         X: pd.DataFrame,
         y: pd.Series | pd.DataFrame,
         **partial_fit_params: Any | None,
-    ) -> T_PartialFitClassifierWrapperDF:
+    ) -> Self:
         return cast(
-            T_PartialFitClassifierWrapperDF,
+            "Self",
             self._native_estimator.partial_fit(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -157,7 +153,7 @@ class MultiOutputClassifierWrapperDF(
         delegate_estimator = self.native_estimator
 
         # store the super() object as this is not available within a generator
-        _super = cast(ClassifierWrapperDF[MultiOutputClassifier], super())
+        _super = cast("ClassifierWrapperDF[MultiOutputClassifier]", super())
 
         # estimators attribute of abstract class MultiOutputEstimator
         # usually the delegate estimator will provide a list of estimators used
@@ -170,13 +166,12 @@ class MultiOutputClassifierWrapperDF(
                 _super._prediction_with_class_labels(X=X, prediction=output)
                 for output in prediction
             ]
-        else:
-            return [
-                _super._prediction_with_class_labels(
-                    X=X, prediction=output, classes=getattr(estimator, "classes_", None)
-                )
-                for estimator, output in zip(estimators, prediction)
-            ]
+        return [
+            _super._prediction_with_class_labels(
+                X=X, prediction=output, classes=getattr(estimator, "classes_", None)
+            )
+            for estimator, output in zip(estimators, prediction)
+        ]
 
 
 class ClassifierChainWrapperDF(
@@ -197,7 +192,7 @@ class ClassifierChainWrapperDF(
         ),
         classes: Sequence[Any] | None = None,
     ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
-        # todo: infer actual class names
+        # TODO: infer actual class names
         return super()._prediction_with_class_labels(
             X, prediction, classes=range(self.n_outputs_)
         )

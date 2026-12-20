@@ -7,19 +7,18 @@ from __future__ import annotations
 import logging
 from abc import ABCMeta, abstractmethod
 from collections.abc import Callable, Sequence
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, Generic, Self, TypeVar, cast
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from pytools.api import inheritdoc, subsdoc
 from sklearn.base import (
     BaseEstimator,
     ClassifierMixin,
     MetaEstimatorMixin,
     RegressorMixin,
 )
-
-from pytools.api import inheritdoc, subsdoc
 
 from sklearndf import ClassifierDF, LearnerDF, RegressorDF, SupervisedLearnerDF
 from sklearndf.wrapper import (
@@ -32,8 +31,8 @@ from sklearndf.wrapper.numpy import ClassifierNPDF, RegressorNPDF, SupervisedLea
 log = logging.getLogger(__name__)
 
 __all__ = [
-    "StackingEstimatorWrapperDF",
     "StackingClassifierWrapperDF",
+    "StackingEstimatorWrapperDF",
     "StackingRegressorWrapperDF",
 ]
 
@@ -87,11 +86,11 @@ class StackingEstimatorWrapperDF(
     """
 
     def fit(
-        self: T_StackingEstimatorWrapperDF,
+        self,
         X: pd.DataFrame | pd.Series,
         y: pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
-    ) -> T_StackingEstimatorWrapperDF:
+    ) -> Self:
         """[see superclass]"""
 
         class _ColumnNameFn:
@@ -152,8 +151,7 @@ class StackingEstimatorWrapperDF(
         names = self._get_estimators_features_out()
         if self.passthrough:
             return [*names, *self.estimators_[0].feature_names_in_]
-        else:
-            return names
+        return names
 
 
 class StackingClassifierWrapperDF(
@@ -177,8 +175,7 @@ class StackingClassifierWrapperDF(
         names = super()._get_estimators_features_out()
         if len(classes) > 2:
             return [f"{name}_{c}" for name in names for c in classes]
-        else:
-            return names
+        return names
 
     def _make_stackable_learner_df(
         self, learner: ClassifierDF
@@ -247,11 +244,11 @@ class _StackableSupervisedLearnerDF(
     # noinspection PyPep8Naming
     @subsdoc(pattern="", replacement="", using=SupervisedLearnerDF.fit)
     def fit(
-        self: T_StackableSupervisedLearnerDF,
+        self,
         X: pd.Series | pd.DataFrame,
         y: npt.NDArray[Any] | None = None,
         **fit_params: Any,
-    ) -> T_StackableSupervisedLearnerDF:
+    ) -> Self:
         """[see SupervisedLearnerDF.fit]"""
         self.delegate.fit(X, self._convert_y_to_series(X, y), **fit_params)
         return self
@@ -267,7 +264,7 @@ class _StackableSupervisedLearnerDF(
     ) -> npt.NDArray[Any]:
         """[see SupervisedLearnerDF.predict]"""
         return cast(
-            npt.NDArray[Any],
+            "npt.NDArray[Any]",
             self.delegate.predict(X, **predict_params).values,
         )
 
@@ -327,8 +324,7 @@ class _StackableSupervisedLearnerDF(
     ) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         if isinstance(prediction, list):
             return [proba.values for proba in prediction]
-        else:
-            return cast(npt.NDArray[Any], prediction.values)
+        return cast("npt.NDArray[Any]", prediction.values)
 
 
 # noinspection PyPep8Naming
@@ -360,7 +356,7 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
     ) -> npt.NDArray[np.floating[Any]]:
         """[see superclass]"""
         return cast(
-            npt.NDArray[np.floating[Any]],
+            "npt.NDArray[np.floating[Any]]",
             self.delegate.decision_function(X, **predict_params).values,
         )
 

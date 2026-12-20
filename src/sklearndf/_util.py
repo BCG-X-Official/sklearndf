@@ -50,7 +50,6 @@ def is_sparse_frame(frame: pd.DataFrame) -> bool:
     :param frame: the data frame to check
     :return: ``True`` if the data frame contains sparse columns; ``False`` otherwise
     """
-
     return any(isinstance(dtype, pd.SparseDtype) for dtype in frame.dtypes)
 
 
@@ -69,9 +68,8 @@ def sparse_frame_density(frame: pd.DataFrame) -> float:
 
     def _density(sr: pd.Series) -> float:
         if isinstance(sr.dtype, pd.SparseDtype):
-            return cast(float, sr.sparse.density)
-        else:
-            return 1.0
+            return cast("float", sr.sparse.density)
+        return 1.0
 
     return sum(_density(sr) for _, sr in frame.items()) / len(frame.columns)
 
@@ -111,8 +109,8 @@ def is_scalar_nan(x: Any) -> bool:
 
     :param x: the value to test
     :returns: ``True`` if the value is a scalar NaN, ``False`` otherwise
-    """
 
+    """
     return (
         not isinstance(x, numbers.Integral)
         and isinstance(x, numbers.Real)

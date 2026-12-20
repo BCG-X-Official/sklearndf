@@ -94,7 +94,6 @@ def test_feature_selection_df(
     :param feature_selector_cls: The feature selector class to test.
     :param feature_selector_params: The parameters to use for the feature selector.
     """
-
     df = pd.DataFrame(data=np.random.randn(100, 5), columns=list("abcde"))
     x = df.iloc[:, :-1]
     y = df.iloc[:, -1]
@@ -120,7 +119,6 @@ def test_feature_selection_pipeline_df(
     :param diabetes_df: The diabetes dataset.
     :param diabetes_target: The diabetes target column.
     """
-
     feature_selector = feature_selector_cls(**feature_selector_params)
 
     diabetes_df = diabetes_df.sample(frac=0.5, random_state=42)

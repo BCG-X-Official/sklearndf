@@ -23,15 +23,15 @@ from sklearndf.wrapper import ClusterWrapperDF
 log = logging.getLogger(__name__)
 
 __all__ = [
+    "DBSCANDF",
+    "OPTICSDF",
     "AffinityPropagationDF",
     "AgglomerativeClusteringDF",
     "BirchDF",
-    "DBSCANDF",
     "FeatureAgglomerationDF",
     "KMeansDF",
     "MeanShiftDF",
     "MiniBatchKMeansDF",
-    "OPTICSDF",
     "SpectralClusteringDF",
 ]
 

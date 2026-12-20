@@ -4,11 +4,10 @@ GAMMA custom two-step pipelines
 
 import logging
 from abc import ABCMeta, abstractmethod
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import numpy.typing as npt
 import pandas as pd
-
 from pytools.api import inheritdoc
 
 from sklearndf import (
@@ -24,11 +23,11 @@ from sklearndf import (
 log = logging.getLogger(__name__)
 
 __all__ = [
-    "LearnerPipelineDF",
-    "SupervisedLearnerPipelineDF",
-    "RegressorPipelineDF",
     "ClassifierPipelineDF",
     "ClusterPipelineDF",
+    "LearnerPipelineDF",
+    "RegressorPipelineDF",
+    "SupervisedLearnerPipelineDF",
 ]
 
 T_EstimatorPipelineDF = TypeVar(
@@ -83,7 +82,6 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         """
         The final estimator following the preprocessing step.
         """
-        pass
 
     @property
     def preprocessing_name(self) -> str:
@@ -98,17 +96,16 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         """
         The name of the estimator step parameter.
         """
-        pass
 
     # noinspection PyPep8Naming
     def fit(
-        self: T_EstimatorPipelineDF,
+        self,
         X: pd.DataFrame | pd.Series,
         y: pd.Series | pd.DataFrame | None = None,
         *,
         sample_weight: pd.Series | None = None,
         **fit_params: Any,
-    ) -> T_EstimatorPipelineDF:
+    ) -> Self:
         """
         Fit this pipeline using the given inputs.
 
@@ -120,7 +117,6 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
             estimator implementations
         :return: ``self``
         """
-
         x_preprocessed: pd.DataFrame = self._pre_fit_transform(X, y, **fit_params)
 
         if sample_weight is None:
@@ -151,32 +147,27 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         """
         if self.preprocessing is not None:
             return self.preprocessing.transform(X)
-        else:
-            return X
+        return X
 
     def _get_features_in(self) -> pd.Index:
         if self.preprocessing is not None:
             return self.preprocessing.feature_names_in_
-        else:
-            return self.final_estimator.feature_names_in_
+        return self.final_estimator.feature_names_in_
 
     def _get_n_features_in(self) -> int:
         if self.preprocessing is not None:
             return self.preprocessing.n_features_in_
-        else:
-            return self.final_estimator.n_features_in_
+        return self.final_estimator.n_features_in_
 
     def _get_outputs(self) -> list[str] | None:
         if self.preprocessing is not None:
             return self.preprocessing._get_outputs()
-        else:
-            return self.final_estimator._get_outputs()
+        return self.final_estimator._get_outputs()
 
     def _get_n_outputs(self) -> int:
         if self.preprocessing is not None:
             return self.preprocessing._get_n_outputs()
-        else:
-            return self.final_estimator._get_n_outputs()
+        return self.final_estimator._get_n_outputs()
 
     # noinspection PyPep8Naming
     def _pre_fit_transform(
@@ -184,8 +175,7 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
     ) -> pd.DataFrame:
         if self.preprocessing is not None:
             return self.preprocessing.fit_transform(X, y, **fit_params)
-        else:
-            return X
+        return X
 
 
 @inheritdoc(match="[see superclass]")
@@ -230,10 +220,9 @@ class SupervisedLearnerPipelineDF(
         """[see superclass]"""
         if sample_weight is None:
             return self.final_estimator.score(self.preprocess(X), y)
-        else:
-            return self.final_estimator.score(
-                self.preprocess(X), y, sample_weight=sample_weight
-            )
+        return self.final_estimator.score(
+            self.preprocess(X), y, sample_weight=sample_weight
+        )
 
 
 @inheritdoc(match="[see superclass]")

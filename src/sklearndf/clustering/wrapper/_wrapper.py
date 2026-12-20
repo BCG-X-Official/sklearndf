@@ -7,9 +7,8 @@ from abc import ABCMeta
 from typing import Generic, TypeVar
 
 import pandas as pd
-from sklearn.cluster import FeatureAgglomeration, KMeans, MiniBatchKMeans
-
 from pytools.fit import fitted_only
+from sklearn.cluster import FeatureAgglomeration, KMeans, MiniBatchKMeans
 
 from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperDF
 from sklearndf.wrapper import ClusterWrapperDF
@@ -17,8 +16,8 @@ from sklearndf.wrapper import ClusterWrapperDF
 log = logging.getLogger(__name__)
 
 __all__ = [
-    "KMeansBaseWrapperDF",
     "FeatureAgglomerationWrapperDF",
+    "KMeansBaseWrapperDF",
 ]
 
 #
@@ -53,7 +52,6 @@ class KMeansBaseWrapperDF(
 
         :raises AttributeError: the clusterer is not fitted
         """
-
         raw_cluster_centers = self._native_estimator.cluster_centers_
         return pd.DataFrame(
             raw_cluster_centers,
@@ -72,5 +70,3 @@ class FeatureAgglomerationWrapperDF(
     """
     DF wrapper for FeatureAgglomeration that combines clusterer and transformer.
     """
-
-    pass

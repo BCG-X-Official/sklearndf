@@ -32,7 +32,6 @@ def test_clusterer_fit_predict_call(
     iris_features: pd.DataFrame, sklearn_clusterer_cls: type[ClusterDF]
 ) -> None:
     """Check if each sklearndf clusterer supports fit_predict method"""
-
     clusterer_instance = sklearn_clusterer_cls()
 
     assert not clusterer_instance.is_fitted
@@ -48,7 +47,6 @@ def test_clusterer_fit_call(
     iris_features: pd.DataFrame, sklearn_clusterer_cls: type[ClusterDF]
 ) -> None:
     """Check if each sklearndf clusterer supports fit method"""
-
     clusterer_instance = sklearn_clusterer_cls()
 
     assert not clusterer_instance.is_fitted

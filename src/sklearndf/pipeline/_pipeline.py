@@ -10,7 +10,7 @@ from .wrapper import FeatureUnionSparseFrames, FeatureUnionWrapperDF, PipelineWr
 
 log = logging.getLogger(__name__)
 
-__all__ = ["PipelineDF", "FeatureUnionDF"]
+__all__ = ["FeatureUnionDF", "PipelineDF"]
 
 
 #

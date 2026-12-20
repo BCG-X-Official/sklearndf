@@ -6,10 +6,14 @@ import inspect
 import logging
 from abc import ABCMeta, abstractmethod
 from collections.abc import Callable, Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, Self, TypeVar, cast
 
 import numpy.typing as npt
 import pandas as pd
+from pytools.api import inheritdoc
+from pytools.expression import Expression, HasExpressionRepr, make_expression
+from pytools.expression.atomic import Id
+from pytools.fit import fitted_only
 from sklearn.base import (
     BaseEstimator,
     ClassifierMixin,
@@ -18,11 +22,6 @@ from sklearn.base import (
     TransformerMixin,
     clone,
 )
-
-from pytools.api import inheritdoc
-from pytools.expression import Expression, HasExpressionRepr, make_expression
-from pytools.expression.atomic import Id
-from pytools.fit import fitted_only
 
 from ._util import is_scalar_nan
 
@@ -84,8 +83,7 @@ class EstimatorDF(
         This can be another estimator that this estimator delegates to, otherwise the
         native estimator is ``self``.
         """
-
-        return cast(BaseEstimator, self)
+        return cast("BaseEstimator", self)
 
     # noinspection PyPep8Naming
     @abstractmethod
@@ -104,7 +102,6 @@ class EstimatorDF(
             estimator implementations
         :return: ``self``
         """
-        pass
 
     @property
     @abstractmethod
@@ -112,7 +109,6 @@ class EstimatorDF(
         """
         ``True`` if this object is fitted, ``False`` otherwise.
         """
-        pass
 
     @property
     @fitted_only(not_fitted_error=AttributeError)
@@ -165,9 +161,9 @@ class EstimatorDF(
         :return: a mapping of parameter names to their values
         """
         # noinspection PyUnresolvedReferences
-        return cast(Mapping[str, Any], super().get_params(deep=deep))
+        return cast("Mapping[str, Any]", super().get_params(deep=deep))
 
-    def set_params(self: T_EstimatorDF, **params: Any) -> T_EstimatorDF:
+    def set_params(self, **params: Any) -> Self:
         """
         Set the parameters of this estimator.
 
@@ -179,13 +175,13 @@ class EstimatorDF(
         # noinspection PyUnresolvedReferences
         return super().set_params(**params)  # type: ignore
 
-    def clone(self: T_EstimatorDF) -> T_EstimatorDF:
+    def clone(self) -> Self:
         """
         Make an unfitted clone of this estimator.
 
         :return: the unfitted clone
         """
-        return cast(T_EstimatorDF, clone(self))
+        return cast("Self", clone(self))
 
     @abstractmethod
     def _get_features_in(self) -> pd.Index:
@@ -220,7 +216,6 @@ class EstimatorDF(
 
     def to_expression(self) -> Expression:
         """[see superclass]"""
-
         # create a dictionary with all parameters of the estimator, mapping them
         # to their default values if defined (and otherwise to Signature.empty)
         estimator_parameters = {
@@ -270,9 +265,8 @@ class EstimatorDF(
                 # to include in the expression representation of this estimator
                 return None
 
-            else:
-                # custom value: we return the expression
-                return expression
+            # custom value: we return the expression
+            return expression
 
         kwarg_expressions: dict[str, Expression | None] = {
             name: _kwarg_to_expression(name, value)
@@ -327,7 +321,6 @@ class LearnerDF(EstimatorDF, metaclass=ABCMeta):
         :return: predictions per observation as a series, or as a data frame in case
             of multiple outputs
         """
-        pass
 
 
 class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
@@ -355,7 +348,6 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
             predictions
         :return: the score
         """
-        pass
 
     @property
     def output_names_(self) -> list[str]:
@@ -440,7 +432,6 @@ class TransformerDF(
         :param X: input data frame with observations as rows and features as columns
         :return: the transformed inputs
         """
-        pass
 
     # noinspection PyPep8Naming
     def fit_transform(
@@ -474,7 +465,6 @@ class TransformerDF(
         :param X: input data frame with observations as rows and features as columns
         :return: the reverse-transformed inputs
         """
-        pass
 
     @abstractmethod
     def _get_features_original(self) -> pd.Series:
@@ -556,7 +546,6 @@ class ClassifierDF(
             values as probabilities per observation and class; for multi-output
             classifiers, a list of one observation/class data frames per output
         """
-        pass
 
     # noinspection PyPep8Naming
     @abstractmethod
@@ -578,7 +567,6 @@ class ClassifierDF(
             values as log-probabilities per observation and class; for multi-output
             classifiers, a list of one observation/class data frames per output
         """
-        pass
 
     # noinspection PyPep8Naming
     @abstractmethod
@@ -661,7 +649,6 @@ class ClusterDF(
         :return: predicted cluster labels for all observations as a series,
             or as a data frame in case of multiple outputs
         """
-        pass
 
     @abstractmethod
     def _get_labels(self) -> pd.Series:

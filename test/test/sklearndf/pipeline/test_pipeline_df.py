@@ -30,9 +30,10 @@ from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperD
 
 
 def test_set_params_nested_pipeline_df() -> None:
-    """Test parameter setting for nested pipelines - adapted from
-    sklearn.tests.test_pipeline"""
-
+    """
+    Test parameter setting for nested pipelines - adapted from
+    sklearn.tests.test_pipeline
+    """
     PipelineDF([("b", SimpleImputerDF(strategy="median"))])
 
     estimator = PipelineDF([("a", PipelineDF([("b", DummyRegressorDF())]))])
@@ -122,9 +123,10 @@ class NoTransformerDF(
 def test_pipeline_df_memory(
     iris_features: pd.DataFrame, iris_target_sr: pd.Series
 ) -> None:
-    """Test memory caching in PipelineDF - taken almost 1:1 from
-    sklearn.tests.test_pipeline"""
-
+    """
+    Test memory caching in PipelineDF - taken almost 1:1 from
+    sklearn.tests.test_pipeline
+    """
     cache_dir = mkdtemp()
 
     try:
@@ -215,7 +217,6 @@ def test_pipeline_df_memory(
 
 def test_pipeline_df__init() -> None:
     """Test the various init parameters of the pipeline."""
-
     with pytest.raises(TypeError):
         PipelineDF()
 
@@ -275,7 +276,7 @@ def test_pipeline_df__init() -> None:
         pipe.set_params(anova__C=0.1)
 
     # Test clone
-    pipe2 = cast(PipelineDF, assert_no_warnings(clone, pipe))
+    pipe2 = cast("PipelineDF", assert_no_warnings(clone, pipe))
     assert pipe.named_steps[step_svc] is not pipe2.named_steps[step_svc]
 
     # Check that apart from estimators, the parameters are the same

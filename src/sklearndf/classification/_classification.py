@@ -57,6 +57,7 @@ from sklearndf.wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 log = logging.getLogger(__name__)
 
 __all__ = [
+    "SVCDF",
     "AdaBoostClassifierDF",
     "BaggingClassifierDF",
     "BernoulliNBDF",
@@ -78,8 +79,8 @@ __all__ = [
     "LogisticRegressionCVDF",
     "LogisticRegressionDF",
     "MLPClassifierDF",
-    "MultinomialNBDF",
     "MultiOutputClassifierDF",
+    "MultinomialNBDF",
     "NearestCentroidDF",
     "NuSVCDF",
     "OneVsOneClassifierDF",
@@ -93,7 +94,6 @@ __all__ = [
     "RidgeClassifierCVDF",
     "RidgeClassifierDF",
     "SGDClassifierDF",
-    "SVCDF",
     "VotingClassifierDF",
 ]
 
