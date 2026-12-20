@@ -890,54 +890,63 @@ class LearnerWrapperDF(
             )
             raise ValueError(msg)
 
-        outputs: list[str] | None = self._get_outputs()
-
-        if y.ndim == 1:
-            if outputs is None:
-                # in case predict() was called without first calling fit(),
-                # no outputs are known, so we use the default output name
-                outputs = [self.COL_PREDICTION]
-            elif len(outputs) != 1:
-                msg = f"expected {len(outputs)} predictions, but got 1 prediction"
-                raise ValueError(msg)
-        elif y.ndim == 2:
-            if outputs is None:
-                # in case predict() was called without first calling fit(),
-                # no outputs are known, so we use default output names
-                outputs = [
-                    f"{self.COL_PREDICTION}_{output}" for output in range(y.shape[1])
-                ]
-            elif y.shape[1] != len(outputs):
-                msg = (
-                    f"expected {len(outputs)} predictions, "
-                    f"but got {y.shape[1]} prediction{'' if y.shape[1] == 1 else 's'}"
-                )
-                raise ValueError(msg)
-        else:
-            msg = (
-                f"got {y.ndim}-dimensional prediction, "
-                f"but expected 1- or 2-dimensional prediction"
-            )
-            raise ValueError(msg)
+        outputs = self._prediction_output_names(y)
 
         if isinstance(y, pd.Series):
             return y.rename(outputs[0])
         if isinstance(y, pd.DataFrame):
             return y.set_axis(outputs, axis=1)
         if isinstance(y, np.ndarray):
-            if len(y) == len(X):
-                # predictions are usually provided as a numpy array the same length as X
-                if y.ndim == 1:
-                    # single-output predictions yield a numpy array of shape (n_samples)
-                    return pd.Series(data=y, name=outputs[0], index=X.index)
-                if y.ndim == 2:
-                    # multi-output predictions yield a numpy array of shape (n_samples,
-                    # n_outputs)
-                    return pd.DataFrame(data=y, columns=outputs, index=X.index)
-            msg = f"unexpected shape of numpy array returned as prediction: {y.shape}"
-            raise TypeError(msg)
+            # predictions are usually provided as a numpy array the same length as X,
+            # with 1 or 2 dimensions as validated above
+            if y.ndim == 1:
+                # single-output predictions yield a numpy array of shape (n_samples)
+                return pd.Series(data=y, name=outputs[0], index=X.index)
+            # multi-output predictions yield a numpy array of shape (n_samples,
+            # n_outputs)
+            return pd.DataFrame(data=y, columns=outputs, index=X.index)
         msg = f"unexpected data type returned as prediction: {type(y).__name__}"
         raise TypeError(msg)
+
+    def _prediction_output_names(
+        self, y: npt.NDArray[Any] | pd.Series | pd.DataFrame
+    ) -> list[str]:
+        # get the names of the outputs of a prediction, and validate the number of
+        # outputs of the prediction against the number of outputs seen in fit()
+        outputs: list[str] | None = self._get_outputs()
+
+        if y.ndim == 1:
+            if outputs is None:
+                # in case predict() was called without first calling fit(),
+                # no outputs are known, so we use the default output name
+                return [self.COL_PREDICTION]
+            if len(outputs) != 1:
+                msg = f"expected {len(outputs)} predictions, but got 1 prediction"
+                raise ValueError(msg)
+            return outputs
+
+        # PLR2004: a two-dimensional prediction has one column per output
+        if y.ndim == 2:  # noqa: PLR2004
+            n_predictions: int = y.shape[1]
+            if outputs is None:
+                # in case predict() was called without first calling fit(),
+                # no outputs are known, so we use default output names
+                return [
+                    f"{self.COL_PREDICTION}_{output}" for output in range(n_predictions)
+                ]
+            if n_predictions != len(outputs):
+                msg = (
+                    f"expected {len(outputs)} predictions, but got {n_predictions} "
+                    f"prediction{'' if n_predictions == 1 else 's'}"
+                )
+                raise ValueError(msg)
+            return outputs
+
+        msg = (
+            f"got {y.ndim}-dimensional prediction, "
+            f"but expected 1- or 2-dimensional prediction"
+        )
+        raise ValueError(msg)
 
 
 @inheritdoc(match="See superclass.")

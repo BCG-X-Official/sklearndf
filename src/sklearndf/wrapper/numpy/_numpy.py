@@ -130,19 +130,8 @@ class EstimatorNPDF(
         if callable(column_names):
             column_names = column_names()
 
-        if isinstance(X, pd.Series):
-            if column_names and (len(column_names) != 1 or column_names[0] != X.name):
-                msg = f"expected column name {column_names[0]} but got {X.name}"
-                raise ValueError(msg)
-            return X.to_frame()
-        if isinstance(X, pd.DataFrame):
-            if column_names and X.columns.to_list() != column_names:
-                msg = (
-                    f"expected column names {column_names} "
-                    f"but got {X.columns.to_list()}"
-                )
-                raise ValueError(msg)
-            return X
+        if isinstance(X, (pd.Series, pd.DataFrame)):
+            return _pandas_X_to_frame(X, column_names=column_names)
         try:
             ndim = X.ndim
         except AttributeError:
@@ -154,10 +143,9 @@ class EstimatorNPDF(
         if ndim != 2:
             msg = f"expected 2-dimensional array but got {ndim} dimensions"
             raise TypeError(msg)
-        if column_names is not None:
-            if X.shape[1] != len(column_names):
-                msg = f"expected {len(column_names)} columns but got {X.shape[1]}"
-                raise ValueError(msg)
+        if column_names is not None and X.shape[1] != len(column_names):
+            msg = f"expected {len(column_names)} columns but got {X.shape[1]}"
+            raise ValueError(msg)
         if isinstance(X, sparse.spmatrix):
             return pd.DataFrame.sparse.from_spmatrix(X, columns=column_names)
         return pd.DataFrame(X, columns=column_names)
@@ -314,3 +302,24 @@ class TransformerNPDF(
     def _get_features_original(self) -> pd.Series:
         # SLF001: forward to the private implementation of the delegate (a DF estimator)
         return self.delegate._get_features_original()  # noqa: SLF001
+
+
+#
+# Auxiliary functions
+#
+
+
+# noinspection PyPep8Naming
+def _pandas_X_to_frame(
+    X: pd.Series | pd.DataFrame, *, column_names: Sequence[str] | None
+) -> pd.DataFrame:
+    # convert a series to a data frame, and validate the column names
+    if isinstance(X, pd.Series):
+        if column_names and (len(column_names) != 1 or column_names[0] != X.name):
+            msg = f"expected column name {column_names[0]} but got {X.name}"
+            raise ValueError(msg)
+        return X.to_frame()
+    if column_names and X.columns.to_list() != column_names:
+        msg = f"expected column names {column_names} but got {X.columns.to_list()}"
+        raise ValueError(msg)
+    return X
