@@ -20,7 +20,6 @@ try:
 
     remove_invalid_lgbm_type_hint(LGBMClassifier)
 except ImportError as import_error:
-
     LGBMClassifier = _make_missing_estimator(
         "LGBMClassifier", ClassifierMixin, import_error=import_error
     )
@@ -30,7 +29,6 @@ try:
     # import xgboost classes only if installed
     from xgboost import XGBClassifier
 except ImportError as import_error:
-
     XGBClassifier = _make_missing_estimator(
         "XGBClassifier", ClassifierMixin, import_error=import_error
     )

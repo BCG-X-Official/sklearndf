@@ -155,8 +155,7 @@ def test_repr() -> None:
         )
     )
     assert repr(estimator) == (
-        "DummyEstimator2DF(a=DummyEstimator3DF(c=None), "
-        "b=DummyEstimator3DF(c=1, d=2))"
+        "DummyEstimator2DF(a=DummyEstimator3DF(c=None), b=DummyEstimator3DF(c=1, d=2))"
     )
 
     assert len(repr(DummyEstimator2DF(a=["long_params"] * 1000))) == 15021

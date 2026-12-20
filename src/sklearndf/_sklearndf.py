@@ -239,13 +239,11 @@ class EstimatorDF(
             if (
                 (
                     # there is a parameter with the given name
-                    default_value
-                    is not UNDEFINED
+                    default_value is not UNDEFINED
                 )
                 and (
                     # the parameter has a default value
-                    default_value
-                    != inspect.Signature.empty
+                    default_value != inspect.Signature.empty
                 )
                 and (
                     # if the value is an estimator ...

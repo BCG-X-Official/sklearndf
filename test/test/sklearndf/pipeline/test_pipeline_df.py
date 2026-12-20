@@ -330,9 +330,9 @@ def test_feature_union(
     transformed = feature_union.fit_transform(test_data_categorical)
 
     # assert that all columns of the data frame are sparse
-    assert all(
-        col_dtype == dtype_expected for col_dtype in transformed.dtypes
-    ), f"all columns should be of type {dtype_expected}: {transformed.dtypes}"
+    assert all(col_dtype == dtype_expected for col_dtype in transformed.dtypes), (
+        f"all columns should be of type {dtype_expected}: {transformed.dtypes}"
+    )
 
     # if the output is sparse, make it dense
     if sparse_output:

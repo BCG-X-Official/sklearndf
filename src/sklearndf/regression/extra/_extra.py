@@ -23,7 +23,6 @@ try:
     remove_invalid_lgbm_type_hint(lgbm_type)
 
 except ImportError as import_error:
-
     LGBMRegressor = _make_missing_estimator(
         "LGBMRegressor", RegressorMixin, import_error=import_error
     )
@@ -34,7 +33,6 @@ try:
     from xgboost import XGBRegressor
 
 except ImportError as import_error:
-
     XGBRegressor = _make_missing_estimator(
         "XGBRegressor", RegressorMixin, import_error=import_error
     )

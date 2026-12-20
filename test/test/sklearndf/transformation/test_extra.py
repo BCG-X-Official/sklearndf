@@ -150,9 +150,9 @@ def test_feature_selection_pipeline_df(
     except AttributeError:
         pass
 
-    assert {"bmi", "bp", "s5"}.issubset(
-        selected_features
-    ), "key features have been selected"
+    assert {"bmi", "bp", "s5"}.issubset(selected_features), (
+        "key features have been selected"
+    )
 
     assert len(selected_features) <= 5, "no more than 5 features were selected"
 

@@ -1571,12 +1571,14 @@ def _update_class_docstring(
         [
             *tag_lines,
             "",
-            (f"""
+            (
+                f"""
 .. note:: This class is a wrapper around class :class:`{estimator_name}`.
     It provides enhanced support for :mod:`pandas` data frames, and otherwise
     delegates all attribute access and method calls to an associated
     :class:`~{estimator_name}` instance.
-"""),
+"""
+            ),
         ]
     )
 

@@ -34,9 +34,9 @@ def hstack_frames(
         ``None`` otherwise
     """
     if prefixes is not None:
-        assert len(prefixes) == len(
-            frames
-        ), "number of prefixes must match number of frames"
+        assert len(prefixes) == len(frames), (
+            "number of prefixes must match number of frames"
+        )
         frames = [
             frame.add_prefix(f"{prefix}__") for frame, prefix in zip(frames, prefixes)
         ]

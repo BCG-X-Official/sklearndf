@@ -19,7 +19,6 @@ try:
     from boruta import BorutaPy
 
 except ImportError as import_error:
-
     BorutaPy = _make_missing_estimator(
         "BorutaPy", TransformerMixin, import_error=import_error
     )
@@ -30,7 +29,6 @@ try:
     from arfs.feature_selection.allrelevant import BoostAGroota, GrootCV, Leshy
 
 except ImportError as import_error:
-
     BoostAGroota = _make_missing_estimator(
         "BoostAGroota", TransformerMixin, import_error=import_error
     )
