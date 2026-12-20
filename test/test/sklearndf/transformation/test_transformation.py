@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 from typing import Any, cast
 
 import numpy as np

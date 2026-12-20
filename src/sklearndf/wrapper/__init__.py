@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Wrapper class API for enhancing the functionality of native estimators conforming with
 the `scikit-learn` API.

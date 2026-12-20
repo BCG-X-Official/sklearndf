@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Additional implementation of :mod:`sklearndf.regression` loaded
 from sklearn 1.0 onwards

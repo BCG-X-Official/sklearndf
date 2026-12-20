@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Additional 3rd party regressors that implement the `scikit-learn` interface.
 

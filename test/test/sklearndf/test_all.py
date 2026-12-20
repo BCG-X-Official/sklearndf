@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Test the ``__all__`` declarations of all sklearndf modules.
 """

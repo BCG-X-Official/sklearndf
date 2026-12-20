@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Core implementation of :mod:`sklearndf.transformation.extra.wrapper`
 """

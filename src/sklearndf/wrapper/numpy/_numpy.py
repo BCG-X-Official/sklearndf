@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Estimator adapter classes to handle numpy arrays in meta-estimators.
 """

@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Test that the DF classes depending on the scikit-learn version are exported exactly
 if the installed scikit-learn version provides their native classes, and that every

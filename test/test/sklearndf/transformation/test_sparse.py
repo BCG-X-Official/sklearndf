@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 import pandas as pd
 import pytest
 from pandas.testing import assert_index_equal, assert_series_equal

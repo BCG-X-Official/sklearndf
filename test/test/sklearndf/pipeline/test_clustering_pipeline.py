@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 import numpy as np
 import pandas as pd
 import pytest

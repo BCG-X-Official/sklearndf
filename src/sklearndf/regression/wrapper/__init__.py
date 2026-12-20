@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Wrapper classes for `scikit-learn` regressors, providing enhanced support for data
 frames.

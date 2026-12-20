@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 from collections.abc import Callable
 from typing import Any
 
