@@ -22,4 +22,6 @@ __all__ = ["KNNImputerDF"]
 
 
 class KNNImputerDF(ImputerWrapperDF[KNNImputer], native=KNNImputer):
-    """Stub for DF wrapper of class ``KNNImputer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.impute.KNNImputer`.
+    """

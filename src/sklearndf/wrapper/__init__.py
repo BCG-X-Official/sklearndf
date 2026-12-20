@@ -11,12 +11,16 @@ In most cases, creating a DF classifier or regressor class is as simple as
     class RandomForestClassifierDF(
         ClassifierWrapperDF[RandomForestClassifier], native=RandomForestClassifier
     ):
-        \"""Stub for DF wrapper of class ``RandomForestClassifier``\"""
+        \"""
+        DataFrame wrapper of :class:`~sklearn.ensemble.RandomForestClassifier`.
+        \"""
 
     class RandomForestRegressorDF(
         RegressorWrapperDF[RandomForestRegressor], native=RandomForestRegressor
     ):
-        \"""Stub for DF wrapper of class ``RandomForestRegressor``\"""
+        \"""
+        DataFrame wrapper of :class:`~sklearn.ensemble.RandomForestRegressor`.
+        \"""
 
 
 Any class implementing the `scikit-learn` estimator protocol (and subclassing
@@ -26,7 +30,9 @@ class as follows:
 .. code-block::
 
     class <name>DF(<DF wrapper class>, native=<native class>):
-        \"""Stub for DF wrapper of class ``<native class>``\"""
+        \"""
+        DataFrame wrapper of :class:`~<native class>`.
+        \"""
 
 The resulting wrapper class implements a *delegation* pattern, forwarding method calls
 and attribute access to a native estimator instance while

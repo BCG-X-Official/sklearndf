@@ -46,8 +46,12 @@ except ImportError as import_error:
 
 
 class LGBMRegressorDF(RegressorWrapperDF[LGBMRegressor], native=LGBMRegressor):
-    """Stub for DF wrapper of class ``LGBMRegressorDF``"""
+    """
+    DataFrame wrapper of :class:`~lightgbm.LGBMRegressor`.
+    """
 
 
 class XGBRegressorDF(RegressorWrapperDF[XGBRegressor], native=XGBRegressor):
-    """Stub for DF wrapper of class ``XGBRegressorDF``"""
+    """
+    DataFrame wrapper of :class:`~xgboost.XGBRegressor`.
+    """

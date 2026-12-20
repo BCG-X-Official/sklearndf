@@ -23,4 +23,6 @@ __all__ = [
 
 
 class BisectingKMeansDF(KMeansBaseWrapperDF[BisectingKMeans], native=BisectingKMeans):
-    """Stub for DF wrapper of class ``MiniBatchKMeans``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.BisectingKMeans`.
+    """

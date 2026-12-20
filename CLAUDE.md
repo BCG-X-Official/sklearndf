@@ -64,7 +64,9 @@ The core of the library. DF classes are **stubs that subclass a generic wrapper 
 class TargetEncoderDF(
     ColumnPreservingTransformerWrapperDF[TargetEncoder], native=TargetEncoder
 ):
-    """Stub for DF wrapper of class ``TargetEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.TargetEncoder`.
+    """
 ```
 
 `EstimatorWrapperDFMeta` (metaclass) uses `native=` to generate `__init__`, mirror the native class's public attributes/methods/docstrings onto the wrapper, and create the delegate instance at construction. Wrapper hierarchy: `EstimatorWrapperDF` → `TransformerWrapperDF`, `LearnerWrapperDF` → `SupervisedLearnerWrapperDF` → `RegressorWrapperDF` / `ClassifierWrapperDF`, plus `ClusterWrapperDF` and `MetaEstimatorWrapperDF` (for estimators that wrap other estimators, e.g. pipelines/ensembles). A meta-estimator wrapper requires exactly one delegate attribute (`estimator`, `base_estimator` or `estimators`) on the native class; it keeps DF delegates (returned by the properties of the same name), passes the native counterparts to the native meta-estimator, and accepts lists that mix DF and native estimators. Abstract interfaces (`EstimatorDF`, `TransformerDF`, `RegressorDF`, …) live in `src/sklearndf/_sklearndf.py`.
@@ -140,7 +142,7 @@ Take the route above only for catch-up merges. Ordinary PRs into any baseline br
   - Modules/classes/attributes/properties: start with a descriptive phrase, as in a dictionary entry; properties are documented like attributes, not `:return:`.
   - Multi-line docstrings put a line break after the opening and before the closing `"""`.
   - Sentences are capitalised and end with punctuation.
-- DF stub docstrings are auto-derived from the native class; keep stubs to a one-line docstring.
+- DF stub docstrings are replaced at runtime by the metaclass, which derives the class docstring from the native class. In the source, every stub has the same docstring, ``DataFrame wrapper of :class:`~<public path of the native class>`.``, on its own line between the quotes.
 - Release notes go in `RELEASE_NOTES.rst`, with one entry per user-visible change.
 - Docs: `README.rst` is reused as the Sphinx quickstart; the Titanic example in it must be kept in sync with `sphinx/auxiliary/Titanic_getting_started_example.ipynb` by hand. The tutorial notebook `sphinx/source/tutorial/sklearndf_tutorial.ipynb` is committed with outputs.
 - Issues are managed on GitHub (`BCG-X-Official/sklearndf`): create and refer to issues there, e.g. with `gh issue create --repo BCG-X-Official/sklearndf --body-file ...`. Use `--body-file` and avoid writing `#<number>` for anything that is not a real issue or PR of the repository, since GitHub turns it into a link.

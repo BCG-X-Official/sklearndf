@@ -24,4 +24,6 @@ __all__ = ["StackingRegressorDF"]
 class StackingRegressorDF(
     StackingRegressorWrapperDF[StackingRegressor], native=StackingRegressor
 ):
-    """Stub for DF wrapper of class ``StackingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.StackingRegressor`.
+    """

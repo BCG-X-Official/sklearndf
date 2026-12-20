@@ -23,4 +23,6 @@ __all__ = [
 
 
 class HDBSCANDF(ClusterWrapperDF[HDBSCAN], native=HDBSCAN):
-    """Stub for DF wrapper of class ``DBSCAN``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.HDBSCAN`.
+    """

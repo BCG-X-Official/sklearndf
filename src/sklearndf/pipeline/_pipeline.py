@@ -21,8 +21,12 @@ __all__ = ["FeatureUnionDF", "PipelineDF"]
 
 
 class PipelineDF(PipelineWrapperDF, native=Pipeline):
-    """Stub for DF wrapper of class ``Pipeline``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.pipeline.Pipeline`.
+    """
 
 
 class FeatureUnionDF(FeatureUnionWrapperDF, native=FeatureUnionSparseFrames):
-    """Stub for DF wrapper of class ``FeatureUnion``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.pipeline.FeatureUnion`.
+    """

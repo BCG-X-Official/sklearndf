@@ -34,5 +34,5 @@ if __sklearn_version__ >= __sklearn_1_6__:
         native=SelfTrainingClassifier,
     ):
         """
-        Stub for DF wrapper of class ``SelfTrainingClassifier``.
+        DataFrame wrapper of :class:`~sklearn.semi_supervised.SelfTrainingClassifier`.
         """

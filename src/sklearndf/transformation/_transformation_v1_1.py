@@ -25,11 +25,15 @@ class MiniBatchNMFDF(
     ComponentsDimensionalityReductionWrapperDF[MiniBatchNMF],
     native=MiniBatchNMF,
 ):
-    """Stub for DF wrapper of class ``MiniBatchNMF``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.MiniBatchNMF`.
+    """
 
 
 class RandomTreesEmbeddingDF(
     EmbeddingWrapperDF[RandomTreesEmbedding],
     native=RandomTreesEmbedding,
 ):
-    """Stub for DF wrapper of class ``RandomTreesEmbedding``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.RandomTreesEmbedding`.
+    """

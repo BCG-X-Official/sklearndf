@@ -36,7 +36,7 @@ if __sklearn_version__ >= __sklearn_1_5__:
         native=FixedThresholdClassifier,
     ):
         """
-        Stub for DF wrapper of class ``FixedThresholdClassifier``.
+        DataFrame wrapper of :class:`~sklearn.model_selection.FixedThresholdClassifier`.
         """
 
     class TunedThresholdClassifierCVDF(
@@ -44,5 +44,5 @@ if __sklearn_version__ >= __sklearn_1_5__:
         native=TunedThresholdClassifierCV,
     ):
         """
-        Stub for DF wrapper of class ``TunedThresholdClassifierCV``.
-        """
+        DataFrame wrapper of :class:`~sklearn.model_selection.TunedThresholdClassifierCV`.
+        """  # noqa: E501 (a cross-reference cannot be wrapped)

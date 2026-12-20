@@ -56,19 +56,19 @@ from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
 
 class BorutaDF(_BorutaPyWrapperDF, native=BorutaPy):
     """
-    DF version of :class:`~boruta.BorutaPy`.
+    DataFrame wrapper of :class:`~boruta.BorutaPy`.
     """
 
 
 class LeshyDF(_ARFSMetaEstimatorWrapperDF[Leshy], native=Leshy):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.Leshy`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.Leshy`.
     """
 
 
 class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGroota):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
     """
 
     @property
@@ -102,5 +102,5 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
 
 class GrootCVDF(_ARFSWrapperDF[GrootCV], native=GrootCV):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
     """

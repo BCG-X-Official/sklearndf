@@ -29,7 +29,9 @@ class PolynomialCountSketchDF(
     NComponentsDimensionalityReductionWrapperDF[PolynomialCountSketch],
     native=PolynomialCountSketch,
 ):
-    """Stub for DF wrapper of class ``PolynomialCountSketch``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_approximation.PolynomialCountSketch`.
+    """
 
 
 #
@@ -43,4 +45,6 @@ class SequentialFeatureSelectorDF(
     FeatureSelectionWrapperDF[SequentialFeatureSelector],
     native=SequentialFeatureSelector,
 ):
-    """Stub for DF wrapper of class ``SequentialFeatureSelector``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SequentialFeatureSelector`.
+    """

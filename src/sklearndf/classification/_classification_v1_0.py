@@ -25,4 +25,6 @@ class HistGradientBoostingClassifierDF(
     ClassifierWrapperDF[HistGradientBoostingClassifier],
     native=HistGradientBoostingClassifier,
 ):
-    """Stub for DF wrapper of class ``HistGradientBoostingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.HistGradientBoostingClassifier`.
+    """

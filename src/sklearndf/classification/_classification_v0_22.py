@@ -31,10 +31,14 @@ __all__ = ["CategoricalNBDF", "StackingClassifierDF"]
 class CategoricalNBDF(
     PartialFitClassifierWrapperDF[CategoricalNB], native=CategoricalNB
 ):
-    """Stub for DF wrapper of class ``CategoricalNB``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.naive_bayes.CategoricalNB`.
+    """
 
 
 class StackingClassifierDF(
     StackingClassifierWrapperDF[StackingClassifier], native=StackingClassifier
 ):
-    """Stub for DF wrapper of class ``StackingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.StackingClassifier`.
+    """

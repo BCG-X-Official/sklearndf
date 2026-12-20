@@ -26,7 +26,9 @@ class HistGradientBoostingRegressorDF(
     RegressorWrapperDF[HistGradientBoostingRegressor],
     native=HistGradientBoostingRegressor,
 ):
-    """Stub for DF wrapper of class ``HistGradientBoostingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.HistGradientBoostingRegressor`.
+    """
 
 
 #
@@ -37,4 +39,6 @@ class HistGradientBoostingRegressorDF(
 class QuantileRegressorDF(
     RegressorWrapperDF[QuantileRegressor], native=QuantileRegressor
 ):
-    """Stub for DF wrapper of class ``QuantileRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.QuantileRegressor`.
+    """

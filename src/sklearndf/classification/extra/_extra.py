@@ -42,8 +42,12 @@ except ImportError as import_error:
 
 
 class LGBMClassifierDF(ClassifierWrapperDF[LGBMClassifier], native=LGBMClassifier):
-    """Stub for DF wrapper of class ``LGBMClassifierDF``"""
+    """
+    DataFrame wrapper of :class:`~lightgbm.LGBMClassifier`.
+    """
 
 
 class XGBClassifierDF(ClassifierWrapperDF[XGBClassifier], native=XGBClassifier):
-    """Stub for DF wrapper of class ``XGBClassifierDF``"""
+    """
+    DataFrame wrapper of :class:`~xgboost.XGBClassifier`.
+    """

@@ -30,12 +30,18 @@ __all__ = [
 
 
 class PoissonRegressorDF(RegressorWrapperDF[PoissonRegressor], native=PoissonRegressor):
-    """Stub for DF wrapper of class ``PoissonRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.PoissonRegressor`.
+    """
 
 
 class GammaRegressorDF(RegressorWrapperDF[GammaRegressor], native=GammaRegressor):
-    """Stub for DF wrapper of class ``GammaRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.GammaRegressor`.
+    """
 
 
 class TweedieRegressorDF(RegressorWrapperDF[TweedieRegressor], native=TweedieRegressor):
-    """Stub for DF wrapper of class ``TweedieRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.TweedieRegressor`.
+    """

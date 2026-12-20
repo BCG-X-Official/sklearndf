@@ -25,4 +25,6 @@ __all__ = [
 class TargetEncoderDF(
     ColumnPreservingTransformerWrapperDF[TargetEncoder], native=TargetEncoder
 ):
-    """Stub for DF wrapper of class ``TargetEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.TargetEncoder`.
+    """

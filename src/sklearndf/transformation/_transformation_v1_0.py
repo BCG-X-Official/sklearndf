@@ -23,4 +23,6 @@ __all__ = ["SplineTransformerDF"]
 class SplineTransformerDF(
     PolynomialTransformerWrapperDF[SplineTransformer], native=SplineTransformer
 ):
-    """Stub for DF wrapper of class ``SplineTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.SplineTransformer`.
+    """
