@@ -357,9 +357,12 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
         The name(s) of the output(s) this supervised learner was fitted to.
 
         :raises sklearn.exceptions.NotFittedError: this estimator is not fitted
+        :raises RuntimeError: this supervised learner was fitted without outputs
         """
         output_names = super().output_names_
-        assert output_names is not None, "Supervised learners must be fitted to outputs"
+        if output_names is None:
+            msg = "supervised learners must be fitted to outputs"
+            raise RuntimeError(msg)
         return output_names
 
 

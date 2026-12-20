@@ -37,6 +37,7 @@ from sklearn.base import (
     RegressorMixin,
     TransformerMixin,
 )
+from sklearn.exceptions import NotFittedError
 
 from sklearndf import (
     ClassifierDF,
@@ -260,17 +261,16 @@ class EstimatorWrapperDF(
 
         self._validate_delegate_estimator()
 
-    def __new__(cls, *args: Any, **kwargs: Any) -> Self:
-        try:
-            cls.__wrapped__
-        except AttributeError:
+    # ARG004: __new__ receives the arguments of the constructor call, which are used
+    # by __init__
+    def __new__(cls, *args: Any, **kwargs: Any) -> Self:  # noqa: ARG004
+        if not hasattr(cls, "__wrapped__"):
             msg = (
                 f"cannot instantiate wrapper class {cls.__name__}: "
                 "need to specify class argument 'native' in class definition"
             )
             raise TypeError(msg)
-        else:
-            return cast("Self", super().__new__(cls))
+        return cast("Self", super().__new__(cls))
 
     @property
     def is_fitted(self) -> bool:
@@ -418,7 +418,9 @@ class EstimatorWrapperDF(
         pass
 
     def _get_features_in(self) -> pd.Index:
-        assert self._features_in is not None, "estimator is fitted"
+        if self._features_in is None:
+            msg = f"{type(self).__name__} is not fitted"
+            raise NotFittedError(msg)
         return self._features_in
 
     def _get_outputs(self) -> list[str] | None:
@@ -615,18 +617,17 @@ class EstimatorWrapperDF(
         # This method is only called if the attribute name is not found in the
         # instance's dictionary, and __getattribute__() has raised an AttributeError.
 
-        # For private attributes, give up and raise attribute error.
-        if name.startswith("_"):
-            # The following will raise an AttributeError
-            self.__getattribute__(name)
-        else:
-            # For public attributes, try to get the attribute from the delegate
-            # estimator. If the attribute is not found, raise an attribute error.
+        # For public attributes, try to get the attribute from the delegate
+        # estimator.
+        if not name.startswith("_"):
             try:
                 return getattr(self._native_estimator, name)
             except AttributeError:
-                # The following will raise an AttributeError
-                self.__getattribute__(name)
+                pass
+
+        # For private attributes, and public attributes that the delegate estimator
+        # does not have either: raise the AttributeError of this wrapper object
+        return self.__getattribute__(name)
 
     def __setattr__(self, name: str, value: Any) -> None:
         # This method is called whenever an attribute assignment is attempted.
@@ -835,7 +836,7 @@ class TransformerWrapperDF(
             )
         except AttributeError:
             msg = f"{type(self).__name__} does not implement method inverse_transform()"
-            raise NotImplementedError(msg)
+            raise NotImplementedError(msg) from None
 
         return inverse_transform_fn(self._prepare_X_for_delegate(X, inverse=True))
 

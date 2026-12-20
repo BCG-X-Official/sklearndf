@@ -152,7 +152,7 @@ class MultiOutputClassifierWrapperDF(
                 "prediction of multi-output classifier expected to be a list of NumPy "
                 f"arrays, but got type {type(prediction)}"
             )
-            raise ValueError(msg)
+            raise TypeError(msg)
 
         delegate_estimator = self.native_estimator
 

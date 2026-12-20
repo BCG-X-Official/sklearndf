@@ -150,7 +150,7 @@ class EstimatorNPDF(
                 f"expected numpy array, sparse matrix, pandas series or data frame "
                 f"but got a {type(X).__name__}"
             )
-            raise TypeError(msg)
+            raise TypeError(msg) from None
         if ndim != 2:
             msg = f"expected 2-dimensional array but got {ndim} dimensions"
             raise TypeError(msg)

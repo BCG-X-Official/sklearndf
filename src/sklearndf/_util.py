@@ -34,11 +34,15 @@ def hstack_frames(
         frame in arg ``frames``; must have the same length as arg ``frames``
     :return: the stacked data frame if all elements of ``frames`` are data frames;
         ``None`` otherwise
+    :raises ValueError: the number of prefixes does not match the number of frames
     """
     if prefixes is not None:
-        assert len(prefixes) == len(frames), (
-            "number of prefixes must match number of frames"
-        )
+        if len(prefixes) != len(frames):
+            msg = (
+                f"number of prefixes ({len(prefixes)}) must match number of frames "
+                f"({len(frames)})"
+            )
+            raise ValueError(msg)
         frames = [
             frame.add_prefix(f"{prefix}__") for frame, prefix in zip(frames, prefixes)
         ]

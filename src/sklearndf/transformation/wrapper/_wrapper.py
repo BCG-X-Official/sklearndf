@@ -461,10 +461,12 @@ class ColumnTransformerWrapperDF(
                 input_column_names = output_column_names
 
             else:
-                assert isinstance(df_transformer, TransformerDF), (
-                    "expected TransformerDF but got a "
-                    f"{type(df_transformer).__name__}: {df_transformer!r}"
-                )
+                if not isinstance(df_transformer, TransformerDF):
+                    msg = (
+                        "expected TransformerDF but got a "
+                        f"{type(df_transformer).__name__}: {df_transformer!r}"
+                    )
+                    raise TypeError(msg)
                 feature_names_original_: pd.Series = (
                     # SLF001: use the private implementation of the DF transformer
                     df_transformer._get_features_original()  # noqa: SLF001
@@ -588,8 +590,7 @@ class AdditiveChi2SamplerWrapperDF(
 
     @property
     def _n_components_(self) -> int:
-        assert self._features_in is not None, "estimator is fitted"
-        return len(self._features_in) * (
+        return len(self._get_features_in()) * (
             2 * cast("int", self.native_estimator.sample_steps) + 1
         )
 
@@ -779,7 +780,7 @@ class VectorizerWrapperDF(
                     f"native vectorizer {type(self.native_estimator).__name__} "
                     "has no method get_feature_names_out() or attribute n_features"
                 )
-                raise TypeError(msg)
+                raise TypeError(msg) from None
             else:
                 return pd.RangeIndex(n_features)
         else:
@@ -787,7 +788,9 @@ class VectorizerWrapperDF(
 
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:
-        assert len(X.columns) == 1
+        if len(X.columns) != 1:
+            msg = f"arg X expected to have exactly 1 column but has {len(X.columns)}"
+            raise ValueError(msg)
         return cast("npt.NDArray[Any]", X.iloc[:, 0].values)
 
 
