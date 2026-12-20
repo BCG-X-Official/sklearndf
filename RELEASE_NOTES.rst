@@ -99,7 +99,7 @@ no longer released as a conda package.
 - API: methods returning the estimator they are called on, such as
   :meth:`~.EstimatorDF.set_params` and :meth:`~.EstimatorDF.clone`, are annotated with
   :data:`~typing.Self` instead of a type variable; the ``sample_weight`` parameter of
-  :meth:`.LearnerPipelineDF.score` is annotated as an optional series
+  :meth:`.SupervisedLearnerPipelineDF.score` is annotated as an optional series
 - BUILD: replace *black*, *isort*, *flake8* and *pyupgrade* with
   `ruff <https://docs.astral.sh/ruff/>`__ for linting, import sorting and formatting,
   with all rules enabled, and update the pre-commit hooks to those of
