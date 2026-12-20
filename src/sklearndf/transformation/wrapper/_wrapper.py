@@ -21,11 +21,9 @@ from sklearn.kernel_approximation import AdditiveChi2Sampler
 from sklearn.manifold import Isomap
 from sklearn.preprocessing import FunctionTransformer, KBinsDiscretizer, OneHotEncoder
 
-from pytools.api import AllTracker
-
-from ... import TransformerDF
-from ..._util import hstack_frames, is_sparse_frame, sparse_frame_density
-from ...wrapper import TransformerWrapperDF
+from sklearndf import TransformerDF
+from sklearndf._util import hstack_frames, is_sparse_frame, sparse_frame_density
+from sklearndf.wrapper import TransformerWrapperDF
 
 log = logging.getLogger(__name__)
 
@@ -65,12 +63,6 @@ T_Polynomial = TypeVar("T_Polynomial", bound=TransformerMixin)
 T_Target = TypeVar("T_Target", bound=pd.Series | pd.DataFrame | None)
 T_Transformer = TypeVar("T_Transformer", bound=TransformerMixin)
 T_Vectorizer = TypeVar("T_Vectorizer", bound=TransformerMixin)
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -416,7 +408,7 @@ class ColumnTransformerWrapperDF(
             )
         ]
         if non_compliant_transformers:
-            from .. import ColumnTransformerDF
+            from sklearndf.transformation import ColumnTransformerDF
 
             raise ValueError(
                 f"{ColumnTransformerDF.__name__} only accepts instances of "
@@ -545,7 +537,7 @@ class ImputerWrapperDF(
 
         # if the add_indicator flag is set, we will get additional "missing" columns
         if delegate_estimator.add_indicator:
-            from .. import MissingIndicatorDF
+            from sklearndf.transformation import MissingIndicatorDF
 
             missing_indicator = MissingIndicatorDF.from_fitted(
                 estimator=delegate_estimator.indicator_,
@@ -793,13 +785,6 @@ class VectorizerWrapperDF(
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:
         assert len(X.columns) == 1
         return cast(npt.NDArray[Any], X.iloc[:, 0].values)
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
 
 
 #

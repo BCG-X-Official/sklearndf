@@ -9,9 +9,9 @@ from typing import Any, Generic, TypeVar
 import numpy.typing as npt
 import pandas as pd
 
-from pytools.api import AllTracker, inheritdoc
+from pytools.api import inheritdoc
 
-from .. import (
+from sklearndf import (
     ClassifierDF,
     ClusterDF,
     EstimatorDF,
@@ -42,13 +42,6 @@ T_FinalSupervisedLearnerDF = TypeVar(
 T_FinalRegressorDF = TypeVar("T_FinalRegressorDF", bound=RegressorDF)
 T_FinalClassifierDF = TypeVar("T_FinalClassifierDF", bound=ClassifierDF)
 T_FinalClusterDF = TypeVar("T_FinalClusterDF", bound=ClusterDF)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -407,6 +400,3 @@ class ClusterPipelineDF(
     ) -> pd.Series | pd.DataFrame:
         """[see superclass]"""
         return self.clusterer.fit_predict(self.preprocess(X), y, **fit_predict_params)
-
-
-__tracker.validate()

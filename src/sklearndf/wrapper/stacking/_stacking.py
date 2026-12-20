@@ -19,11 +19,15 @@ from sklearn.base import (
     RegressorMixin,
 )
 
-from pytools.api import AllTracker, inheritdoc, subsdoc
+from pytools.api import inheritdoc, subsdoc
 
-from ... import ClassifierDF, LearnerDF, RegressorDF, SupervisedLearnerDF
-from .. import ClassifierWrapperDF, RegressorWrapperDF, SupervisedLearnerWrapperDF
-from ..numpy import ClassifierNPDF, RegressorNPDF, SupervisedLearnerNPDF
+from sklearndf import ClassifierDF, LearnerDF, RegressorDF, SupervisedLearnerDF
+from sklearndf.wrapper import (
+    ClassifierWrapperDF,
+    RegressorWrapperDF,
+    SupervisedLearnerWrapperDF,
+)
+from sklearndf.wrapper.numpy import ClassifierNPDF, RegressorNPDF, SupervisedLearnerNPDF
 
 log = logging.getLogger(__name__)
 
@@ -56,12 +60,6 @@ T_StackingEstimatorWrapperDF = TypeVar(
     "T_StackingEstimatorWrapperDF",
     bound="StackingEstimatorWrapperDF[RegressorMixin | ClassifierMixin]",
 )
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -370,10 +368,3 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
 @inheritdoc(match="""[see superclass]""")
 class _StackableRegressorDF(_StackableSupervisedLearnerDF[RegressorDF], RegressorDF):
     """[see superclass]"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()

@@ -8,9 +8,7 @@ import logging
 
 from sklearn.base import BaseEstimator, TransformerMixin
 
-from pytools.api import AllTracker
-
-from ...wrapper import MissingEstimator
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 
@@ -22,12 +20,12 @@ try:
 
 except ImportError as import_error:
 
-    class BorutaPy(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
+    BorutaPy = _make_missing_estimator(
+        "BorutaPy",
+        TransformerMixin,
+        module=__name__,
         import_error=import_error,
-    ):
-        """Mock-up for missing estimator."""
+    )
 
 
 try:
@@ -36,33 +34,26 @@ try:
 
 except ImportError as import_error:
 
-    class BoostAGroota(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
+    BoostAGroota = _make_missing_estimator(
+        "BoostAGroota",
+        TransformerMixin,
+        module=__name__,
         import_error=import_error,
-    ):
-        """Mock-up for missing estimator."""
+    )
 
-    class GrootCV(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
+    GrootCV = _make_missing_estimator(
+        "GrootCV",
+        TransformerMixin,
+        module=__name__,
         import_error=import_error,
-    ):
-        """Mock-up for missing estimator."""
+    )
 
-    class Leshy(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
+    Leshy = _make_missing_estimator(
+        "Leshy",
+        TransformerMixin,
+        module=__name__,
         import_error=import_error,
-    ):
-        """Mock-up for missing estimator."""
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
+    )
 
 
 #
@@ -125,10 +116,3 @@ class GrootCVDF(_ARFSWrapperDF[GrootCV], native=GrootCV):
     """
     DF version of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
     """
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()

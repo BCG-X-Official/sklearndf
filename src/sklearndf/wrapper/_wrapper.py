@@ -35,7 +35,7 @@ from sklearn.base import (
     TransformerMixin,
 )
 
-from pytools.api import AllTracker, inheritdoc, public_module_prefix
+from pytools.api import inheritdoc, public_module_prefix
 
 from sklearndf import (
     ClassifierDF,
@@ -102,13 +102,6 @@ BaseLearner: TypeAlias = Union[
     "EstimatorWrapperDF[RegressorMixin]",
     "EstimatorWrapperDF[ClassifierMixin]",
 ]
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -1255,7 +1248,8 @@ class MetaEstimatorWrapperDF(
     _ATTR_ESTIMATORS = "estimators"
 
     _ATTRS_ESTIMATOR = {_ATTR_ESTIMATOR, _ATTR_BASE_ESTIMATOR, _ATTR_ESTIMATORS}
-    _ATTRS_ESTIMATOR_STR = ", ".join(map(str, _ATTRS_ESTIMATOR))
+    # sorted, so that error messages do not depend on the iteration order of the set
+    _ATTRS_ESTIMATOR_STR = ", ".join(sorted(_ATTRS_ESTIMATOR))
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """
@@ -1599,10 +1593,3 @@ def _full_class_name(cls: type) -> str:
         module_name = public_module_prefix(module_name)
 
     return f"{module_name}.{cls.__qualname__}"
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()

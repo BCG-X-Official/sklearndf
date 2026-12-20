@@ -6,10 +6,9 @@ import logging
 
 from sklearn.base import RegressorMixin
 
-from pytools.api import AllTracker
-
-from ..._util import remove_invalid_lgbm_type_hint
-from ...wrapper import MissingEstimator, RegressorWrapperDF
+from sklearndf._util import remove_invalid_lgbm_type_hint
+from sklearndf.wrapper import RegressorWrapperDF
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 
@@ -25,12 +24,12 @@ try:
 
 except ImportError as import_error:
 
-    class LGBMRegressor(  # type: ignore
-        MissingEstimator,
-        RegressorMixin,  # type: ignore
+    LGBMRegressor = _make_missing_estimator(
+        "LGBMRegressor",
+        RegressorMixin,
+        module=__name__,
         import_error=import_error,
-    ):
-        """Mock-up for missing estimator."""
+    )
 
 
 try:
@@ -39,19 +38,12 @@ try:
 
 except ImportError as import_error:
 
-    class XGBRegressor(  # type: ignore
-        MissingEstimator,
-        RegressorMixin,  # type: ignore
+    XGBRegressor = _make_missing_estimator(
+        "XGBRegressor",
+        RegressorMixin,
+        module=__name__,
         import_error=import_error,
-    ):
-        """Mock-up for missing estimator."""
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
+    )
 
 
 #
@@ -65,10 +57,3 @@ class LGBMRegressorDF(RegressorWrapperDF[LGBMRegressor], native=LGBMRegressor):
 
 class XGBRegressorDF(RegressorWrapperDF[XGBRegressor], native=XGBRegressor):
     """Stub for DF wrapper of class ``XGBRegressorDF``"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()

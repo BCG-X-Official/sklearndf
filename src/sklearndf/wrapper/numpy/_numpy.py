@@ -11,7 +11,7 @@ import numpy.typing as npt
 import pandas as pd
 from scipy import sparse
 
-from pytools.api import AllTracker, inheritdoc, subsdoc
+from pytools.api import inheritdoc, subsdoc
 
 from sklearndf import (
     ClassifierDF,
@@ -46,12 +46,6 @@ T_DelegateClassifierDF = TypeVar("T_DelegateClassifierDF", bound=ClassifierDF)
 T_DelegateRegressorDF = TypeVar("T_DelegateRegressorDF", bound=RegressorDF)
 T_DelegateTransformerDF = TypeVar("T_DelegateTransformerDF", bound=TransformerDF)
 T_EstimatorNPDF = TypeVar("T_EstimatorNPDF", bound="EstimatorNPDF[EstimatorDF]")
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 # noinspection PyPep8Naming
@@ -319,10 +313,3 @@ class TransformerNPDF(
     def _get_features_original(self) -> pd.Series:
         # noinspection PyProtectedMember
         return self.delegate._get_features_original()
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
