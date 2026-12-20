@@ -25,7 +25,10 @@ try:
 
 except ImportError as import_error:
     BorutaPy = _make_missing_estimator(
-        "BorutaPy", TransformerMixin, import_error=import_error
+        "BorutaPy",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
 
@@ -35,15 +38,24 @@ try:
 
 except ImportError as import_error:
     BoostAGroota = _make_missing_estimator(
-        "BoostAGroota", TransformerMixin, import_error=import_error
+        "BoostAGroota",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
     GrootCV = _make_missing_estimator(
-        "GrootCV", TransformerMixin, import_error=import_error
+        "GrootCV",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
     Leshy = _make_missing_estimator(
-        "Leshy", TransformerMixin, import_error=import_error
+        "Leshy",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
 

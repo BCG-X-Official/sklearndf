@@ -26,7 +26,10 @@ try:
 
 except ImportError as import_error:
     LGBMRegressor = _make_missing_estimator(
-        "LGBMRegressor", RegressorMixin, import_error=import_error
+        "LGBMRegressor",
+        RegressorMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
 
@@ -36,7 +39,10 @@ try:
 
 except ImportError as import_error:
     XGBRegressor = _make_missing_estimator(
-        "XGBRegressor", RegressorMixin, import_error=import_error
+        "XGBRegressor",
+        RegressorMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
 

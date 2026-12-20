@@ -75,18 +75,25 @@ class MissingEstimator(
 
 
 def _make_missing_estimator(
-    name: str, native_base: type[Any], *, import_error: BaseException
+    name: str,
+    native_base: type[Any],
+    *,
+    module: str,
+    import_error: BaseException,
 ) -> type[MissingEstimator]:
     # Create a mock-up for a native estimator that cannot be imported, for use in
     # place of the native estimator when declaring its DF wrapper class.
     #
-    # The mock-up is created in this module rather than in the module that declares
-    # the DF wrapper, so that it does not count as a public definition of that module
-    # that would have to be listed in its __all__ declaration; this would depend on
-    # whether the optional package is installed.
+    # The calling module must bind the mock-up to a global variable with the given
+    # name, and pass its own name as the module: the mock-up gets the same module and
+    # qualified name as a class statement in the calling module, so that pickle finds
+    # it there. The mock-up is not exported; test_all.py exempts it from the
+    # validation of the __all__ declaration of the calling module, since it is only
+    # defined if the optional package is missing.
     def _init_namespace(namespace: dict[str, Any]) -> None:
         namespace["__doc__"] = "Mock-up for missing estimator."
-        namespace["__module__"] = __name__
+        namespace["__module__"] = module
+        namespace["__qualname__"] = name
 
     return types.new_class(
         name,

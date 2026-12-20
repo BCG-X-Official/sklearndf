@@ -252,8 +252,8 @@ provide it.
 By default this will clean any previous build. The generated Sphinx
 documentation for *sklearndf* can then be found at ``sphinx/build/html``.
 
-Documentation versioning is managed via the release process - see the section on
-building and releasing *sklearndf* below.
+Documentation versioning is managed via the release process - see the sections
+`Release process`_ and `Re-deploying the documentation of a release`_ below.
 
 The ``sphinx`` folder in the root directory contains the following:
 
@@ -325,7 +325,8 @@ the key steps for the documentation build are:
 - **Html**: run Sphinx build to generate HTMl documentation
 
 The two other commands are **Help** and **PrepareDocsDeployment**, the latter of which
-is covered below under *Building and releasing sklearndf*.
+is covered below under `Release process`_ and
+`Re-deploying the documentation of a release`_.
 
 **conf.py**: All base configuration comes from ``pytools/sphinx/base/conf_base.py``. This
 `build configuration file <https://www.sphinx-doc.org/en/master/usage/configuration.html>`_
@@ -384,8 +385,9 @@ allows, as the CI workflow does:
 Versioning
 ~~~~~~~~~~
 
-*sklearndf* version numbering follows the `semantic versioning <https://semver.org/>`_
-approach, with the pattern ``MAJOR.MINOR.PATCH``.
+*sklearndf* version numbers follow `PEP 440 <https://peps.python.org/pep-0440/>`__,
+with the pattern ``MAJOR.MINOR.PATCH`` for releases and, e.g., ``MAJOR.MINORrcN`` for
+release candidates.
 The version is declared in two places, which must be equal: ``version`` in
 ``pyproject.toml``, which is what the build backend uses, and the ``__version__``
 string in ``src/sklearndf/__init__.py``, which is available at runtime. Always bump
@@ -440,8 +442,9 @@ defined once, in the
 jobs, the inputs and the requirements for a calling repository, is the section
 *GitHub Actions CI/CD* of the
 `pytools contribution guide <https://github.com/BCG-X-Official/pytools/blob/3.1.x/sphinx/source/contribution_guide.rst>`__
-(on the *pytools* branch ``3.1.x``); it is not repeated here. Changes to the jobs are made in *pytools*, and take effect in
-*sklearndf* immediately (see *Workflow files* below).
+(on the *pytools* branch ``3.1.x``); it is not repeated here. Changes to the jobs are
+made in *pytools*, and take effect in *sklearndf* immediately (see *Workflow files*
+below).
 
 Workflow files
 ~~~~~~~~~~~~~~
@@ -480,7 +483,8 @@ of the repository. This is why ``2.5.x`` must be the default branch (see
 *Repository settings* below).
 
 Runs of the same pull request cancel each other, so that only the latest push is
-built; runs of branches and tags are never cancelled.
+built; running runs of branches and tags are never cancelled (a pending run may be
+replaced by a newer one of the same branch or tag).
 
 Jobs
 ~~~~
@@ -514,13 +518,15 @@ The workflow depends on the following settings of the GitHub repository:
 
 - **Environment** ``pypi`` (settings > Environments), with the secret
   ``PYPI_API_TOKEN``, a PyPI API token scoped to the project ``sklearndf``, and a
-  deployment rule that only allows tags. Required reviewers are recommended: then a
+  deployment branch and tag policy that allows only the release tags, with the tag
+  patterns ``2.[5-9]*.[0-9]*``, ``2.[5-9]*rc[0-9]*``, ``[3-9].[0-9]*.[0-9]*`` and
+  ``[3-9].[0-9]*rc[0-9]*`` (no branches). Required reviewers are recommended: then a
   reviewer must approve the ``publish`` job of every release, which also guards
   against unreviewed changes of the shared workflow in *pytools*.
 - **Branch rulesets** (settings > Rules): ``>= 2.5.x [all]`` applies to all
   ``*.*.x`` branches except ``2.0.x`` to ``2.4.x`` and ``1.*.x``, i.e., to ``2.5.x``
-  and later baseline branches, and requires the status check ``ci / ci-passed`` (from
-  GitHub Actions). ``< 2.5.x [all]`` applies to ``develop``, ``1.*.x`` and ``2.0.x``
+  and later baseline branches, and requires the status check ``ci / ci-passed``, bound
+  to the GitHub Actions app so that no other app can satisfy it. ``< 2.5.x [all]`` applies to ``develop``, ``1.*.x`` and ``2.0.x``
   to ``2.4.x``, which still build with Azure Pipelines, and requires the Azure check
   ``BCG-Gamma.sklearndf`` instead; it can be removed once those branches get no new
   builds. Apart from the required check, both have the same rules: changes only by
@@ -551,14 +557,14 @@ release is on PyPI.
 The release process has the following key steps:
 
 - Open a pull request into the baseline branch which sets the version number in both
-  ``pyproject.toml`` and ``src/sklearndf/__init__.py``, with a format that conforms to
-  semantic versioning, and which completes ``RELEASE_NOTES.rst``. The workflow runs
-  all tests and build checks on the PR but does not publish anything; the build
-  artifacts (the wheel and sdist) are only attached to the workflow run. At this stage,
-  it is recommended that the package build is checked using
-  `PyPI test <https://test.pypi.org/>`__ to ensure all metadata presents correctly.
-  This is important as package versions in PyPI proper are immutable. Once everything
-  passes and looks okay, squash-merge the PR.
+  ``pyproject.toml`` and ``src/sklearndf/__init__.py``, as a version that conforms to
+  `PEP 440 <https://peps.python.org/pep-0440/>`__ (e.g., ``2.5.0`` or ``2.5rc0``), and
+  which completes ``RELEASE_NOTES.rst``. The workflow runs all tests and build checks
+  on the PR but does not publish anything; the build artifacts (the wheel and sdist)
+  are only attached to the workflow run. At this stage, it is recommended that the
+  package build is checked using `PyPI test <https://test.pypi.org/>`__ to ensure all
+  metadata presents correctly. This is important as package versions in PyPI proper
+  are immutable. Once everything passes and looks okay, squash-merge the PR.
 - An admin tags the merge commit on the baseline branch and pushes the tag:
 
   .. code-block:: sh
