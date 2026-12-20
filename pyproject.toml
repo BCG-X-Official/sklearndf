@@ -56,10 +56,12 @@ test = [
     "sphinx ~= 9.2; python_version >= '3.13'",
     "sphinx ~= 9.1; python_version < '3.13'",
     # optional third-party estimators wrapped by the sklearndf.*.extra packages; the
-    # lower bounds are the first releases that support Python 3.12 (boruta 0.4.3 is
-    # the first release that works with numpy 1.24 and later)
+    # lower bounds are the first releases that support Python 3.12, except for
+    # boruta 0.4.3, the first release that works with numpy 1.24 and later, and
+    # lightgbm 4.4, the first release with wheels for macOS on Apple silicon, so
+    # that the lowest-direct tests run there without building lightgbm from source
     "boruta >= 0.4.3",
-    "lightgbm >= 4",
+    "lightgbm >= 4.4",
     "xgboost >= 2",
 ]
 docs = [
@@ -67,7 +69,7 @@ docs = [
     "boruta >= 0.4.3",
     # IPython provides the syntax highlighting of the notebook cells
     "ipython >= 8.18",
-    "lightgbm >= 4",
+    "lightgbm >= 4.4",
     "nbsphinx ~= 0.9",
     "packaging >= 25",
     "pydata-sphinx-theme ~= 0.25",
@@ -80,7 +82,7 @@ docs = [
 notebooks = [
     # the tutorial notebooks use the wrappers of these optional estimators
     "boruta >= 0.4.3",
-    "lightgbm >= 4",
+    "lightgbm >= 4.4",
     "ipywidgets ~= 8.1",
     "jupyterlab ~= 4.5",
 ]
