@@ -50,14 +50,15 @@ T_EstimatorNPDF = TypeVar("T_EstimatorNPDF", bound="EstimatorNPDF[EstimatorDF]")
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 class EstimatorNPDF(
     EstimatorDF,
     Generic[T_DelegateEstimatorDF],
 ):
     """
-    Adapter class that delegates to :class:`.EstimatorDF` and accepts numpy arrays
-    in addition to :mod:`pandas` data frames and series.
+    Adapter class that delegates to :class:`.EstimatorDF` and accepts numpy arrays.
+
+    Accepts numpy arrays in addition to :mod:`pandas` data frames and series.
 
     Converts all numpy arrays to pandas series or data frames before deferring to the
     delegate estimator, and passes through pandas objects unchanged.
@@ -84,14 +85,14 @@ class EstimatorNPDF(
         :param column_names: optional column names to use for the pandas data frame
             derived from the features numpy array; passed either as a sequence of
             strings, or as a function that dynamically provides the column names
-        """
+        """  # noqa: D205
         super().__init__()
         self.delegate = delegate
         self.column_names = column_names
 
     @property
     def is_fitted(self) -> bool:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.is_fitted
 
     def fit(
@@ -100,7 +101,7 @@ class EstimatorNPDF(
         y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> Self:
-        """[see superclass]"""
+        """See superclass."""
         self.delegate.fit(
             self._ensure_X_frame(X), self._ensure_y_series_or_frame(y), **fit_params
         )
@@ -172,12 +173,12 @@ class EstimatorNPDF(
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="LearnerDF", using=EstimatorNPDF)
 class LearnerNPDF(
     EstimatorNPDF[T_DelegateLearnerDF], LearnerDF, Generic[T_DelegateLearnerDF]
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateLearnerDF
@@ -186,19 +187,19 @@ class LearnerNPDF(
     def predict(
         self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.predict(self._ensure_X_frame(X), **predict_params)
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="SupervisedLearnerDF", using=EstimatorNPDF)
 class SupervisedLearnerNPDF(
     LearnerNPDF[T_DelegateSupervisedLearnerDF],
     SupervisedLearnerDF,
     Generic[T_DelegateSupervisedLearnerDF],
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateSupervisedLearnerDF
@@ -210,7 +211,7 @@ class SupervisedLearnerNPDF(
         y: npt.NDArray[Any] | pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.score(
             self._ensure_X_frame(X),
             self._ensure_y_series_or_frame(y),
@@ -219,14 +220,14 @@ class SupervisedLearnerNPDF(
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="ClassifierDF", using=EstimatorNPDF)
 class ClassifierNPDF(
     SupervisedLearnerNPDF[T_DelegateClassifierDF],
     ClassifierDF,
     Generic[T_DelegateClassifierDF],
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateClassifierDF
@@ -238,13 +239,13 @@ class ClassifierNPDF(
     def predict_proba(
         self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.predict_proba(self._ensure_X_frame(X), **predict_params)
 
     def predict_log_proba(
         self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.predict_log_proba(
             self._ensure_X_frame(X), **predict_params
         )
@@ -252,7 +253,7 @@ class ClassifierNPDF(
     def decision_function(
         self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.decision_function(
             self._ensure_X_frame(X), **predict_params
         )
@@ -265,7 +266,7 @@ class RegressorNPDF(
     RegressorDF,
     Generic[T_DelegateRegressorDF],
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateRegressorDF
@@ -273,25 +274,25 @@ class RegressorNPDF(
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="TransformerDF", using=EstimatorNPDF)
 class TransformerNPDF(
     EstimatorNPDF[T_DelegateTransformerDF],
     TransformerDF,
     Generic[T_DelegateTransformerDF],
 ):
-    """[see superclass]"""
+    """See superclass."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateTransformerDF
     column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
     def transform(self, X: npt.NDArray[Any] | pd.DataFrame) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.predict(self._ensure_X_frame(X))
 
     def inverse_transform(self, X: npt.NDArray[Any] | pd.DataFrame) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.inverse_transform(self._ensure_X_frame(X))
 
     def fit_transform(
@@ -300,7 +301,7 @@ class TransformerNPDF(
         y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.fit_transform(
             self._ensure_X_frame(X), self._ensure_y_series_or_frame(y), **fit_params
         )

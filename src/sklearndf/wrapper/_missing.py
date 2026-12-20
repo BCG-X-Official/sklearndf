@@ -26,8 +26,10 @@ class MissingEstimator(
     BaseEstimator,  # type: ignore
 ):
     """
-    Base class of mocked up native estimators, for use in case an optional 3rd party
-    estimator is not installed but is required to create the associated DF estimator.
+    Base class of mock-ups for native estimators that cannot be imported.
+
+    For use in case an optional 3rd party estimator is not installed but is required to
+    create the associated DF estimator.
 
     Raises a :class:`.RuntimeError` upon instantiation.
 
@@ -45,7 +47,7 @@ class MissingEstimator(
         :param import_error: the exception raised when trying to import the native
             estimator, if any
         :param kwargs: additional class keyword arguments
-        """
+        """  # noqa: D205
         super().__init_subclass__(**kwargs)
         if import_error is not None:
             cls._import_error = f"{type(import_error).__name__}: {import_error}"
@@ -55,7 +57,7 @@ class MissingEstimator(
         :param args: arbitrary positional arguments
         :param kwargs: arbitrary keyword arguments
         :raises RuntimeError: always raised upon instantiation
-        """
+        """  # noqa: D205
         message = (
             f"Estimator {type(self).__name__} is not available. "
             f"Please install the package that implements it."

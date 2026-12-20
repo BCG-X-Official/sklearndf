@@ -1,8 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.transformation` loaded
-from sklearn 1.1 onwards
+Classes of :mod:`sklearndf.transformation` introduced in scikit-learn 1.1.
 """
 
 import logging

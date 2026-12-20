@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.classification.wrapper`
+Core implementation of :mod:`sklearndf.classification.wrapper`.
 """
 
 import logging
@@ -51,8 +51,9 @@ class LinearDiscriminantAnalysisWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    DF wrapper for
-    :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
+    DF wrapper for linear discriminant analysis.
+
+    Wraps :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
     """
 
 
@@ -63,8 +64,9 @@ class MetaClassifierWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for classifiers implementing
-    :class:`sklearn.base.MetaEstimatorMixin`.
+    Abstract base class of DF wrappers for meta-estimator classifiers.
+
+    The native classifier implements :class:`sklearn.base.MetaEstimatorMixin`.
     """
 
 
@@ -74,8 +76,7 @@ class PartialFitClassifierWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for classifiers implementing
-    method ``partial_fit()``.
+    Abstract base class of DF wrappers for classifiers implementing ``partial_fit()``.
     """
 
     # noinspection PyPep8Naming

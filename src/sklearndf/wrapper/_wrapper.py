@@ -112,8 +112,9 @@ BaseLearner: TypeAlias = Union[
 
 class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
     """
-    Metaclass of DF wrappers, providing a reference to the type of the wrapped native
-    estimator.
+    Metaclass of DF wrappers.
+
+    Provides a reference to the type of the wrapped native estimator.
     """
 
     #: the native class wrapped by the DF wrapper class
@@ -188,7 +189,7 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
 
 def _make_init(cls: type) -> Callable[..., None]:
     def __init__(self: type, *args: Any, **kwargs: Any) -> None:
-        """"""
+        """"""  # noqa: D419 (empty, so that the docs do not inherit a docstring)
         cast("EstimatorWrapperDF", super(cls, self)).__init__(  # type: ignore
             *args, **kwargs
         )
@@ -196,13 +197,14 @@ def _make_init(cls: type) -> Callable[..., None]:
     return __init__
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class EstimatorWrapperDF(
     EstimatorDF, Generic[T_NativeEstimator], metaclass=EstimatorWrapperDFMeta
 ):
     """
-    Base class of DF wrappers for native estimators conforming with the `scikit-learn`
-    API.
+    Base class of DF wrappers for native estimators.
+
+    The native estimators conform with the `scikit-learn` API.
     """
 
     __native_base_class__ = BaseEstimator
@@ -225,7 +227,7 @@ class EstimatorWrapperDF(
             estimator
         :param kwargs: keyword arguments to use when initializing a new delegate
             estimator
-        """
+        """  # noqa: D205
         super().__init__()
         self._features_in: pd.Index | None = None
         self._outputs: list[str] | None = None
@@ -267,7 +269,7 @@ class EstimatorWrapperDF(
 
     @property
     def is_fitted(self) -> bool:
-        """[see superclass]"""
+        """See superclass."""
         return self._features_in is not None
 
     @property
@@ -279,14 +281,14 @@ class EstimatorWrapperDF(
 
     @property
     def feature_names_in_(self) -> pd.Index:
-        """[see superclass]"""
+        """See superclass."""
         return self._check_feature_names_in(
             super().feature_names_in_, warning_stacklevel=2
         )
 
     @property
     def n_features_in_(self) -> int:
-        """[see superclass]"""
+        """See superclass."""
         return self._check_n_features_in(super().n_features_in_, warning_stacklevel=2)
 
     def _check_feature_names_in(
@@ -358,8 +360,7 @@ class EstimatorWrapperDF(
         output_names: list[str] | None = None,
     ) -> Self:
         """
-        Make a new wrapped DF estimator, delegating to a given native estimator that
-        has already been fitted.
+        Make a new DF estimator that delegates to a given, fitted native estimator.
 
         :param estimator: the fitted native estimator to use as the delegate
         :param features_in: the column names of X used for fitting the estimator
@@ -377,11 +378,11 @@ class EstimatorWrapperDF(
         )
 
     def get_params(self, deep: bool = True) -> Mapping[str, Any]:
-        """[see superclass]"""
+        """See superclass."""
         return cast("Mapping[str, Any]", self._native_estimator.get_params(deep=deep))
 
     def set_params(self, **params: Any) -> Self:
-        """[see superclass]"""
+        """See superclass."""
         self._native_estimator.set_params(**params)
         return self
 
@@ -392,7 +393,7 @@ class EstimatorWrapperDF(
         y: pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> Self:
-        """[see superclass]"""
+        """See superclass."""
         self._reset_fit()
 
         try:
@@ -641,7 +642,7 @@ class EstimatorWrapperDF(
                 super().__setattr__(name, value)
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class TransformerWrapperDF(
     TransformerDF,
     EstimatorWrapperDF[T_NativeTransformer],
@@ -649,22 +650,23 @@ class TransformerWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for native transformers conforming with the `scikit-learn`
-    API.
+    Base class of DF wrappers for native transformers.
+
+    The native transformers conform with the `scikit-learn` API.
     """
 
     __native_base_class__ = TransformerMixin
 
     @property
     def feature_names_out_(self) -> pd.Index:
-        """[see superclass]"""
+        """See superclass."""
         return self._check_feature_names_out(
             super().feature_names_out_, warning_stacklevel=2
         )
 
     @property
     def feature_names_original_(self) -> pd.Series:
-        """[see superclass]"""
+        """See superclass."""
         feature_names_original_ = super().feature_names_original_
         self._check_feature_names_out(
             feature_names_original_.index, warning_stacklevel=2
@@ -673,7 +675,7 @@ class TransformerWrapperDF(
 
     # noinspection PyPep8Naming
     def transform(self, X: pd.Series | pd.DataFrame) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         X, _ = self._validate_parameter_types(X, None)
 
         transformed = self._transform(X)
@@ -689,7 +691,7 @@ class TransformerWrapperDF(
         y: pd.Series | None = None,
         **fit_params: Any,
     ) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         self._reset_fit()
 
         try:
@@ -709,7 +711,7 @@ class TransformerWrapperDF(
 
     # noinspection PyPep8Naming
     def inverse_transform(self, X: pd.Series | pd.DataFrame) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         X, _ = self._validate_parameter_types(
             X, None, expected_columns=self.feature_names_out_
         )
@@ -831,15 +833,16 @@ class TransformerWrapperDF(
         return inverse_transform_fn(self._prepare_X_for_delegate(X, inverse=True))
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class LearnerWrapperDF(
     LearnerDF,
     EstimatorWrapperDF[T_NativeLearner],
     Generic[T_NativeLearner],
 ):
     """
-    Base class of DF wrappers for native `learners` conforming with the `scikit-learn`
-    API.
+    Base class of DF wrappers for native learners.
+
+    The native learners conform with the `scikit-learn` API.
 
     Learners in `scikit-learn` typically are regressors, classifiers, or clusterers.
     """
@@ -854,7 +857,7 @@ class LearnerWrapperDF(
     def predict(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         X, _ = self._validate_parameter_types(X, None)
 
         # noinspection PyUnresolvedReferences
@@ -925,7 +928,7 @@ class LearnerWrapperDF(
         )
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class SupervisedLearnerWrapperDF(
     SupervisedLearnerDF,
     LearnerWrapperDF[T_NativeSupervisedLearner],
@@ -933,8 +936,9 @@ class SupervisedLearnerWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for native `supervised learners` conforming with the
-    `scikit-learn` API.
+    Base class of DF wrappers for native supervised learners.
+
+    The native supervised learners conform with the `scikit-learn` API.
 
     Supervised learners in `scikit-learn` typically are regressors or classifiers.
     """
@@ -946,7 +950,7 @@ class SupervisedLearnerWrapperDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         X, y = self._validate_parameter_types(X, y)
         if y is None:
             raise ValueError("arg y must not be None")
@@ -963,7 +967,7 @@ class SupervisedLearnerWrapperDF(
         )
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class RegressorWrapperDF(
     RegressorDF,
     SupervisedLearnerWrapperDF[T_NativeRegressor],
@@ -971,8 +975,9 @@ class RegressorWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for native regressors conforming with the `scikit-learn`
-    API.
+    Base class of DF wrappers for native regressors.
+
+    The native regressors conform with the `scikit-learn` API.
     """
 
     __native_base_class__ = RegressorMixin
@@ -984,11 +989,11 @@ class RegressorWrapperDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         return SupervisedLearnerWrapperDF.score(self, X, y, sample_weight=sample_weight)
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class ClassifierWrapperDF(
     ClassifierDF,
     SupervisedLearnerWrapperDF[T_NativeClassifier],
@@ -996,8 +1001,9 @@ class ClassifierWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for native classifiers conforming with the `scikit-learn`
-    API.
+    Base class of DF wrappers for native classifiers.
+
+    The native classifiers conform with the `scikit-learn` API.
     """
 
     __native_base_class__ = ClassifierMixin
@@ -1012,7 +1018,7 @@ class ClassifierWrapperDF(
     def predict_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         self._ensure_delegate_method("predict_proba")
 
         X, _ = self._validate_parameter_types(X, None)
@@ -1029,7 +1035,7 @@ class ClassifierWrapperDF(
     def predict_log_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         self._ensure_delegate_method("predict_log_proba")
 
         X, _ = self._validate_parameter_types(X, None)
@@ -1046,7 +1052,7 @@ class ClassifierWrapperDF(
     def decision_function(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         self._ensure_delegate_method("decision_function")
 
         X, _ = self._validate_parameter_types(X, None)
@@ -1111,12 +1117,12 @@ class ClassifierWrapperDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         return SupervisedLearnerWrapperDF.score(self, X, y, sample_weight=sample_weight)
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class ClusterWrapperDF(
     ClusterDF,
     LearnerWrapperDF[T_NativeCluster],
@@ -1124,8 +1130,9 @@ class ClusterWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for native clusterers conforming with the scikit-learn
-    API.
+    Base class of DF wrappers for native clusterers.
+
+    The native clusterers conform with the `scikit-learn` API.
     """
 
     __native_base_class__ = ClusterMixin
@@ -1133,7 +1140,7 @@ class ClusterWrapperDF(
     COL_LABELS = "labels"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """[see superclass]"""
+        """See superclass."""
         super().__init__(*args, **kwargs)
         self._x_index: pd.Index | None = None
 
@@ -1150,7 +1157,7 @@ class ClusterWrapperDF(
         y: pd.Series | pd.DataFrame | None = None,
         **fit_predict_params: Any,
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         self._reset_fit()
 
         try:
@@ -1208,8 +1215,9 @@ class MetaEstimatorWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of wrappers for estimators implementing
-    :class:`sklearn.base.MetaEstimatorMixin`.
+    Abstract base class of wrappers for meta-estimators.
+
+    The native meta-estimators implement :class:`sklearn.base.MetaEstimatorMixin`.
 
     A meta-estimator will call the methods of the embedded estimator using a modified
     copy of the `X` and `y` parameters, so we need to make sure that these are converted
@@ -1244,15 +1252,16 @@ class MetaEstimatorWrapperDF(
             estimator
         :param kwargs: keyword arguments to use when initializing a new delegate
             estimator
-        """
+        """  # noqa: D205
         self._df_wrapper = None
         super().__init__(*args, **kwargs)
 
     @property
     def estimator(self) -> BaseLearner:
         """
-        The embedded base learner, wrapped as a DF estimator if the meta-estimator
-        had originally been initialized with a DF base learner.
+        The embedded base learner.
+
+        A DF estimator, if the meta-estimator was initialized with a DF base learner.
         """
         native_estimator = self.native_estimator
         estimator: RegressorMixin | ClassifierMixin | None = getattr(
@@ -1285,8 +1294,9 @@ class MetaEstimatorWrapperDF(
     @property
     def estimators(self) -> Sequence[tuple[str, BaseLearner]]:
         """
-        The embedded base learners, wrapped as DF estimators if the meta-estimator
-        had originally been initialized with DF base learners.
+        The embedded base learners.
+
+        DF estimators, if the meta-estimator was initialized with DF base learners.
         """
         native_estimator = self.native_estimator
         estimators: (

@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.regression.wrapper`
+Core implementation of :mod:`sklearndf.regression.wrapper`.
 """
 
 import logging
@@ -55,8 +55,9 @@ class MetaRegressorWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for regressors implementing
-    :class:`sklearn.base.MetaEstimatorMixin`.
+    Abstract base class of DF wrappers for meta-estimator regressors.
+
+    The native regressor implements :class:`sklearn.base.MetaEstimatorMixin`.
     """
 
 
@@ -66,8 +67,7 @@ class PartialFitRegressorWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for regressors implementing
-    method ``partial_fit()``.
+    Abstract base class of DF wrappers for regressors implementing ``partial_fit()``.
     """
 
     # noinspection PyPep8Naming

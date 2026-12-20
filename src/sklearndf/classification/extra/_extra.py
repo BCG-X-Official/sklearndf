@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.classification.extra`
+Core implementation of :mod:`sklearndf.classification.extra`.
 """
 
 import logging

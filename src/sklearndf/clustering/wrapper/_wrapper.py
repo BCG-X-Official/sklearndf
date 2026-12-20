@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.clustering.wrapper`
+Core implementation of :mod:`sklearndf.clustering.wrapper`.
 """
 
 import logging
@@ -49,8 +49,9 @@ class KMeansBaseWrapperDF(
     @fitted_only(not_fitted_error=AttributeError)
     def cluster_centers_(self) -> pd.DataFrame:
         """
-        The cluster centers as a data frame, with clusters as rows and feature values
-        as columns.
+        The cluster centers as a data frame.
+
+        The data frame has the clusters as rows and the feature values as columns.
 
         :raises AttributeError: the clusterer is not fitted
         """

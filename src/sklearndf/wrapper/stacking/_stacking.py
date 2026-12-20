@@ -69,7 +69,7 @@ T_StackingEstimatorWrapperDF = TypeVar(
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 class StackingEstimatorWrapperDF(
     # note: MetaEstimatorMixin is the first public class in the mro of _BaseStacking
     # MetaEstimatorMixin <-- _BaseHeterogeneousEnsemble <-- _BaseStacking
@@ -79,8 +79,9 @@ class StackingEstimatorWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of wrappers for estimators implementing
-    :class:`sklearn.ensemble._stacking._BaseStacking`.
+    Abstract base class of wrappers for stacking estimators.
+
+    The native estimators implement :class:`sklearn.ensemble._stacking._BaseStacking`.
 
     The stacking estimator will delegate to embedded estimators; this wrapper ensures
     the required conversions from and to numpy arrays as the native stacking estimator
@@ -93,7 +94,7 @@ class StackingEstimatorWrapperDF(
         y: pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> Self:
-        """[see superclass]"""
+        """See superclass."""
 
         class _ColumnNameFn:
             # noinspection PyMethodParameters
@@ -227,8 +228,9 @@ class _StackableSupervisedLearnerDF(
     Generic[T_SupervisedLearnerDF],
 ):
     """
-    Returns numpy arrays from all prediction functions, instead of pandas series or
-    data frames.
+    A learner that returns numpy arrays from all prediction functions.
+
+    Returns numpy arrays instead of pandas series or data frames.
 
     For use in stacking estimators that forward the predictions of multiple learners to
     one final learner.
@@ -240,7 +242,7 @@ class _StackableSupervisedLearnerDF(
 
     @property
     def is_fitted(self) -> bool:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.is_fitted
 
     # noinspection PyPep8Naming
@@ -251,7 +253,7 @@ class _StackableSupervisedLearnerDF(
         y: npt.NDArray[Any] | None = None,
         **fit_params: Any,
     ) -> Self:
-        """[see SupervisedLearnerDF.fit]"""
+        """See :meth:`.SupervisedLearnerDF.fit`."""
         self.delegate.fit(X, self._convert_y_to_series(X, y), **fit_params)
         return self
 
@@ -264,7 +266,7 @@ class _StackableSupervisedLearnerDF(
     def predict(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[Any]:
-        """[see SupervisedLearnerDF.predict]"""
+        """See :meth:`.SupervisedLearnerDF.predict`."""
         return cast(
             "npt.NDArray[Any]",
             self.delegate.predict(X, **predict_params).values,
@@ -277,7 +279,7 @@ class _StackableSupervisedLearnerDF(
         y: npt.NDArray[np.floating[Any]],
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see SupervisedLearnerDF.score]"""
+        """See :meth:`.SupervisedLearnerDF.score`."""
         return self.delegate.score(X, self._convert_y_to_series(X, y), sample_weight)
 
     score.__doc__ = SupervisedLearnerDF.score.__doc__
@@ -330,9 +332,9 @@ class _StackableSupervisedLearnerDF(
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], ClassifierDF):
-    """[see superclass]"""
+    """See superclass."""
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         return self.delegate._get_classes()
@@ -340,7 +342,7 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
     def predict_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
-        """[see superclass]"""
+        """See superclass."""
         return self._convert_prediction_to_numpy(
             self.delegate.predict_proba(X, **predict_params)
         )
@@ -348,7 +350,7 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
     def predict_log_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
-        """[see superclass]"""
+        """See superclass."""
         return self._convert_prediction_to_numpy(
             self.delegate.predict_log_proba(X, **predict_params)
         )
@@ -356,13 +358,13 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
     def decision_function(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[np.floating[Any]]:
-        """[see superclass]"""
+        """See superclass."""
         return cast(
             "npt.NDArray[np.floating[Any]]",
             self.delegate.decision_function(X, **predict_params).values,
         )
 
 
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 class _StackableRegressorDF(_StackableSupervisedLearnerDF[RegressorDF], RegressorDF):
-    """[see superclass]"""
+    """See superclass."""

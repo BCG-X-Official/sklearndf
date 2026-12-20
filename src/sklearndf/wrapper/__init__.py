@@ -1,8 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
-"""
-Wrapper class API for enhancing the functionality of native estimators conforming with
-the `scikit-learn` API.
+'''
+Wrapper class API for enhancing native estimators that conform with `scikit-learn`.
 
 In most cases, creating a DF classifier or regressor class is as simple as
 
@@ -11,16 +10,16 @@ In most cases, creating a DF classifier or regressor class is as simple as
     class RandomForestClassifierDF(
         ClassifierWrapperDF[RandomForestClassifier], native=RandomForestClassifier
     ):
-        \"""
+        """
         DataFrame wrapper of :class:`~sklearn.ensemble.RandomForestClassifier`.
-        \"""
+        """
 
     class RandomForestRegressorDF(
         RegressorWrapperDF[RandomForestRegressor], native=RandomForestRegressor
     ):
-        \"""
+        """
         DataFrame wrapper of :class:`~sklearn.ensemble.RandomForestRegressor`.
-        \"""
+        """
 
 
 Any class implementing the `scikit-learn` estimator protocol (and subclassing
@@ -30,9 +29,9 @@ class as follows:
 .. code-block::
 
     class <name>DF(<DF wrapper class>, native=<native class>):
-        \"""
+        """
         DataFrame wrapper of :class:`~<native class>`.
-        \"""
+        """
 
 The resulting wrapper class implements a *delegation* pattern, forwarding method calls
 and attribute access to a native estimator instance while
@@ -59,7 +58,7 @@ For more advanced examples, including the use of custom wrapper classes, see the
 examples in modules
 :mod:`sklearndf.transformation`, :mod:`sklearndf.classification`,
 :mod:`sklearndf.regression`, and :mod:`sklearndf.clustering`.
-"""
+'''
 
 from ._missing import *
 from ._wrapper import *

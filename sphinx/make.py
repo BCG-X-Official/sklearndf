@@ -2,7 +2,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Make sphinx documentation using the pytools make utility
+Make the Sphinx documentation, using the shared make utility of pytools.
 """
 
 import os
@@ -14,7 +14,7 @@ BRANCH = "3.1.x"
 if __name__ == "__main__":
     # noinspection PyUnusedLocal
     def run_make(branch: str, working_directory: str) -> None:
-        """Stub, overwritten by bootstrap.py"""
+        """Run the make utility; overwritten by bootstrap.py."""
 
     # run the common make file available in the pytools repo
     with request.urlopen(

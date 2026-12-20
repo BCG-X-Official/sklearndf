@@ -1,8 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 0.22 onwards
+Classes of :mod:`sklearndf.classification` introduced in scikit-learn 0.22.
 """
 
 import logging

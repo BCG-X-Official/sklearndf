@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-GAMMA custom two-step pipelines
+Two-step pipelines with an optional preprocessing step and a learner step.
 """
 
 import logging
@@ -50,11 +50,12 @@ T_FinalClusterDF = TypeVar("T_FinalClusterDF", bound=ClusterDF)
 #
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=ABCMeta):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory estimator step.
+    A pipeline with an optional preprocessing step and a mandatory estimator step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(self, *, preprocessing: TransformerDF | None = None) -> None:
@@ -132,7 +133,7 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
 
     @property
     def is_fitted(self) -> bool:
-        """[see superclass]"""
+        """See superclass."""
         return (
             self.preprocessing is None or self.preprocessing.is_fitted
         ) and self.final_estimator.is_fitted
@@ -180,7 +181,7 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         return X
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class LearnerPipelineDF(
     _EstimatorPipelineDF[T_FinalLearnerDF],
     LearnerDF,
@@ -188,19 +189,20 @@ class LearnerPipelineDF(
     metaclass=ABCMeta,
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory learner step.
+    A pipeline with an optional preprocessing step and a mandatory learner step.
+
+    The pipeline accepts and returns data frames.
     """
 
     # noinspection PyPep8Naming
     def predict(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.final_estimator.predict(self.preprocess(X), **predict_params)
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class SupervisedLearnerPipelineDF(
     LearnerPipelineDF[T_FinalSupervisedLearnerDF],
     SupervisedLearnerDF,
@@ -208,8 +210,9 @@ class SupervisedLearnerPipelineDF(
     metaclass=ABCMeta,
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory supervised learner step.
+    A pipeline with an optional preprocessing step and a supervised learner step.
+
+    The pipeline accepts and returns data frames.
     """
 
     # noinspection PyPep8Naming
@@ -219,7 +222,7 @@ class SupervisedLearnerPipelineDF(
         y: pd.Series | None = None,
         sample_weight: Any | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         if sample_weight is None:
             return self.final_estimator.score(self.preprocess(X), y)
         return self.final_estimator.score(
@@ -227,15 +230,16 @@ class SupervisedLearnerPipelineDF(
         )
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class RegressorPipelineDF(
     SupervisedLearnerPipelineDF[T_FinalRegressorDF],
     RegressorDF,
     Generic[T_FinalRegressorDF],
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory regression step.
+    A pipeline with an optional preprocessing step and a mandatory regression step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(
@@ -248,7 +252,7 @@ class RegressorPipelineDF(
         :param preprocessing: the preprocessing step in the pipeline (default:``None``)
         :param regressor: the regressor used in the pipeline
         :type regressor: :class:`.RegressorDF`
-        """
+        """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(regressor, RegressorDF):
@@ -261,24 +265,25 @@ class RegressorPipelineDF(
 
     @property
     def final_estimator(self) -> T_FinalRegressorDF:
-        """[see superclass]"""
+        """See superclass."""
         return self.regressor
 
     @property
     def final_estimator_name(self) -> str:
-        """[see superclass]"""
+        """See superclass."""
         return "regressor"
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class ClassifierPipelineDF(
     SupervisedLearnerPipelineDF[T_FinalClassifierDF],
     ClassifierDF,
     Generic[T_FinalClassifierDF],
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory classification step.
+    A pipeline with an optional preprocessing step and a mandatory classification step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(
@@ -291,7 +296,7 @@ class ClassifierPipelineDF(
         :param preprocessing: the preprocessing step in the pipeline (default: ``None``)
         :param classifier: the classifier used in the pipeline
         :type classifier: :class:`.ClassifierDF`
-        """
+        """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(classifier, ClassifierDF):
@@ -303,12 +308,12 @@ class ClassifierPipelineDF(
 
     @property
     def final_estimator(self) -> T_FinalClassifierDF:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier
 
     @property
     def final_estimator_name(self) -> str:
-        """[see superclass]"""
+        """See superclass."""
         return "classifier"
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
@@ -318,33 +323,34 @@ class ClassifierPipelineDF(
     def predict_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier.predict_proba(self.preprocess(X), **predict_params)
 
     # noinspection PyPep8Naming
     def predict_log_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier.predict_log_proba(self.preprocess(X), **predict_params)
 
     # noinspection PyPep8Naming
     def decision_function(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier.decision_function(self.preprocess(X), **predict_params)
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class ClusterPipelineDF(
     LearnerPipelineDF[T_FinalClusterDF],
     ClusterDF,
     Generic[T_FinalClusterDF],
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory clustering step.
+    A pipeline with an optional preprocessing step and a mandatory clustering step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(
@@ -357,7 +363,7 @@ class ClusterPipelineDF(
         :param preprocessing: the preprocessing step in the pipeline (default: ``None``)
         :param clusterer: the clusterer used in the pipeline
         :type clusterer: :class:`.ClusterDF`
-        """
+        """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(clusterer, ClusterDF):
@@ -369,17 +375,17 @@ class ClusterPipelineDF(
 
     @property
     def final_estimator(self) -> T_FinalClusterDF:
-        """[see superclass]"""
+        """See superclass."""
         return self.clusterer
 
     @property
     def final_estimator_name(self) -> str:
-        """[see superclass]"""
+        """See superclass."""
         return "cluster"
 
     @property
     def _get_labels(self) -> pd.Series:
-        """[see superclass]"""
+        """See superclass."""
         return self.final_estimator._get_labels()
 
     # noinspection PyPep8Naming
@@ -389,5 +395,5 @@ class ClusterPipelineDF(
         y: pd.Series | pd.DataFrame | None = None,
         **fit_predict_params: Any,
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.clusterer.fit_predict(self.preprocess(X), y, **fit_predict_params)

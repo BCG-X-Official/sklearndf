@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.pipeline.wrapper`
+Core implementation of :mod:`sklearndf.pipeline.wrapper`.
 """
 
 import logging
@@ -99,12 +99,12 @@ class PipelineWrapperDF(
         return cast("list[tuple[str, EstimatorDF]]", self.native_estimator.steps)
 
     def __len__(self) -> int:
-        """The number of steps of the pipeline."""
+        """Return the number of steps of the pipeline."""
         return len(self.native_estimator.steps)
 
     def __getitem__(self, ind: slice | int | str) -> EstimatorDF:
         """
-        Return a sub-pipeline or a single estimator in the pipeline
+        Return a sub-pipeline or a single estimator in the pipeline.
 
         Indexing with an integer will return an estimator; using a slice
         returns another Pipeline instance which copies a slice of this
@@ -223,8 +223,10 @@ class FeatureUnionSparseFrames(
     FeatureUnion,  # type: ignore
 ):
     """
-    FeatureUnion transformer that returns sparse data frames instead of arrays if one or
-    more of its transformers return a sparse data frame.
+    A feature union that can return sparse data frames.
+
+    Returns sparse data frames instead of arrays if one or more of its transformers
+    return a sparse data frame.
     """
 
     # noinspection PyPep8Naming

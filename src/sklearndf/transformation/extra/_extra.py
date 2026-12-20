@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.transformation.extra`
+Core implementation of :mod:`sklearndf.transformation.extra`.
 """
 
 from __future__ import annotations
@@ -74,8 +74,9 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
     @property
     def estimator(self) -> BaseEstimator:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Alias for the native estimator's :attr:`.est` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
 
         :return: the value of the native estimator's :attr:`.est` attribute
         """
@@ -84,8 +85,9 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
     @estimator.setter
     def estimator(self, est: BaseEstimator) -> None:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Set the native estimator's :attr:`.est` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
 
         :param est: the new value for the native estimator's :attr:`.est` attribute
         """
@@ -94,8 +96,9 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
     @estimator.deleter
     def estimator(self) -> None:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Delete the native estimator's :attr:`.est` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
         """
         del self.native_estimator.est
 

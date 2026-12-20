@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf`
+Core implementation of :mod:`sklearndf`.
 """
 
 import inspect
@@ -58,7 +58,7 @@ UNDEFINED = object()
 #
 
 
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 class EstimatorDF(
     HasExpressionRepr,
     BaseEstimator,  # type: ignore[misc]
@@ -116,8 +116,7 @@ class EstimatorDF(
     @fitted_only(not_fitted_error=AttributeError)
     def feature_names_in_(self) -> pd.Index:
         """
-        The pandas column index with the names of the features used to fit this
-        estimator.
+        The names of the features used to fit this estimator, as a pandas column index.
 
         :raises AttributeError: this estimator is not fitted
         """
@@ -127,8 +126,9 @@ class EstimatorDF(
     @fitted_only(not_fitted_error=AttributeError)
     def output_names_(self) -> list[str] | None:
         """
-        The name(s) of the output(s) this estimator was fitted to,
-        or ``None`` if this estimator was not fitted to any outputs.
+        The name(s) of the output(s) this estimator was fitted to.
+
+        ``None`` if this estimator was not fitted to any outputs.
 
         :raises AttributeError: this estimator is not fitted
         """
@@ -217,7 +217,7 @@ class EstimatorDF(
             return sklearn_repr_html()
 
     def to_expression(self) -> Expression:
-        """[see superclass]"""
+        """See superclass."""
         # create a dictionary with all parameters of the estimator, mapping them
         # to their default values if defined (and otherwise to Signature.empty)
         estimator_parameters = {
@@ -384,7 +384,7 @@ class TransformerDF(
         """
         :param args: transformer parameters
         :param kwargs: transformer keyword parameters
-        """
+        """  # noqa: D205
         super().__init__(*args, **kwargs)
         self._features_original = None
 
@@ -393,8 +393,7 @@ class TransformerDF(
     def feature_names_original_(self) -> pd.Series:
         # noinspection GrazieInspection
         """
-        A pandas series, mapping the output features resulting from the transformation
-        to the original input features.
+        A pandas series, mapping the output features to the original input features.
 
         The index of the resulting series consists of the names of the output features;
         the corresponding values are the names of the original input features.
@@ -413,8 +412,7 @@ class TransformerDF(
     @fitted_only(not_fitted_error=AttributeError)
     def feature_names_out_(self) -> pd.Index:
         """
-        A pandas column index with the names of the features produced by this
-        transformer
+        The names of the features produced by this transformer, as a pandas index.
 
         :raises AttributeError: this transformer is not fitted
         """
@@ -499,7 +497,7 @@ class RegressorDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see SupervisedLearnerDF]"""
+        """See :meth:`.SupervisedLearnerDF.score`."""
 
     # we cannot get the docstring via the @inheritdoc mechanism because
     # RegressorMixin precedes SupervisedLearnerDF in the MRO
@@ -521,8 +519,10 @@ class ClassifierDF(
     @fitted_only(not_fitted_error=AttributeError)
     def classes_(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         """
-        Get the classes predicted by this classifier as a numpy array of class labels
-        for single-output problems, or a list of such arrays for multi-output problems
+        The classes predicted by this classifier.
+
+        A numpy array of class labels for single-output problems, or a list of such
+        arrays for multi-output problems.
 
         :raises AttributeError: this classifier is not fitted
         """
@@ -600,7 +600,7 @@ class ClassifierDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see SupervisedLearnerDF]"""
+        """See :meth:`.SupervisedLearnerDF.score`."""
 
     # we cannot get the docstring via the @inheritdoc mechanism because
     # ClassifierMixin precedes SupervisedLearnerDF in the MRO

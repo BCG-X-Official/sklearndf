@@ -1,7 +1,7 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Core implementation of :mod:`sklearndf.transformation.wrapper`
+Core implementation of :mod:`sklearndf.transformation.wrapper`.
 """
 
 import itertools
@@ -128,8 +128,7 @@ class SingleColumnTransformerWrapperDF(
     TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
 ):
     """
-    Abstract base class of DF wrappers for transformers that only accept single-column
-    inputs.
+    Abstract base class of DF wrappers for transformers of a single input column.
     """
 
     # noinspection PyPep8Naming
@@ -154,8 +153,9 @@ class ColumnSubsetTransformerWrapperDF(
     TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
 ):
     """
-    Abstract base class of DF wrappers for transformers that do not change column names,
-    but that may remove one or more columns.
+    Abstract base class of DF wrappers for transformers that select columns.
+
+    The transformers do not change column names, but may remove one or more columns.
 
     Implementations must define :meth:`_get_features_out`.
     """
@@ -190,8 +190,7 @@ class BaseMultipleInputsPerOutputTransformerWrapperDF(
     TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
 ):
     """
-    DF wrapper for transformers mapping multiple input columns to individual output
-    columns.
+    DF wrapper for transformers mapping each input column to one output column.
     """
 
     @abstractmethod
@@ -234,8 +233,9 @@ class NComponentsDimensionalityReductionWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for dimensionality-reducing transformers supporting the
-    :attr:`n_components` attribute.
+    Base class of DF wrappers for dimensionality-reducing transformers.
+
+    The transformers support the :attr:`n_components` attribute.
 
     Subclasses must implement :meth:`_get_features_original`.
     """
@@ -279,8 +279,7 @@ class ComponentsDimensionalityReductionWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Base class of DF wrappers for dimensionality-reducing transformers supporting the
-    ``components_`` attribute.
+    Base class of DF wrappers for transformers with a ``components_`` attribute.
 
     The native transformer must provide a ``components_`` attribute once fitted,
     as an array of shape (n_components, n_features).
@@ -329,8 +328,10 @@ class ColumnTransformerSparseFrames(
     ColumnTransformer,  # type: ignore
 ):
     """
-    ColumnTransformer that returns sparse data frames instead of arrays if one or more
-    of its transformers return a sparse data frame.
+    A column transformer that can return sparse data frames.
+
+    Returns sparse data frames instead of arrays if one or more of its transformers
+    return a sparse data frame.
     """
 
     # noinspection PyPep8Naming
@@ -594,8 +595,10 @@ class PolynomialTransformerWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    DF wrapper for :class:`sklearn.preprocessing.PolynomialFeatures`
-    and :class:`sklearn.preprocessing.SplineTransformer`.
+    DF wrapper for polynomial and spline feature transformers.
+
+    Wraps :class:`sklearn.preprocessing.PolynomialFeatures` and
+    :class:`sklearn.preprocessing.SplineTransformer`.
     """
 
     def _get_features_out(self) -> pd.Index:
@@ -748,8 +751,9 @@ class VectorizerWrapperDF(
     SingleColumnTransformerWrapperDF[T_Transformer], Generic[T_Transformer]
 ):
     """
-    DF wrapper for vectorizers, specifically
-    :class:`~sklearn.feature_extraction.text.CountVectorizer` and
+    DF wrapper for text vectorizers.
+
+    Wraps :class:`~sklearn.feature_extraction.text.CountVectorizer` and
     :class:`~sklearn.feature_extraction.text.TfidfVectorizer`.
     """
 
