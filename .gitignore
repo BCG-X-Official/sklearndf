@@ -37,6 +37,7 @@ pip-log.txt
 pip-delete-this-directory.txt
 
 # Unit test / coverage reports
+pytest.xml
 htmlcov/
 .tox/
 .coverage
@@ -416,3 +417,6 @@ TSWLatexianTemp*
 
 # OmniGraffle previews
 **/*.graffle/preview.jpeg
+
+# uv lock file: not committed, so that CI always tests the newest allowed dependencies
+uv.lock

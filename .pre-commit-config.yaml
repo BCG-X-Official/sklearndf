@@ -7,7 +7,7 @@ repos:
     rev: v3.22.0
     hooks:
       - id: pyupgrade
-        args: [--py311-plus]
+        args: [--py312-plus]
 
   - repo: https://github.com/PyCQA/isort
     rev: 10.0.0b1
@@ -25,7 +25,6 @@ repos:
     hooks:
       - id: flake8
         name: flake8
-        entry: flake8 --config tox.ini
         language: python
         additional_dependencies:
           - flake8-comprehensions ~= 3.16
@@ -40,19 +39,18 @@ repos:
       - id: check-xml
       - id: check-yaml
         language: python
-        exclude: condabuild/meta.yaml
 
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v2.4.0
     hooks:
       - id: mypy
-        entry: mypy src/ test/ sphinx/
+        entry: mypy src/ test/ sphinx/ scripts/
         args: [--config-file, pyproject.toml]
         files: \.pyi?$
         language: python
         pass_filenames: false
         additional_dependencies:
           - numpy~=2.2
-          - gamma-pytools~=3.0
+          - gamma-pytools>=3.1rc0,<4
           - pytest
           - packaging
