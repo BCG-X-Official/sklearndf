@@ -83,6 +83,32 @@ no longer released as a conda package.
   :class:`.GrootCVDF`; new class :class:`.ARFSMetaEstimatorWrapperDF` is the base class
   for selectors with a delegate estimator, such as :class:`.LeshyDF` and
   :class:`.BoostAGrootaDF`
+- API: *sklearndf* raises exceptions instead of failing ``assert`` statements, so the
+  checks also apply when Python runs with optimizations enabled (``-O``):
+
+  - :attr:`.SupervisedLearnerDF.output_names_` raises a :class:`RuntimeError` if the
+    learner was fitted without outputs
+  - DF estimators raise a :class:`~sklearn.exceptions.NotFittedError` if their input
+    features are needed before they are fitted
+  - :class:`.ColumnTransformerDF` raises a :class:`TypeError` for a transformer that
+    is not a DF transformer, and :class:`.CountVectorizerDF` and
+    :class:`.TfidfVectorizerDF` raise a :class:`ValueError` for an input with more
+    than one column
+- API: :class:`.MultiOutputClassifierDF` raises a :class:`TypeError` instead of a
+  :class:`ValueError` if the native classifier does not return a list of predictions
+- API: methods returning the estimator they are called on, such as
+  :meth:`~.EstimatorDF.set_params` and :meth:`~.EstimatorDF.clone`, are annotated with
+  :data:`~typing.Self` instead of a type variable; the ``sample_weight`` parameter of
+  :meth:`.LearnerPipelineDF.score` is annotated as an optional series
+- BUILD: replace *black*, *isort*, *flake8* and *pyupgrade* with
+  `ruff <https://docs.astral.sh/ruff/>`__ for linting, import sorting and formatting,
+  with all rules enabled, and update the pre-commit hooks to those of
+  *gamma-pytools* |nbsp| 3.1; run them with ``pre-commit run --all-files``. All
+  violations are resolved; the stub docstrings of the DF wrapper classes now have one
+  uniform form, which does not change the generated documentation. Sequences that are
+  combined element by element are now required to have equal lengths
+  (``zip(..., strict=True)``); this raises a :class:`ValueError` only if an internal
+  invariant is broken
 - FIX: the :class:`RuntimeError` raised when instantiating an estimator that is not
   available now includes the reason why importing the native estimator failed, e.g.,
   for packages that are installed but cannot be imported
