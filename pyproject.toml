@@ -71,7 +71,9 @@ docs = [
     "ipython >= 8.18",
     "lightgbm >= 4.4",
     "nbsphinx ~= 0.9",
-    "packaging >= 25",
+    # the shared Sphinx build also needs packaging, a run dependency of sklearndf; we
+    # do not raise its lower bound here, as uv resolves all dependency groups together
+    # and the lowest-direct tests would no longer test the lowest supported version
     "pydata-sphinx-theme ~= 0.25",
     # Sphinx 9.2 requires Python 3.13; Sphinx 9.1 is the latest release for Python 3.12
     "sphinx ~= 9.2; python_version >= '3.13'",
@@ -88,7 +90,8 @@ notebooks = [
 ]
 dev = [
     { include-group = "test" },
-    "pre-commit",
+    # with a lower bound, as the lowest-direct resolution would install pre-commit 0.2
+    "pre-commit >= 4",
 ]
 
 [tool.uv]
