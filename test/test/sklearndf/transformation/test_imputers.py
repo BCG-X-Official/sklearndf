@@ -29,6 +29,7 @@ IMPUTERS_TO_TEST = iterate_classes(
 )
 def test_imputer(
     imputer_cls: type[TransformerDF],
+    *,
     add_indicator: bool,
 ) -> None:
     """

@@ -78,7 +78,9 @@ class NoTransformer(
         """
         return self
 
-    def get_params(self, deep: bool = False) -> dict[str, Any]:
+    # FBT001, FBT002: the signature of scikit-learn's get_params(), which callers may
+    # invoke with a positional argument
+    def get_params(self, deep: bool = False) -> dict[str, Any]:  # noqa: FBT001, FBT002
         """
         Return parameters ``a`` and ``b``.
         """
@@ -374,7 +376,7 @@ def test_pipeline_df_raise_set_params_error() -> None:
 
 @pytest.mark.parametrize(argnames="sparse_output", argvalues=[True, False])
 def test_feature_union(
-    test_data_categorical: pd.DataFrame, sparse_output: bool
+    test_data_categorical: pd.DataFrame, *, sparse_output: bool
 ) -> None:
     """
     Test :class:`.FeatureUnionDF` with a one-hot encoder, with and without passthrough.

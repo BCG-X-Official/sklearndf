@@ -382,7 +382,9 @@ class EstimatorWrapperDF(
             }
         )
 
-    def get_params(self, deep: bool = True) -> Mapping[str, Any]:
+    # FBT001, FBT002: the signature of scikit-learn's get_params(), which callers may
+    # invoke with a positional argument
+    def get_params(self, deep: bool = True) -> Mapping[str, Any]:  # noqa: FBT001, FBT002
         """See superclass."""
         return cast("Mapping[str, Any]", self._native_estimator.get_params(deep=deep))
 

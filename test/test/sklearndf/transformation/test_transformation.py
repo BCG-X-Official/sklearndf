@@ -459,7 +459,7 @@ def df_outlier() -> pd.DataFrame:
 
 @pytest.mark.parametrize(argnames="sparse_output", argvalues=[True, False])
 def test_one_hot_encoding(
-    test_data_categorical: pd.DataFrame, sparse_output: bool
+    test_data_categorical: pd.DataFrame, *, sparse_output: bool
 ) -> None:
     """
     Test the columns and values produced by :class:`.OneHotEncoderDF`.
