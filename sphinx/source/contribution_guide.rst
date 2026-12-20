@@ -522,8 +522,11 @@ The workflow depends on the following settings of the GitHub repository:
   GitHub Actions). ``< 2.5.x [all]`` applies to ``develop``, ``1.*.x`` and ``2.0.x``
   to ``2.4.x``, which still build with Azure Pipelines, and requires the Azure check
   ``BCG-Gamma.sklearndf`` instead; it can be removed once those branches get no new
-  builds. Apart from the required check, both have the same rules. The
-  ``*.*.x [admin exceptions]`` ruleset applies to all ``*.*.x`` branches. The
+  builds. Apart from the required check, both have the same rules: changes only by
+  squash-merged pull requests with all review threads resolved, and no deletion. The
+  ``*.*.x [admin exceptions]`` ruleset applies to all ``*.*.x`` branches and adds an
+  approving review, no force-pushes and a linear history; repository admins are
+  exempt from it. The
   ``github-pages`` ruleset lets ``deploy-docs`` push, as it only forbids deletion and
   force-pushes.
 - **Tag ruleset** ``release tags 2.5+ [admins only]``: only admins can create, move or
