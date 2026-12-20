@@ -136,9 +136,9 @@ def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
             # across sklearn and sklearndf:
             try:
                 if func_to_call == "transform":
-                    x = test_x.values
+                    x = test_x.to_numpy()
                 else:
-                    x = test_x.values.reshape(-1)
+                    x = test_x.to_numpy().reshape(-1)
 
                 getattr(_estimator.native_estimator, func_to_call)(x)
             except sklearn.exceptions.NotFittedError:

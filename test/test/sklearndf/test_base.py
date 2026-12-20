@@ -44,7 +44,7 @@ class DummyEstimator(
     A native estimator with two parameters, used to test the wrapper classes.
     """
 
-    def __init__(self, l1: int = 0, empty: Any = None) -> None:
+    def __init__(self, l1: int = 0, empty: object = None) -> None:
         """
         :param l1: an integer parameter
         :param empty: a parameter for arbitrary values, e.g., empty arrays
@@ -60,7 +60,7 @@ class DummyEstimator2(
     A native estimator with two parameters, used to test nested estimators.
     """
 
-    def __init__(self, a: Any = None, b: Any = None) -> None:
+    def __init__(self, a: object = None, b: object = None) -> None:
         """
         :param a: an arbitrary parameter, e.g., a nested estimator
         :param b: an arbitrary parameter, e.g., a nested estimator
@@ -76,7 +76,7 @@ class DummyEstimator3(
     A native estimator with two parameters, used as a nested estimator.
     """
 
-    def __init__(self, c: int = 0, d: Any = None) -> None:
+    def __init__(self, c: int = 0, d: object = None) -> None:
         """
         :param c: an integer parameter
         :param d: an arbitrary parameter

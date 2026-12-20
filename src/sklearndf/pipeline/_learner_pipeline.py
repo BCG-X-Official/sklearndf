@@ -223,7 +223,7 @@ class SupervisedLearnerPipelineDF(
         self,
         X: pd.Series | pd.DataFrame,
         y: pd.Series | None = None,
-        sample_weight: Any | None = None,
+        sample_weight: pd.Series | None = None,
     ) -> float:
         """See superclass."""
         if sample_weight is None:

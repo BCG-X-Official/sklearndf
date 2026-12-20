@@ -99,7 +99,9 @@ class NumpyTransformerWrapperDF(
         self, df: pd.Series | pd.DataFrame
     ) -> npt.NDArray[Any] | pd.arrays.SparseArray | sparse.csr_matrix:
         if df.ndim == 1:
-            return df.values
+            # PD011: a sparse series must remain a sparse array, which .to_numpy() would
+            # convert to a dense array
+            return df.values  # noqa: PD011
 
         sparse_threshold = self._get_sparse_threshold()
 
@@ -109,13 +111,13 @@ class NumpyTransformerWrapperDF(
                     (
                         sr.to_frame().sparse.to_coo()
                         if isinstance(sr.dtype, pd.SparseDtype)
-                        else sr.values.reshape(-1, 1)
+                        else sr.to_numpy().reshape(-1, 1)
                     )
                     for _, sr in df.items()
                 ]
             ).tocsr()
 
-        return df.values
+        return df.to_numpy()
 
     def _get_sparse_threshold(self) -> float:
         # return the density below which _frame_or_series_to_array will
@@ -565,9 +567,9 @@ class MissingIndicatorWrapperDF(
     """
 
     def _get_features_original(self) -> pd.Series:
-        features_original: npt.NDArray[Any] = self.feature_names_in_[
+        features_original: pd.Index = self.feature_names_in_[
             self.native_estimator.features_
-        ].values
+        ]
         # noinspection SpellCheckingInspection
         features_out = pd.Index(
             [f"missingindicator_{name}" for name in features_original]
@@ -683,7 +685,10 @@ class OneHotEncoderWrapperDF(TransformerWrapperDF[OneHotEncoder], metaclass=ABCM
         _adjust_n_features_in(n_features_in)
 
         feature_names_in_mapped = itertools.chain(
-            *([feature] * n for feature, n in zip(feature_names_in, n_features_in))
+            *(
+                [feature] * n
+                for feature, n in zip(feature_names_in, n_features_in, strict=True)
+            )
         )
 
         return pd.Series(index=feature_names_out, data=feature_names_in_mapped)
@@ -717,10 +722,11 @@ class KBinsDiscretizerWrapperDF(
                 *(
                     (feature_name, f"{feature_name}_bin_{bin_index}")
                     for feature_name, n_bins in zip(
-                        self.feature_names_in_, n_bins_per_feature
+                        self.feature_names_in_, n_bins_per_feature, strict=True
                     )
                     for bin_index in range(n_bins)
-                )
+                ),
+                strict=True,
             )
 
             return pd.Series(index=features_out, data=features_in)

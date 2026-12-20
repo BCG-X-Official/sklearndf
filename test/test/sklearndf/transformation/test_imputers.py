@@ -70,7 +70,7 @@ def test_imputer(
     ), (
         f"Different imputation results! "
         f"sklearn:{y_transformed} "
-        f"sklearndf: {y_transformed_df.values}"
+        f"sklearndf: {y_transformed_df.to_numpy()}"
     )
 
     # test correct imputation (and returned column labels)
@@ -88,5 +88,5 @@ def test_imputer(
     ), (
         f"Different imputation results! "
         f"sklearn:{y_transformed} "
-        f"sklearndf: {y_transformed_df.values}"
+        f"sklearndf: {y_transformed_df.to_numpy()}"
     )

@@ -221,7 +221,7 @@ def test_wrapped_partial_fit(
 
     is_multi_output = isinstance(classifier.native_estimator, MultiOutputClassifier)
     if is_multi_output:
-        classes = iris_targets_df.apply(lambda col: col.unique()).transpose().values
+        classes = iris_targets_df.apply(lambda col: col.unique()).transpose().to_numpy()
         iris_target = iris_targets_df
     else:
         classes = iris_target_sr.unique()

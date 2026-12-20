@@ -101,7 +101,7 @@ class StackingEstimatorWrapperDF(
             def __call__(self) -> Sequence[str]:
                 return stacking_estimator._get_final_estimator_features_in()
 
-            def __deepcopy__(self, memo: Any = None) -> Any:
+            def __deepcopy__(self, memo: dict[int, object] | None = None) -> Self:
                 # prevent a deep copy of this callable, to preserve reference to
                 # stacking estimator being fitted
                 return self
@@ -330,8 +330,8 @@ class _StackableSupervisedLearnerDF(
         prediction: pd.DataFrame | list[pd.DataFrame],
     ) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         if isinstance(prediction, list):
-            return [proba.values for proba in prediction]
-        return cast("npt.NDArray[Any]", prediction.values)
+            return [proba.to_numpy() for proba in prediction]
+        return cast("npt.NDArray[Any]", prediction.to_numpy())
 
 
 # noinspection PyPep8Naming

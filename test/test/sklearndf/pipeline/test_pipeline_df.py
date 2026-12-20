@@ -13,7 +13,7 @@ import shutil
 import time
 from collections.abc import Mapping
 from tempfile import mkdtemp
-from typing import Any, cast
+from typing import Any, cast, override
 
 import joblib
 import numpy as np
@@ -54,7 +54,7 @@ class NoFit(
     A small estimator without ``fit``, used to test parameter dispatching.
     """
 
-    def __init__(self, a: Any = None, b: Any = None) -> None:
+    def __init__(self, a: object = None, b: object = None) -> None:
         """
         :param a: an arbitrary parameter
         :param b: an arbitrary parameter
@@ -72,7 +72,13 @@ class NoTransformer(
     """
 
     # noinspection PyPep8Naming
-    def fit(self, X: Any, y: Any = None, **fit_params: Any) -> NoTransformer:
+    # ARG002: the dummy implementation of scikit-learn's fit() ignores its arguments
+    def fit(
+        self,
+        X: npt.NDArray[Any],  # noqa: ARG002
+        y: object = None,  # noqa: ARG002
+        **fit_params: Any,  # noqa: ARG002
+    ) -> NoTransformer:
         """
         Fit the estimator; does nothing.
         """
@@ -80,13 +86,15 @@ class NoTransformer(
 
     # FBT001, FBT002: the signature of scikit-learn's get_params(), which callers may
     # invoke with a positional argument
+    @override
     def get_params(self, deep: bool = False) -> dict[str, Any]:  # noqa: FBT001, FBT002
         """
         Return parameters ``a`` and ``b``.
         """
         return {"a": self.a, "b": self.b}
 
-    def set_params(self, a: Any = None, **params: dict[str, Any]) -> NoTransformer:
+    @override
+    def set_params(self, a: object = None, **params: object) -> NoTransformer:
         """
         Set parameter ``a``, ignoring all other parameters.
         """
@@ -135,7 +143,7 @@ class DummyTransformer(Transformer):
     A transformer that stores the column means when fitted.
     """
 
-    def __init__(self, a: Any = None, b: Any = None) -> None:
+    def __init__(self, a: object = None, b: object = None) -> None:
         """
         :param a: an arbitrary parameter
         :param b: an arbitrary parameter
@@ -143,8 +151,12 @@ class DummyTransformer(Transformer):
         super().__init__(a, b)
 
     # noinspection PyPep8Naming,PyAttributeOutsideInit
+    # ARG002: the dummy implementation of scikit-learn's fit() ignores the target
     def fit(
-        self, X: npt.NDArray[Any], y: Any = None, **fit_params: Any
+        self,
+        X: npt.NDArray[Any],
+        y: object = None,  # noqa: ARG002
+        **fit_params: Any,  # noqa: ARG002
     ) -> DummyTransformer:
         """
         Store the column means of ``X``, and the time of fitting.
@@ -440,7 +452,7 @@ def test_feature_union(
             if column.startswith("one_hot__")
             else pd.api.types.is_string_dtype(dtype)
         )
-        for column, dtype in zip(transformed.columns, transformed.dtypes)
+        for column, dtype in zip(transformed.columns, transformed.dtypes, strict=True)
     )
 
     # assert that the one-hot encoding is as expected

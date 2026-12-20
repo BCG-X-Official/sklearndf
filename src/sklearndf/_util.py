@@ -44,7 +44,8 @@ def hstack_frames(
             )
             raise ValueError(msg)
         frames = [
-            frame.add_prefix(f"{prefix}__") for frame, prefix in zip(frames, prefixes)
+            frame.add_prefix(f"{prefix}__")
+            for frame, prefix in zip(frames, prefixes, strict=True)
         ]
     return pd.concat(frames, axis=1)
 
@@ -95,7 +96,7 @@ def remove_invalid_lgbm_type_hint(lgbm_type: type[Any]) -> None:
         del __annotations__["return"]
 
 
-def is_scalar_nan(x: Any) -> bool:
+def is_scalar_nan(x: object) -> bool:
     """
     Test if a given value is a scalar that is NaN.
 

@@ -450,11 +450,12 @@ class EstimatorWrapperDF(
         )
 
     # noinspection PyPep8Naming,PyUnusedLocal
+    # ARG002: the fit parameters are not needed here, but by overriding methods
     def _post_fit(
         self,
         X: pd.DataFrame,
         y: pd.Series | pd.DataFrame | None = None,
-        **fit_params: Any,
+        **fit_params: Any,  # noqa: ARG002
     ) -> None:
         self._features_in = X.columns.rename(self.COL_FEATURE)
         if y is None:
@@ -615,7 +616,8 @@ class EstimatorWrapperDF(
             ),
         }
 
-    def __getattr__(self, name: str) -> Any:
+    # ANN401: returns attributes of the native estimator, which can be of any type
+    def __getattr__(self, name: str) -> Any:  # noqa: ANN401
         # This method is only called if the attribute name is not found in the
         # instance's dictionary, and __getattribute__() has raised an AttributeError.
 
@@ -631,7 +633,7 @@ class EstimatorWrapperDF(
         # does not have either: raise the AttributeError of this wrapper object
         return self.__getattribute__(name)
 
-    def __setattr__(self, name: str, value: Any) -> None:
+    def __setattr__(self, name: str, value: object) -> None:
         # This method is called whenever an attribute assignment is attempted.
 
         # For private attributes, set the attribute in this wrapper object.
@@ -767,7 +769,7 @@ class TransformerWrapperDF(
         x_adjusted = self._adjust_X_columns_for_delegate(X, inverse=inverse)
         if inverse:
             # when doing an inverse transform, we need X as a numpy array
-            return x_adjusted.values
+            return x_adjusted.to_numpy()
         return self._adjust_X_type_for_delegate(x_adjusted)
 
     # noinspection PyPep8Naming
@@ -1348,11 +1350,11 @@ class MetaEstimatorWrapperDF(
                         )
                     ),
                 )
-                for (name, estimator), wrapper in zip(estimators, wrappers)
+                for (name, estimator), wrapper in zip(estimators, wrappers, strict=True)
             ]
         return [
             (name, estimator if wrapper is None else wrapper)
-            for (name, estimator), wrapper in zip(estimators, wrappers)
+            for (name, estimator), wrapper in zip(estimators, wrappers, strict=True)
         ]
 
     def _validate_delegate_estimator(self) -> None:
@@ -1477,7 +1479,11 @@ def _mirror_attributes(
 
 
 def _make_alias(
-    wrapper_module: str, wrapper_name: str, name: str, delegate_cls: type, delegate: Any
+    wrapper_module: str,
+    wrapper_name: str,
+    name: str,
+    delegate_cls: type,
+    delegate: object,
 ) -> Callable[..., Any] | property | None:
     if inspect.isfunction(delegate):
         return _make_method_alias(
@@ -1514,7 +1520,12 @@ def _make_method_alias(
     return wrapper_method
 
 
-def _make_descriptor_alias(delegate_cls: type, delegate_descriptor: Any) -> property:
+# ANN401: the descriptor is accessed through the descriptor protocol, which object does
+# not declare
+def _make_descriptor_alias(
+    delegate_cls: type,
+    delegate_descriptor: Any,  # noqa: ANN401
+) -> property:
     # create a property that forwards attribute access to a native delegate estimator
     class_name = _full_class_name(cls=delegate_cls)
     return property(
@@ -1531,17 +1542,18 @@ def _make_descriptor_alias(delegate_cls: type, delegate_descriptor: Any) -> prop
 
 def _make_forwarder(delegate_method: T_Callable) -> T_Callable:
     # noinspection PyShadowingNames
+    # ANN401: returns the result of the native method, which can be of any type
     def _forwarder(
         self: EstimatorWrapperDF[BaseEstimator], *args: Any, **kwargs: Any
-    ) -> Any:
+    ) -> Any:  # noqa: ANN401
         return delegate_method(self._native_estimator, *args, **kwargs)
 
     return cast("T_Callable", _forwarder)
 
 
 def _update_wrapper(
-    wrapper: Any,
-    wrapped: Any,
+    wrapper: Callable[..., object],
+    wrapped: Callable[..., object],
     wrapper_module: str,
     wrapper_parent: str,
 ) -> None:

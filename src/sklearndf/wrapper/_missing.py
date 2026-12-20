@@ -52,7 +52,9 @@ class MissingEstimator(
         if import_error is not None:
             cls._import_error = f"{type(import_error).__name__}: {import_error}"
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    # ARG002: accepts the arguments of any native estimator, but never uses them, since
+    # it always raises an exception
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # noqa: ARG002
         """
         :param args: arbitrary positional arguments
         :param kwargs: arbitrary keyword arguments

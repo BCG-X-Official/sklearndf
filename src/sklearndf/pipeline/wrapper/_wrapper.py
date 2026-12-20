@@ -172,10 +172,10 @@ class PipelineWrapperDF(
 
         if len(col_mappings) == 0:
             _features_out = self.feature_names_in_
-            _features_original = _features_out.values
+            _features_original = _features_out.array
         else:
             _features_out = col_mappings[-1].index
-            _features_original = col_mappings[-1].values
+            _features_original = col_mappings[-1].array
 
             # iterate backwards starting from the penultimate item
             for preceding_out_to_original_mapping in col_mappings[-2::-1]:
@@ -195,7 +195,7 @@ class PipelineWrapperDF(
                     raise KeyError(msg)
                 _features_original = preceding_out_to_original_mapping.loc[
                     _features_original
-                ].values
+                ].array
 
         return pd.Series(index=_features_out, data=_features_original)
 

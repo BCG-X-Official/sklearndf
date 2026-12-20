@@ -229,7 +229,7 @@ class EstimatorDF(
             ).parameters.items()
         }
 
-        def _kwarg_to_expression(name: str, value: Any) -> Expression | None:
+        def _kwarg_to_expression(name: str, value: object) -> Expression | None:
             expression = make_expression(value)
 
             # are we dealing with a default value?

@@ -7,7 +7,7 @@ Core implementation of :mod:`sklearndf.classification.wrapper`.
 import logging
 from abc import ABCMeta
 from collections.abc import Sequence
-from typing import Any, Generic, Self, TypeVar, cast
+from typing import Any, Generic, Self, TypeVar, cast, override
 
 import numpy.typing as npt
 import pandas as pd
@@ -137,6 +137,7 @@ class MultiOutputClassifierWrapperDF(
     """
 
     # noinspection PyPep8Naming
+    @override
     def _prediction_with_class_labels(
         self,
         X: pd.DataFrame,
@@ -173,7 +174,7 @@ class MultiOutputClassifierWrapperDF(
             with_class_labels(
                 X=X, prediction=output, classes=getattr(estimator, "classes_", None)
             )
-            for estimator, output in zip(estimators, prediction)
+            for estimator, output in zip(estimators, prediction, strict=True)
         ]
 
 
@@ -187,6 +188,7 @@ class ClassifierChainWrapperDF(
     """
 
     # noinspection PyPep8Naming
+    @override
     def _prediction_with_class_labels(
         self,
         X: pd.DataFrame,
