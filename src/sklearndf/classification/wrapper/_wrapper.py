@@ -197,7 +197,7 @@ class ClassifierChainWrapperDF(
         ),
         classes: Sequence[Any] | None = None,
     ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
-        # TODO: infer actual class names
+        # the class names of the chained outputs are not known, so we number them
         return super()._prediction_with_class_labels(
             X, prediction, classes=range(self.n_outputs_)
         )

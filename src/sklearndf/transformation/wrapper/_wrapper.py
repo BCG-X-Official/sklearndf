@@ -647,8 +647,9 @@ class OneHotEncoderWrapperDF(TransformerWrapperDF[OneHotEncoder], metaclass=ABCM
                     n -= 1
                     return
                 if drop == "if_binary":
-                    # drop one category only for binary features
-                    n[n == 2] = 1
+                    # drop one category only for binary features (PLR2004: two
+                    # categories)
+                    n[n == 2] = 1  # noqa: PLR2004
                     return
             elif isinstance(drop, (Sequence, np.ndarray)):
                 # drop is an array-like

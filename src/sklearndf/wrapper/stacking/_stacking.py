@@ -178,7 +178,8 @@ class StackingClassifierWrapperDF(
     def _get_estimators_features_out(self) -> list[str]:
         classes = self.native_estimator.classes_
         names = super()._get_estimators_features_out()
-        if len(classes) > 2:
+        # PLR2004: binary classifiers stack only the probability of the second class
+        if len(classes) > 2:  # noqa: PLR2004
             return [f"{name}_{c}" for name in names for c in classes]
         return names
 

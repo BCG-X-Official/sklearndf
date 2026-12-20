@@ -16,4 +16,5 @@ __all__: list[str] = []
 #
 
 
-# TODO: add classification implementations for sklearn 0.23
+# all classifiers of scikit-learn 0.23 are declared in the other modules, as checked by
+# test_sklearn_coverage.py

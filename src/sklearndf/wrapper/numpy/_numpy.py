@@ -77,7 +77,7 @@ class EstimatorNPDF(
     def __init__(
         self,
         delegate: T_DelegateEstimatorDF,
-        column_names: None | (Sequence[str] | Callable[[], Sequence[str]]) = None,
+        column_names: Sequence[str] | Callable[[], Sequence[str]] | None = None,
     ) -> None:
         """
         :param delegate: the sklearndf estimator to invoke after transforming the
@@ -140,7 +140,8 @@ class EstimatorNPDF(
                 f"but got a {type(X).__name__}"
             )
             raise TypeError(msg) from None
-        if ndim != 2:
+        # PLR2004: the features are a two-dimensional array
+        if ndim != 2:  # noqa: PLR2004
             msg = f"expected 2-dimensional array but got {ndim} dimensions"
             raise TypeError(msg)
         if column_names is not None and X.shape[1] != len(column_names):
@@ -157,7 +158,8 @@ class EstimatorNPDF(
         if isinstance(y, np.ndarray):
             if y.ndim == 1:
                 return pd.Series(y)
-            if y.ndim == 2:
+            # PLR2004: a two-dimensional target has one column per output
+            if y.ndim == 2:  # noqa: PLR2004
                 return pd.DataFrame(y)
             msg = f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
             raise TypeError(msg)

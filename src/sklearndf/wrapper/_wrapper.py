@@ -307,7 +307,9 @@ class EstimatorWrapperDF(
         # noinspection PyBroadException
         try:
             feature_names_in_native = self.native_estimator.feature_names_in_
-        except Exception:
+        # BLE001: if the native estimator cannot provide its feature names for any
+        # reason, there is nothing to check
+        except Exception:  # noqa: BLE001
             return wrapper_feature_names_in
 
         if not np.array_equal(wrapper_feature_names_in.values, feature_names_in_native):
@@ -331,7 +333,9 @@ class EstimatorWrapperDF(
         # noinspection PyBroadException
         try:
             n_features_native = self.native_estimator.n_features_in_
-        except Exception:
+        # BLE001: if the native estimator cannot provide its number of features for any
+        # reason, there is nothing to check
+        except Exception:  # noqa: BLE001
             return wrapper_n_features
 
         if wrapper_n_features != n_features_native:
@@ -602,7 +606,8 @@ class EstimatorWrapperDF(
         # noinspection PyBroadException
         try:
             return type(cause)(verbose_message)
-        except Exception:
+        # BLE001: the constructor of the exception type may require other arguments
+        except Exception:  # noqa: BLE001
             return RuntimeError(verbose_message)
 
     def __dir__(self) -> Iterable[str]:
@@ -743,7 +748,9 @@ class TransformerWrapperDF(
             native_feature_names_out = self.native_estimator.get_feature_names_out(
                 self._get_features_in().values
             )
-        except Exception:
+        # BLE001: if the native estimator cannot provide its output feature names for
+        # any reason, there is nothing to check
+        except Exception:  # noqa: BLE001
             return wrapper_feature_names_out
         if not np.all(native_feature_names_out == wrapper_feature_names_out):
             warnings.warn(
@@ -1121,9 +1128,9 @@ class ClassifierWrapperDF(
                     # for a binary classifier, we get a series with probabilities
                     # for the second class
                     return pd.Series(data=prediction, index=X.index, name=classes[1])
-                if prediction.ndim == 2:
-                    # for a multi-class classifiers, we get a two-dimensional NumPy
-                    # array with probabilities for each class
+                # for a multi-class classifiers, we get a two-dimensional NumPy
+                # array with probabilities for each class
+                if prediction.ndim == 2:  # noqa: PLR2004
                     return pd.DataFrame(data=prediction, index=X.index, columns=classes)
             msg = (
                 f"ndarray with unexpected shape returned as prediction: "
@@ -1266,7 +1273,9 @@ class MetaEstimatorWrapperDF(
     _ATTR_BASE_ESTIMATOR = "base_estimator"
     _ATTR_ESTIMATORS = "estimators"
 
-    _ATTRS_ESTIMATOR = {_ATTR_ESTIMATOR, _ATTR_BASE_ESTIMATOR, _ATTR_ESTIMATORS}
+    _ATTRS_ESTIMATOR = frozenset(
+        {_ATTR_ESTIMATOR, _ATTR_BASE_ESTIMATOR, _ATTR_ESTIMATORS}
+    )
     # sorted, so that error messages do not depend on the iteration order of the set
     _ATTRS_ESTIMATOR_STR = ", ".join(sorted(_ATTRS_ESTIMATOR))
 
