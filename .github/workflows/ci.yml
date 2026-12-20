@@ -1,0 +1,51 @@
+# CI/CD of sklearndf: calls the reusable workflow facet-ci.yml of pytools, which is
+# specified in the "GitHub Actions CI/CD" section of pytools' contribution guide.
+# Changes to the jobs are made there; this file only defines when the workflow runs,
+# its permissions and its parameters.
+
+name: CI
+
+on:
+  push:
+    branches: [2.5.x]
+    # release tags are named after the version, e.g., 2.5.0 or 2.5rc0; these
+    # patterns are those that only repository admins can create (tag ruleset
+    # "release tags 2.5+ [admins only]"); keep them in sync with the ruleset
+    tags: ["2.[5-9]*", "[3-9]*"]
+  pull_request:
+    branches: [2.5.x]
+  # scheduled and manual runs only work once 2.5.x is the default branch
+  schedule:
+    - cron: "0 2 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      redeploy-docs:
+        description: >-
+          Re-deploy the documentation of the current release (2.5.x only; refused if
+          the package changed since the release tag)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # only cancel superseded runs of pull requests; running runs of branches or tags are
+  # never cancelled (a pending run may still be replaced by a newer one)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # the shared workflow of the Facet projects, from the pytools branch 3.1.x, so that
+    # its changes take effect here immediately
+    uses: BCG-X-Official/pytools/.github/workflows/facet-ci.yml@3.1.x
+    permissions:
+      # passed on only to the jobs that publish a release
+      contents: write
+    with:
+      baseline-branch: 2.5.x
+      # publish releases for release tags, from the "pypi" environment (PyPI token)
+      publish: true
+      # manual runs only: re-deploy the documentation of the current release
+      redeploy-docs: ${{ github.event_name == 'workflow_dispatch' && inputs.redeploy-docs }}
