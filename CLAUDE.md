@@ -94,7 +94,7 @@ Package metadata, runtime dependency ranges (`dependencies`) and the dependency 
 `azure-pipelines.yml` is still in the repository but no longer works on this branch, since it calls `make.py` and `../pytools/make.py`, which are gone; it is replaced by GitHub Actions, calling pytools' reusable workflow `facet-ci.yml`, in the next migration step. Until then, check changes locally with `uv run pytest` (newest and lowest dependencies), `pre-commit run --all-files` and `uv build` + `scripts/check_version.py`. Do not release from this branch before the new CI and release process are in place. The maintenance line `2.4.x` keeps its own Azure pipeline.
 
 ## Conventions
-(Full details in `sphinx/source/contribution_guide.rst`.)
+(Full details in `sphinx/source/contribution_guide.rst`, which still describes the former conda/tox/`make.py`/flit setup; later PRs of the migration, BCG-X-Official/sklearndf#278, update it.)
 
 - Python 3.12 is the minimum: use modern idioms (`X | Y` unions, built-in generics); the `pyupgrade --py312-plus` pre-commit hook enforces them. Exception: `X | "ForwardRef"` (a union with a quoted forward reference) is evaluated at import time and only works on Python 3.14, so type aliases with quoted forward references use `Union[...]`.
 - Black formatting, isort `profile=black`, 88-column lines; type-checked with mypy (strict).
