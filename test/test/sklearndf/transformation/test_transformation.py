@@ -19,11 +19,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import Normalizer, StandardScaler
 
 import sklearndf.transformation
-from ...sklearndf import (
-    check_expected_not_fitted_error,
-    get_sklearndf_wrapper_class,
-    iterate_classes,
-)
 from sklearndf import (
     ClassifierDF,
     RegressorDF,
@@ -47,6 +42,11 @@ from sklearndf.transformation import (
     StandardScalerDF,
 )
 from sklearndf.wrapper import TransformerWrapperDF
+from test.sklearndf import (
+    check_expected_not_fitted_error,
+    get_sklearndf_wrapper_class,
+    iterate_classes,
+)
 
 TRANSFORMER_EXCLUSIONS = [
     TransformerDF.__name__,

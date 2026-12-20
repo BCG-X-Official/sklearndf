@@ -294,10 +294,6 @@ class FeatureUnionWrapperDF(
 
         # prepend the name of the transformer so the resulting feature name is
         # `<name>__<output column of sub-transformer>
-
-        name: str
-        transformer: TransformerDF | str | FunctionTransformer
-
         indices = [
             self._prepend_features_out(
                 features_out=(

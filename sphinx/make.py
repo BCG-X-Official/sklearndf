@@ -5,7 +5,7 @@
 Make the Sphinx documentation, using the shared make utility of pytools.
 """
 
-import os
+from pathlib import Path
 from urllib import request
 
 BRANCH = "3.1.x"
@@ -21,6 +21,7 @@ if __name__ == "__main__":
         f"https://raw.githubusercontent.com/BCG-X-Official/pytools/{BRANCH}"
         f"/sphinx/base/bootstrap.py"
     ) as response:
-        exec(response.read().decode("utf-8"), globals())
+        # S102: run the shared bootstrap script of pytools, which defines run_make()
+        exec(response.read().decode("utf-8"), globals())  # noqa: S102
 
-    run_make(branch=BRANCH, working_directory=os.path.dirname(__file__))
+    run_make(branch=BRANCH, working_directory=str(Path(__file__).parent))

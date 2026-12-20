@@ -10,6 +10,9 @@ import logging
 
 from sklearn.base import BaseEstimator, TransformerMixin
 
+from .wrapper import ARFSMetaEstimatorWrapperDF as _ARFSMetaEstimatorWrapperDF
+from .wrapper import ARFSWrapperDF as _ARFSWrapperDF
+from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
 from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
@@ -47,11 +50,6 @@ except ImportError as import_error:
 #
 # Class definitions
 #
-
-
-from .wrapper import ARFSMetaEstimatorWrapperDF as _ARFSMetaEstimatorWrapperDF
-from .wrapper import ARFSWrapperDF as _ARFSWrapperDF
-from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
 
 
 class BorutaDF(_BorutaPyWrapperDF, native=BorutaPy):

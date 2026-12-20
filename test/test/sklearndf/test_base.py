@@ -406,7 +406,8 @@ def test_sklearn_tags() -> None:
     estimator = DummyEstimatorDF()
     tags = estimator.__sklearn_tags__()
 
-    from sklearn.utils import InputTags
+    # PLC0415: InputTags only exists in scikit-learn 1.6 and later
+    from sklearn.utils import InputTags  # noqa: PLC0415
 
     assert tags.estimator_type is None
     assert isinstance(tags.input_tags, InputTags)

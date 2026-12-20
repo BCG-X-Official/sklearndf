@@ -16,6 +16,7 @@ from sklearndf.classification import (
     LogisticRegressionCVDF,
     LogisticRegressionDF,
     RandomForestClassifierDF,
+    StackingClassifierDF,
     VotingClassifierDF,
 )
 from sklearndf.pipeline import ClassifierPipelineDF, PipelineDF, RegressorPipelineDF
@@ -26,6 +27,7 @@ from sklearndf.regression import (
     RandomForestRegressorDF,
     RegressorChainDF,
     RidgeCVDF,
+    StackingRegressorDF,
 )
 from sklearndf.transformation import ColumnTransformerDF, StandardScalerDF
 
@@ -116,8 +118,6 @@ def test_stacking_regressor(
     Also tests that the final estimator is fitted with one feature per stacked
     pipeline.
     """
-    from sklearndf.regression import StackingRegressorDF
-
     # basic building blocks
     model1 = LinearRegressionDF()
     model2 = ElasticNetDF()
@@ -191,8 +191,6 @@ def test_stacking_classifier(
     With ``passthrough=True``, the final estimator is fitted on the class
     probabilities of each stacked pipeline and on the original features.
     """
-    from sklearndf.classification import StackingClassifierDF
-
     # basic building blocks
     model1 = LogisticRegressionCVDF()
     model2 = RandomForestClassifierDF(max_depth=5)

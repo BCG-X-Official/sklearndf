@@ -8,7 +8,6 @@ import re
 import sys
 from collections.abc import Iterable
 from types import ModuleType
-from typing import Optional, Union
 
 import pandas as pd
 import sklearn
@@ -16,7 +15,7 @@ from sklearn.base import BaseEstimator
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import FeatureUnion
 
-from sklearndf import EstimatorDF, LearnerDF, TransformerDF, __sklearn_version__
+from sklearndf import EstimatorDF, LearnerDF, TransformerDF
 from sklearndf.pipeline.wrapper import FeatureUnionSparseFrames
 from sklearndf.transformation.wrapper import ColumnTransformerSparseFrames
 from sklearndf.wrapper import EstimatorWrapperDF

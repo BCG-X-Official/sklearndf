@@ -5,7 +5,7 @@ Relative paths of the data and configuration files used in tests.
 """
 
 import logging
-import os
+from pathlib import Path
 
 log = logging.getLogger(__name__)
 
@@ -14,4 +14,4 @@ DIR_DATA = "data"
 DIR_CONFIG = "config"
 
 # file paths
-TEST_CONFIG_YML = os.path.join(DIR_CONFIG, "test_config.yml")
+TEST_CONFIG_YML = str(Path(DIR_CONFIG, "test_config.yml"))

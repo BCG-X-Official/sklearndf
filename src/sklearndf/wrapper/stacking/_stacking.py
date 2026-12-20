@@ -169,7 +169,9 @@ class StackingClassifierWrapperDF(
 
     @staticmethod
     def _make_default_final_estimator() -> LearnerDF:
-        from sklearndf.classification import LogisticRegressionDF
+        # PLC0415: sklearndf.classification imports this module, so its classes can
+        # only be imported when needed
+        from sklearndf.classification import LogisticRegressionDF  # noqa: PLC0415
 
         return LogisticRegressionDF()
 
@@ -205,7 +207,9 @@ class StackingRegressorWrapperDF(
 
     @staticmethod
     def _make_default_final_estimator() -> SupervisedLearnerDF:
-        from sklearndf.regression import RidgeCVDF
+        # PLC0415: sklearndf.regression imports this module, so its classes can only
+        # be imported when needed
+        from sklearndf.regression import RidgeCVDF  # noqa: PLC0415
 
         return RidgeCVDF()
 

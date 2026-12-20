@@ -26,9 +26,13 @@ import sklearndf.clustering
 import sklearndf.pipeline
 import sklearndf.regression
 import sklearndf.transformation
-from ..conftest import UNSUPPORTED_SKLEARN_PACKAGES
-from . import find_all_submodules, iterate_classes, sklearn_delegate_classes
 from sklearndf import EstimatorDF
+from test.conftest import UNSUPPORTED_SKLEARN_PACKAGES
+from test.sklearndf import (
+    find_all_submodules,
+    iterate_classes,
+    sklearn_delegate_classes,
+)
 
 T = TypeVar("T")
 

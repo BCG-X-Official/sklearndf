@@ -411,7 +411,9 @@ class ColumnTransformerWrapperDF(
             )
         ]
         if non_compliant_transformers:
-            from sklearndf.transformation import ColumnTransformerDF
+            # PLC0415: sklearndf.transformation imports this module, so its classes
+            # can only be imported when needed
+            from sklearndf.transformation import ColumnTransformerDF  # noqa: PLC0415
 
             msg = (
                 f"{ColumnTransformerDF.__name__} only accepts instances of "
@@ -540,7 +542,9 @@ class ImputerWrapperDF(
 
         # if the add_indicator flag is set, we will get additional "missing" columns
         if delegate_estimator.add_indicator:
-            from sklearndf.transformation import MissingIndicatorDF
+            # PLC0415: sklearndf.transformation imports this module, so its classes
+            # can only be imported when needed
+            from sklearndf.transformation import MissingIndicatorDF  # noqa: PLC0415
 
             missing_indicator = MissingIndicatorDF.from_fitted(
                 estimator=delegate_estimator.indicator_,
