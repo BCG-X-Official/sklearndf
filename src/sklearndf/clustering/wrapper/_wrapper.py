@@ -9,7 +9,6 @@ from typing import Generic, TypeVar
 import pandas as pd
 from sklearn.cluster import FeatureAgglomeration, KMeans, MiniBatchKMeans
 
-from pytools.api import AllTracker
 from pytools.fit import fitted_only
 
 from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperDF
@@ -27,13 +26,6 @@ __all__ = [
 #
 
 T_NativeKMeans = TypeVar("T_NativeKMeans", KMeans, MiniBatchKMeans)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -82,10 +74,3 @@ class FeatureAgglomerationWrapperDF(
     """
 
     pass
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

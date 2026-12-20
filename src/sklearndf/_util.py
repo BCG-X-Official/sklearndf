@@ -8,6 +8,16 @@ from typing import Any, cast
 
 import pandas as pd
 
+# the auxiliary functions are used across sklearndf, but are not part of its public API:
+# this module is not imported into any public module
+__all__ = [
+    "hstack_frames",
+    "is_scalar_nan",
+    "is_sparse_frame",
+    "remove_invalid_lgbm_type_hint",
+    "sparse_frame_density",
+]
+
 
 def hstack_frames(
     frames: list[pd.DataFrame],

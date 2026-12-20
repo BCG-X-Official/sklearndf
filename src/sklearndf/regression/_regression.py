@@ -51,8 +51,6 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.svm import SVR, LinearSVR, NuSVR
 from sklearn.tree import DecisionTreeRegressor, ExtraTreeRegressor
 
-from pytools.api import AllTracker
-
 from ..wrapper import RegressorWrapperDF
 from .wrapper import (
     IsotonicRegressionWrapperDF,
@@ -117,15 +115,6 @@ __all__ = [
     "TransformedTargetRegressorDF",
     "VotingRegressorDF",
 ]
-
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -432,28 +421,3 @@ class PLSRegressionDF(
 
 class PLSCanonicalDF(RegressorTransformerWrapperDF[PLSCanonical], native=PLSCanonical):
     """Stub for DF wrapper of class ``PLSCanonical``"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
-
-
-#
-# validate that __all__ comprises all symbols ending in "DF", and no others
-#
-
-__estimators = {
-    sym
-    for sym in dir()
-    if sym.endswith("DF")
-    and sym not in __imported_estimators
-    and not sym.startswith("_")
-}
-if __estimators != set(__all__):
-    raise RuntimeError(
-        "__all__ does not contain exactly all DF estimators; expected value is:\n"
-        f"{__estimators}"
-    )

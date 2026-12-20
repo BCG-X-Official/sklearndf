@@ -19,7 +19,7 @@ from sklearn.base import (
     clone,
 )
 
-from pytools.api import AllTracker, inheritdoc
+from pytools.api import inheritdoc
 from pytools.expression import Expression, HasExpressionRepr, make_expression
 from pytools.expression.atomic import Id
 from pytools.fit import fitted_only
@@ -50,13 +50,6 @@ T_EstimatorDF = TypeVar("T_EstimatorDF")
 #
 
 UNDEFINED = object()
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -675,6 +668,3 @@ class ClusterDF(
     @abstractmethod
     def _get_labels(self) -> pd.Series:
         pass
-
-
-__tracker.validate()

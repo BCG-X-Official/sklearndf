@@ -12,8 +12,6 @@ from sklearn.base import RegressorMixin
 from sklearn.isotonic import IsotonicRegression
 from sklearn.multioutput import MultiOutputRegressor
 
-from pytools.api import AllTracker
-
 from ...transformation.wrapper import (
     ColumnPreservingTransformerWrapperDF,
     NumpyTransformerWrapperDF,
@@ -41,13 +39,6 @@ T_PartialFitRegressorWrapperDF = TypeVar(
     bound="PartialFitRegressorWrapperDF[RegressorMixin]",
 )
 T_NativeRegressor = TypeVar("T_NativeRegressor", bound=RegressorMixin)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -162,10 +153,3 @@ class IsotonicRegressionWrapperDF(
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:
         arr = super()._adjust_X_type_for_delegate(X)
         return arr.ravel()
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

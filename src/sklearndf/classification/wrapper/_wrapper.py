@@ -13,8 +13,6 @@ from sklearn.base import ClassifierMixin
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.multioutput import ClassifierChain, MultiOutputClassifier
 
-from pytools.api import AllTracker
-
 from ...transformation.wrapper import NComponentsDimensionalityReductionWrapperDF
 from ...wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 
@@ -38,13 +36,6 @@ T_PartialFitClassifierWrapperDF = TypeVar(
     bound="PartialFitClassifierWrapperDF[ClassifierMixin]",
 )
 T_NativeClassifier = TypeVar("T_NativeClassifier", bound=ClassifierMixin)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -220,10 +211,3 @@ class ThresholdClassifierWrapperDF(
     """
     DF wrapper for meta-classifiers that manage decision thresholds.
     """
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

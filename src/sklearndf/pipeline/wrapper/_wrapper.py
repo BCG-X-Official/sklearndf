@@ -14,8 +14,6 @@ from scipy import sparse
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import FunctionTransformer
 
-from pytools.api import AllTracker
-
 from ..._util import hstack_frames
 from sklearndf import EstimatorDF, TransformerDF, __sklearn_1_6__, __sklearn_version__
 from sklearndf.wrapper import (
@@ -34,13 +32,6 @@ __all__ = [
     "FeatureUnionWrapperDF",
     "PipelineWrapperDF",
 ]
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -323,10 +314,3 @@ class FeatureUnionWrapperDF(
             return pd.Index()
         else:
             return indices[0].append(indices[1:])
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

@@ -1,0 +1,31 @@
+"""
+Test the ``__all__`` declarations of all sklearndf modules.
+"""
+
+from pytools.api import validate__all__declarations
+
+import sklearndf
+
+
+def test_all_declarations() -> None:
+    """
+    Test that the ``__all__`` declarations of all sklearndf modules are complete, and
+    list only classes and functions defined in the same module.
+    """
+    validate__all__declarations(
+        sklearndf,
+        allow_global_constants=[
+            # the scikit-learn version, and the versions to compare it with, are
+            # exported as constants for version checks across sklearndf and in
+            # dependent packages
+            f"sklearndf._sklearn_version.{name}"
+            for name in (
+                "__sklearn_version__",
+                "__sklearn_1_4__",
+                "__sklearn_1_5__",
+                "__sklearn_1_6__",
+                "__sklearn_1_7__",
+                "__sklearn_1_8__",
+            )
+        ],
+    )

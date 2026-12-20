@@ -3,23 +3,16 @@ Handling of mocked up native estimators.
 """
 
 import logging
+import types
 from typing import Any
 
 from sklearn.base import BaseEstimator
-
-from pytools.api import AllTracker
 
 log = logging.getLogger(__name__)
 
 __all__ = [
     "MissingEstimator",
 ]
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -71,7 +64,27 @@ class MissingEstimator(
 
 
 #
-# validate __all__
+# Auxiliary functions
 #
 
-__tracker.validate()
+
+def _make_missing_estimator(
+    name: str, native_base: type[Any], *, import_error: BaseException
+) -> type[MissingEstimator]:
+    # Create a mock-up for a native estimator that cannot be imported, for use in
+    # place of the native estimator when declaring its DF wrapper class.
+    #
+    # The mock-up is created in this module rather than in the module that declares
+    # the DF wrapper, so that it does not count as a public definition of that module
+    # that would have to be listed in its __all__ declaration; this would depend on
+    # whether the optional package is installed.
+    def _init_namespace(namespace: dict[str, Any]) -> None:
+        namespace["__doc__"] = "Mock-up for missing estimator."
+        namespace["__module__"] = __name__
+
+    return types.new_class(
+        name,
+        (MissingEstimator, native_base),
+        dict(import_error=import_error),
+        _init_namespace,
+    )

@@ -17,8 +17,6 @@ from sklearn.cluster import (
     SpectralClustering,
 )
 
-from pytools.api import AllTracker
-
 from ..wrapper import ClusterWrapperDF
 from .wrapper import FeatureAgglomerationWrapperDF, KMeansBaseWrapperDF
 
@@ -36,15 +34,6 @@ __all__ = [
     "OPTICSDF",
     "SpectralClusteringDF",
 ]
-
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -98,10 +87,3 @@ class FeatureAgglomerationDF(
     FeatureAgglomerationWrapperDF, native=FeatureAgglomeration
 ):
     """Stub for DF wrapper of class ``FeatureAgglomeration``"""
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()
