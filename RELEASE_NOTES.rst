@@ -57,7 +57,12 @@ no longer released as a conda package.
 - API: *sklearndf* no longer uses ``AllTracker``, which *gamma-pytools* |nbsp| 3.1
   removes: the modules no longer validate their ``__all__`` declarations when they are
   imported, and the exported objects no longer have a ``__publicmodule__`` attribute.
-  A unit test now validates the ``__all__`` declarations of all modules
+  A unit test now validates the ``__all__`` declarations of all modules. Forward
+  references in annotations are no longer resolved at import time, so on Python
+  |nbsp| 3.12 and 3.13, :func:`inspect.signature` may show string annotations for
+  classes declared in modules with ``from __future__ import annotations``, such as
+  :class:`.MetaEstimatorWrapperDF` and :class:`.ClusterWrapperDF`; use
+  :func:`typing.get_type_hints` instead, which resolves annotations on demand
 - API: all *sklearndf* modules can now be imported with every supported
   *scikit-learn* version. The private modules defining the DF classes that need a
   newer *scikit-learn* version, such as :class:`.FixedThresholdClassifierDF`
@@ -65,11 +70,6 @@ no longer released as a conda package.
   (*scikit-learn* |nbsp| 1.6), define and export them only if the installed version
   supports them, instead of failing to import; the classes exported by the public
   modules are unchanged
-- API: the mock-ups that replace optional native estimators that cannot be imported
-  (from *lightgbm*, *xgboost*, *boruta* and *arfs*) are now subclasses of
-  :class:`.MissingEstimator` created in module ``sklearndf.wrapper._missing``, instead
-  of classes defined in the ``extra`` modules; their names and error messages are
-  unchanged
 - API: meta-estimators such as :class:`.VotingClassifierDF`,
   :class:`.MultiOutputRegressorDF` and :class:`.ClassifierChainDF` now retain DF
   estimators passed as delegate estimators, instead of replacing them with their

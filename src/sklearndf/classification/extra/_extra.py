@@ -22,7 +22,10 @@ try:
 except ImportError as import_error:
 
     LGBMClassifier = _make_missing_estimator(
-        "LGBMClassifier", ClassifierMixin, import_error=import_error
+        "LGBMClassifier",
+        ClassifierMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
 
@@ -32,7 +35,10 @@ try:
 except ImportError as import_error:
 
     XGBClassifier = _make_missing_estimator(
-        "XGBClassifier", ClassifierMixin, import_error=import_error
+        "XGBClassifier",
+        ClassifierMixin,
+        module=__name__,
+        import_error=import_error,
     )
 
 
