@@ -114,10 +114,12 @@ def test_wrapped_constructor(sklearndf_cls: type[TransformerDF]) -> None:
         assert not is_regressor(transformer_df)
     elif isinstance(transformer_df, TransformerWrapperDF):
         if isinstance(transformer_df, FeatureAgglomerationDF):
-            assert transformer_df._estimator_type == "clusterer"
+            # SLF001: test scikit-learn's private estimator type attribute
+            assert transformer_df._estimator_type == "clusterer"  # noqa: SLF001
         else:
             # noinspection PyUnresolvedReferences
-            assert transformer_df._estimator_type is None
+            # SLF001: test scikit-learn's private estimator type attribute
+            assert transformer_df._estimator_type is None  # noqa: SLF001
     else:
         assert getattr(transformer_df, "_estimator_type", None) is None
 

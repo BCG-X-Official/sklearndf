@@ -95,11 +95,11 @@ class StackingEstimatorWrapperDF(
         **fit_params: Any,
     ) -> Self:
         """See superclass."""
+        stacking_estimator = self
 
         class _ColumnNameFn:
-            # noinspection PyMethodParameters
-            def __call__(self_) -> Sequence[str]:
-                return self._get_final_estimator_features_in()
+            def __call__(self) -> Sequence[str]:
+                return stacking_estimator._get_final_estimator_features_in()
 
             def __deepcopy__(self, memo: Any = None) -> Any:
                 # prevent a deep copy of this callable, to preserve reference to
@@ -285,20 +285,20 @@ class _StackableSupervisedLearnerDF(
     score.__doc__ = SupervisedLearnerDF.score.__doc__
 
     def _get_features_in(self) -> pd.Index:
-        # noinspection PyProtectedMember
-        return self.delegate._get_features_in()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_features_in()  # noqa: SLF001
 
     def _get_n_features_in(self) -> int:
-        # noinspection PyProtectedMember
-        return self.delegate._get_n_features_in()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_n_features_in()  # noqa: SLF001
 
     def _get_outputs(self) -> list[str] | None:
-        # noinspection PyProtectedMember
-        return self.delegate._get_outputs()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_outputs()  # noqa: SLF001
 
     def _get_n_outputs(self) -> int:
-        # noinspection PyProtectedMember
-        return self.delegate._get_n_outputs()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_n_outputs()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     @staticmethod
@@ -336,7 +336,8 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
     """See superclass."""
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
-        return self.delegate._get_classes()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_classes()  # noqa: SLF001
 
     def predict_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any

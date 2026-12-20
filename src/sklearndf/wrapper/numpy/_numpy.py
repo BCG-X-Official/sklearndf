@@ -108,16 +108,20 @@ class EstimatorNPDF(
         return self
 
     def _get_features_in(self) -> pd.Index:
-        return self.delegate._get_features_in()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_features_in()  # noqa: SLF001
 
     def _get_n_features_in(self) -> int:
-        return self.delegate._get_n_features_in()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_n_features_in()  # noqa: SLF001
 
     def _get_outputs(self) -> list[str] | None:
-        return self.delegate._get_outputs()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_outputs()  # noqa: SLF001
 
     def _get_n_outputs(self) -> int:
-        return self.delegate._get_n_outputs()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_n_outputs()  # noqa: SLF001
 
     def _ensure_X_frame(
         self, X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame
@@ -234,7 +238,8 @@ class ClassifierNPDF(
     column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
-        return self.delegate._get_classes()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_classes()  # noqa: SLF001
 
     def predict_proba(
         self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
@@ -307,5 +312,5 @@ class TransformerNPDF(
         )
 
     def _get_features_original(self) -> pd.Series:
-        # noinspection PyProtectedMember
-        return self.delegate._get_features_original()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_features_original()  # noqa: SLF001

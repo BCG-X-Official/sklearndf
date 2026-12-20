@@ -184,6 +184,12 @@ max-positional-args = 5
 # overridden methods, whose named parameters have more specific types than object
 allow-star-arg-any = true
 
+[tool.ruff.lint.pep8-naming]
+# N802, N803, N806 (lowercase function, argument and variable names) still apply to all
+# other names; but scikit-learn names the feature matrix "X", and sklearndf follows its
+# API, including in the names of the private helpers that handle X
+extend-ignore-names = ["X", "Xs", "X_*", "*_X", "*_X_*"]
+
 [tool.ruff.lint.flake8-tidy-imports]
 # TID252 bans relative imports of parent packages (from ..x import y). The full import
 # style of the source code is:

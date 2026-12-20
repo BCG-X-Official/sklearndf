@@ -164,14 +164,16 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         return self.final_estimator.n_features_in_
 
     def _get_outputs(self) -> list[str] | None:
+        # SLF001: forward to the DF estimator of the pipeline step
         if self.preprocessing is not None:
-            return self.preprocessing._get_outputs()
-        return self.final_estimator._get_outputs()
+            return self.preprocessing._get_outputs()  # noqa: SLF001
+        return self.final_estimator._get_outputs()  # noqa: SLF001
 
     def _get_n_outputs(self) -> int:
+        # SLF001: forward to the DF estimator of the pipeline step
         if self.preprocessing is not None:
-            return self.preprocessing._get_n_outputs()
-        return self.final_estimator._get_n_outputs()
+            return self.preprocessing._get_n_outputs()  # noqa: SLF001
+        return self.final_estimator._get_n_outputs()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     def _pre_fit_transform(
@@ -320,7 +322,8 @@ class ClassifierPipelineDF(
         return "classifier"
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
-        return self.final_estimator._get_classes()
+        # SLF001: forward to the DF estimator of the pipeline step
+        return self.final_estimator._get_classes()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     def predict_proba(
@@ -390,7 +393,8 @@ class ClusterPipelineDF(
     @property
     def _get_labels(self) -> pd.Series:
         """See superclass."""
-        return self.final_estimator._get_labels()
+        # SLF001: forward to the DF estimator of the pipeline step
+        return self.final_estimator._get_labels()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     def fit_predict(

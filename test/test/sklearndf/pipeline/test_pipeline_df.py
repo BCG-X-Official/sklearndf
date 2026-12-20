@@ -300,7 +300,8 @@ def test_pipeline_df__init() -> None:
 
     assert not is_classifier(pipe)
     assert not is_regressor(pipe)
-    assert pipe._estimator_type is None
+    # SLF001: test scikit-learn's private estimator type attribute
+    assert pipe._estimator_type is None  # noqa: SLF001
 
     # Check that params are set
     pipe.set_params(svc__a=0.1)

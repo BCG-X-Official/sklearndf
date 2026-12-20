@@ -190,7 +190,9 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
 
 
 def _make_init(cls: type) -> Callable[..., None]:
-    def __init__(self: type, *args: Any, **kwargs: Any) -> None:
+    # the function becomes the __init__ method of the wrapper class, and must be named
+    # accordingly
+    def __init__(self: type, *args: Any, **kwargs: Any) -> None:  # noqa: N807
         """"""  # noqa: D419 (empty, so that the docs do not inherit a docstring)
         cast("EstimatorWrapperDF", super(cls, self)).__init__(  # type: ignore
             *args, **kwargs
@@ -345,8 +347,8 @@ class EstimatorWrapperDF(
     @property
     def _estimator_type(self) -> str | None:
         try:
-            # noinspection PyProtectedMember
-            return cast("str", self.native_estimator._estimator_type)
+            # SLF001: scikit-learn's estimator type is a private attribute
+            return cast("str", self.native_estimator._estimator_type)  # noqa: SLF001
         except AttributeError:
             return None
 
@@ -1428,9 +1430,10 @@ class MetaEstimatorWrapperDF(
             else estimator_wrapper.native_estimator
         )
 
-        # noinspection PyProtectedMember
+        # SLF001: scikit-learn's base class of composite estimators is private
         if isinstance(
-            native_estimator, (EstimatorDF, sklearn_meta._BaseComposition)
+            native_estimator,
+            (EstimatorDF, sklearn_meta._BaseComposition),  # noqa: SLF001
         ) or not isinstance(native_estimator, (RegressorMixin, ClassifierMixin)):
             msg = (
                 "sklearndf meta-estimators only accept simple regressors and "

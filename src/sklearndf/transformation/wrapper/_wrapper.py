@@ -466,7 +466,8 @@ class ColumnTransformerWrapperDF(
                     f"{type(df_transformer).__name__}: {df_transformer!r}"
                 )
                 feature_names_original_: pd.Series = (
-                    df_transformer._get_features_original()
+                    # SLF001: use the private implementation of the DF transformer
+                    df_transformer._get_features_original()  # noqa: SLF001
                 )
                 if verbose_feature_names_out:
                     input_column_names = feature_names_original_.to_numpy()
@@ -526,8 +527,8 @@ class ImputerWrapperDF(
 
         # implementation for KNNImputer
         elif hasattr(delegate_estimator, "_mask_fit_X"):
-            # noinspection PyProtectedMember
-            nan_mask = np.all(delegate_estimator._mask_fit_X, axis=0)
+            # SLF001: KNNImputer stores the missing value mask in a private attribute
+            nan_mask = np.all(delegate_estimator._mask_fit_X, axis=0)  # noqa: SLF001
 
         # the imputed columns are all ingoing columns, except the ones that were dropped
         imputed_columns = self.feature_names_in_.delete(np.argwhere(nan_mask).tolist())

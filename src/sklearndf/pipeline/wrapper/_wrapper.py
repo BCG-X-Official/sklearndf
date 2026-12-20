@@ -208,8 +208,8 @@ class PipelineWrapperDF(
 
     @property
     def _estimator_type(self) -> str:
-        # noinspection PyProtectedMember
-        return cast("str", self.native_estimator._estimator_type)
+        # SLF001: scikit-learn's estimator type is a private attribute
+        return cast("str", self.native_estimator._estimator_type)  # noqa: SLF001
 
     if __sklearn_version__ >= __sklearn_1_6__:
 
@@ -277,14 +277,14 @@ class FeatureUnionWrapperDF(
                 ),
             )
 
-        # noinspection PyProtectedMember
+        # SLF001: FeatureUnion iterates its active transformers with a private method
         return pd.concat(
             objs=(
                 _prepend_features_original(
                     features_original=transformer.feature_names_original_,
                     name_prefix=name,
                 )
-                for name, transformer, _ in self.native_estimator._iter()
+                for name, transformer, _ in self.native_estimator._iter()  # noqa: SLF001
             )
         )
 

@@ -156,8 +156,10 @@ class MultiOutputClassifierWrapperDF(
 
         delegate_estimator = self.native_estimator
 
-        # store the super() object as this is not available within a generator
+        # get the method of the superclass, as super() is not available within a
+        # generator (SLF001: _super is super(), cast for the type checker)
         _super = cast("ClassifierWrapperDF[MultiOutputClassifier]", super())
+        with_class_labels = _super._prediction_with_class_labels  # noqa: SLF001
 
         # estimators attribute of abstract class MultiOutputEstimator
         # usually the delegate estimator will provide a list of estimators used
@@ -166,12 +168,9 @@ class MultiOutputClassifierWrapperDF(
         # labels
         estimators = getattr(delegate_estimator, "estimators_", None)
         if estimators is None:
-            return [
-                _super._prediction_with_class_labels(X=X, prediction=output)
-                for output in prediction
-            ]
+            return [with_class_labels(X=X, prediction=output) for output in prediction]
         return [
-            _super._prediction_with_class_labels(
+            with_class_labels(
                 X=X, prediction=output, classes=getattr(estimator, "classes_", None)
             )
             for estimator, output in zip(estimators, prediction)
