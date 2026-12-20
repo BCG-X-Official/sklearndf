@@ -42,6 +42,18 @@ no longer released as a conda package.
   ``pyproject.toml``, the built distributions and the name of the release tag
 - BUILD: build the documentation with the shared Sphinx configuration of
   *gamma-pytools* |nbsp| 3.1
+- BUILD: move the CI/CD from Azure Pipelines to GitHub Actions; releases are made by
+  tags. The workflow calls the reusable workflow of *gamma-pytools*, which *sklearndf*
+  shares with *pytools* and *facet*; it also publishes releases (to PyPI, as GitHub
+  releases and to GitHub Pages). Releases are made by pushing a tag named after the
+  version (e.g., ``2.5.0``) on the ``2.5.x`` branch, which only repository admins can
+  create. This replaces the ``dev/<version>`` and ``release/<version>`` branches, the
+  merge into ``release/<version>`` and the back-merge; see the contribution guide
+- BUILD: the documentation of the current release can be re-deployed to GitHub Pages
+  by a manual run of the CI workflow with the option ``redeploy-docs``, after fixes
+  that leave the package unchanged (e.g., to the documentation pages); the workflow
+  refuses if the package sources or metadata changed since the release tag, so that
+  the documentation always matches the released package
 - API: *sklearndf* no longer uses ``AllTracker``, which *gamma-pytools* |nbsp| 3.1
   removes: the modules no longer validate their ``__all__`` declarations when they are
   imported, and the exported objects no longer have a ``__publicmodule__`` attribute.
