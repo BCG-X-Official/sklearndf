@@ -4,8 +4,10 @@ if the installed scikit-learn version provides their native classes, and that ev
 sklearndf module can be imported with every supported scikit-learn version.
 """
 
+import ast
 import importlib
 import pkgutil
+from pathlib import Path
 from types import ModuleType
 
 import pytest
@@ -72,15 +74,19 @@ def test_public_modules_export_private_modules() -> None:
 
 
 def _get_private_exports(package: ModuleType) -> dict[str, object]:
-    # get the names listed in the __all__ declarations of the private modules of the
-    # given package, and the objects they refer to
-    private_modules = [
-        importlib.import_module(f"{package.__name__}.{module_info.name}")
-        for module_info in pkgutil.iter_modules(package.__path__)
-        if module_info.name.startswith("_")
+    # get the names listed in the __all__ declarations of the private modules that the
+    # given package star-imports in its __init__.py file, and the objects they refer to
+    assert package.__file__ is not None
+    star_imported_modules = [
+        importlib.import_module(f"{package.__name__}.{node.module}")
+        for node in ast.walk(ast.parse(Path(package.__file__).read_text()))
+        if isinstance(node, ast.ImportFrom)
+        and node.level == 1
+        and node.module is not None
+        and node.names[0].name == "*"
     ]
     return {
         name: getattr(private_module, name)
-        for private_module in private_modules
+        for private_module in star_imported_modules
         for name in private_module.__all__
     }

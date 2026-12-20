@@ -1,39 +1,46 @@
 """
 Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 1.0 onwards
+from sklearn 1.5 onwards
 """
 
 import logging
 
-from sklearn.model_selection import FixedThresholdClassifier, TunedThresholdClassifierCV
-
 from .wrapper import ThresholdClassifierWrapperDF
+from sklearndf import __sklearn_1_5__, __sklearn_version__
 
 log = logging.getLogger(__name__)
 
-__all__ = [
-    "FixedThresholdClassifierDF",
-    "TunedThresholdClassifierCVDF",
-]
+# this module can be imported with every supported scikit-learn version, but only
+# declares and exports its DF classes if scikit-learn provides their native classes
+__all__: list[str] = []
 
-#
-# threshold classifiers
-#
+if __sklearn_version__ >= __sklearn_1_5__:
+    from sklearn.model_selection import (
+        FixedThresholdClassifier,
+        TunedThresholdClassifierCV,
+    )
 
+    __all__ = [
+        "FixedThresholdClassifierDF",
+        "TunedThresholdClassifierCVDF",
+    ]
 
-class FixedThresholdClassifierDF(
-    ThresholdClassifierWrapperDF[FixedThresholdClassifier],
-    native=FixedThresholdClassifier,
-):
-    """
-    Stub for DF wrapper of class ``FixedThresholdClassifier``.
-    """
+    #
+    # threshold classifiers
+    #
 
+    class FixedThresholdClassifierDF(
+        ThresholdClassifierWrapperDF[FixedThresholdClassifier],
+        native=FixedThresholdClassifier,
+    ):
+        """
+        Stub for DF wrapper of class ``FixedThresholdClassifier``.
+        """
 
-class TunedThresholdClassifierCVDF(
-    ThresholdClassifierWrapperDF[TunedThresholdClassifierCV],
-    native=TunedThresholdClassifierCV,
-):
-    """
-    Stub for DF wrapper of class ``TunedThresholdClassifierCV``.
-    """
+    class TunedThresholdClassifierCVDF(
+        ThresholdClassifierWrapperDF[TunedThresholdClassifierCV],
+        native=TunedThresholdClassifierCV,
+    ):
+        """
+        Stub for DF wrapper of class ``TunedThresholdClassifierCV``.
+        """
