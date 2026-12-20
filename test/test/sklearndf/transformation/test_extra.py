@@ -4,6 +4,7 @@
 Tests of the feature selectors in :mod:`sklearndf.transformation.extra`.
 """
 
+import contextlib
 from collections.abc import Callable
 from typing import Any
 
@@ -48,7 +49,7 @@ parametrize_feature_selector_cls: Callable[
     [Callable[..., None]], Callable[..., None]
 ] = pytest.mark.parametrize(
     # the class/parameter combinations to test for feature selection
-    argnames=["feature_selector_cls", "feature_selector_params"],
+    argnames=("feature_selector_cls", "feature_selector_params"),
     argvalues=[
         (cls, params)
         for cls, params in [
@@ -104,7 +105,8 @@ def test_feature_selection_df(
     :param feature_selector_cls: The feature selector class to test.
     :param feature_selector_params: The parameters to use for the feature selector.
     """
-    df = pd.DataFrame(data=np.random.randn(100, 5), columns=list("abcde"))
+    rng = np.random.default_rng(seed=42)
+    df = pd.DataFrame(data=rng.standard_normal((100, 5)), columns=list("abcde"))
     x = df.iloc[:, :-1]
     y = df.iloc[:, -1]
 
@@ -155,10 +157,9 @@ def test_feature_selection_pipeline_df(
     feature_selection_pipeline.fit(x, y)
 
     selected_features = set(feature_selection_pipeline.feature_names_out_)
-    try:
+    # not all feature selectors have attribute selected_features_
+    with contextlib.suppress(AttributeError):
         assert selected_features == set(feature_selector.selected_features_)
-    except AttributeError:
-        pass
 
     assert {"bmi", "bp", "s5"}.issubset(selected_features), (
         "key features have been selected"

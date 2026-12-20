@@ -128,7 +128,7 @@ def test_stacking_regressor(
             ("keep", "passthrough", feature_names[:1]),
         ]
     )
-    print(preprocessing)
+    log.debug(preprocessing)
 
     # Pipeline with stack works
     pipeline = PipelineDF(
@@ -149,7 +149,7 @@ def test_stacking_regressor(
     assert is_regressor(pipeline)
 
     pipeline.fit(diabetes_features, diabetes_target_sr)
-    print(pipeline.predict(diabetes_features))
+    log.debug(pipeline.predict(diabetes_features))
 
     # Stack of Pipelines doesn't
     stack_of_pipelines = StackingRegressorDF(

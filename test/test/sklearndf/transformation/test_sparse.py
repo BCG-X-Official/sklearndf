@@ -78,7 +78,7 @@ def test_tfidf() -> None:
     word_counter = CountVectorizerDF()
 
     with pytest.raises(
-        ValueError, match="the name of the series passed as arg X must not be None$"
+        ValueError, match=r"the name of the series passed as arg X must not be None$"
     ):
         word_counter.fit_transform(corpus)
 

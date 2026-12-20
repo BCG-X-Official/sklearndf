@@ -26,8 +26,8 @@ def test_missing() -> None:
     with pytest.raises(
         RuntimeError,
         match=(
-            "Estimator MyMissingEstimator is not available. "
-            "Please install the package that implements it."
+            r"^Estimator MyMissingEstimator is not available\. "
+            r"Please install the package that implements it\."
         ),
     ):
         MyMissingEstimator(1, "2", a=2)

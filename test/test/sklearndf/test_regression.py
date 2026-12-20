@@ -41,7 +41,6 @@ def test_regressor_count() -> None:
     """
     n = len(REGRESSORS_TO_TEST)
 
-    print(f"Testing {n} regressors.")
     if __sklearn_version__ < __sklearn_1_8__:
         assert n == 55
     else:
@@ -99,17 +98,17 @@ def test_wrapped_fit_predict(
 
     check_expected_not_fitted_error(estimator=regressor)
 
-    if (
-        type(regressor).__name__.startswith("Multi")
-        or isinstance(regressor.native_estimator, MultiOutputRegressor)
-        or isinstance(regressor.native_estimator, RegressorChain)
+    if type(regressor).__name__.startswith("Multi") or isinstance(
+        regressor.native_estimator, (MultiOutputRegressor, RegressorChain)
     ):
         regressor.fit(X=diabetes_features, y=diabetes_target_df)
 
     else:
         if isinstance(regressor, IsotonicRegressionDF):
             # fit will fail when we have more than one feature
-            with pytest.raises(ValueError):
+            with pytest.raises(
+                ValueError, match=r"arg X expected to have exactly 1 column but has"
+            ):
                 regressor.fit(X=diabetes_features, y=diabetes_target_sr)
             # eliminate all features except one then continue testing
             diabetes_features = diabetes_features.loc[:, "bmi"]

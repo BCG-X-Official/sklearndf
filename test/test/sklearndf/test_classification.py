@@ -37,8 +37,6 @@ def test_classifier_count() -> None:
     """
     n = len(CLASSIFIERS_TO_TEST)
 
-    print(f"Testing {n} classifiers.")
-
     if __sklearn_version__ < __sklearn_1_5__:
         assert n == 41
     elif __sklearn_version__ < __sklearn_1_6__:
@@ -247,7 +245,7 @@ def test_wrapped_partial_fit(
 
     with pytest.raises(
         ValueError,
-        match="classes must be passed on the first call to partial_fit.",
+        match=r"^classes must be passed on the first call to partial_fit\.$",
     ):
         classifier.partial_fit(iris_features, iris_target)
 

@@ -123,42 +123,56 @@ def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
     """
     test_x = pd.DataFrame(data=list(range(10)))
 
-    def check_sklearndf_call(
-        func_to_call: str, _estimator: LearnerDF | TransformerDF
-    ) -> None:
-        try:
-            getattr(_estimator, func_to_call)(X=test_x)
-        except sklearn.exceptions.NotFittedError:
-            # This is the expected error, that sklearn[df] should raise
-            return
-        except Exception as sklearndf_exception:
-            # Re-run the predict/transform ahead of fitting, and compare errors
-            # across sklearn and sklearndf:
-            try:
-                if func_to_call == "transform":
-                    x = test_x.to_numpy()
-                else:
-                    x = test_x.to_numpy().reshape(-1)
-
-                getattr(_estimator.native_estimator, func_to_call)(x)
-            except sklearn.exceptions.NotFittedError:
-                msg = (
-                    "sklearndf did not return an expected NotFittedError"
-                    f" for {_estimator.__class__.__name__}"
-                )
-                raise AssertionError(msg)
-            except Exception as sklearn_exception:
-                assert repr(sklearndf_exception) == repr(sklearn_exception), (
-                    "sklearndf raised a different error as sklearn"
-                    f" for {_estimator.__class__.__name__}:\n"
-                    f"sklearndf: {sklearndf_exception!r} \n"
-                    f"sklearn:   {sklearn_exception!r}"
-                )
-
     if isinstance(estimator, LearnerDF):
-        check_sklearndf_call("predict", estimator)
+        _check_sklearndf_call("predict", estimator, test_x)
     elif isinstance(estimator, TransformerDF):
-        check_sklearndf_call("transform", estimator)
+        _check_sklearndf_call("transform", estimator, test_x)
     else:
         msg = f"Estimator of unknown type:{estimator.__name__}"
         raise TypeError(msg)
+
+
+def _check_sklearndf_call(
+    func_to_call: str, _estimator: LearnerDF | TransformerDF, test_x: pd.DataFrame
+) -> None:
+    # call the given method of an unfitted estimator, and check that it raises a
+    # NotFittedError, or the same exception as the native estimator
+    sklearndf_exception: Exception
+    try:
+        getattr(_estimator, func_to_call)(X=test_x)
+    except sklearn.exceptions.NotFittedError:
+        # This is the expected error, that sklearn[df] should raise
+        return
+    # BLE001: compare any other exception with the one raised by scikit-learn
+    except Exception as e:  # noqa: BLE001
+        sklearndf_exception = e
+    else:
+        return
+
+    # Re-run the predict/transform ahead of fitting, and compare errors
+    # across sklearn and sklearndf:
+    sklearn_exception: Exception | None = None
+    try:
+        if func_to_call == "transform":
+            x = test_x.to_numpy()
+        else:
+            x = test_x.to_numpy().reshape(-1)
+
+        getattr(_estimator.native_estimator, func_to_call)(x)
+    except sklearn.exceptions.NotFittedError:
+        msg = (
+            "sklearndf did not return an expected NotFittedError"
+            f" for {_estimator.__class__.__name__}"
+        )
+        raise AssertionError(msg) from sklearndf_exception
+    # BLE001: compare any exception with the one raised by sklearndf
+    except Exception as e:  # noqa: BLE001
+        sklearn_exception = e
+
+    if sklearn_exception is not None:
+        assert repr(sklearndf_exception) == repr(sklearn_exception), (
+            "sklearndf raised a different error as sklearn"
+            f" for {_estimator.__class__.__name__}:\n"
+            f"sklearndf: {sklearndf_exception!r} \n"
+            f"sklearn:   {sklearn_exception!r}"
+        )

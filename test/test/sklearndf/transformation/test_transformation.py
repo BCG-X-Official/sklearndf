@@ -77,7 +77,6 @@ def test_transformer_count() -> None:
     """
     n = len(TRANSFORMERS_TO_TEST)
 
-    print(f"Testing {n} transformers.")
     if __sklearn_version__ < __sklearn_1_8__:
         assert n == 61
     else:

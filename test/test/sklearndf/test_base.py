@@ -279,7 +279,7 @@ def test_get_params() -> None:
     # noinspection PyTypeChecker
     test.set_params(a__d=2)
     assert test.a.d == 2
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"^Invalid parameter 'a' for estimator"):
         test.set_params(a__a=2)
 
 
@@ -301,11 +301,13 @@ def test_set_params() -> None:
     # test nested estimator parameter setting
     clf = Pipeline([("svc", SVCDF())])
     # non-existing parameter in svc
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match=r"^Invalid parameter 'stupid_param' for estimator"
+    ):
         # noinspection PyTypeChecker
         clf.set_params(svc__stupid_param=True)
     # non-existing parameter of pipeline
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"^Invalid parameter 'svm' for estimator"):
         # noinspection PyTypeChecker
         clf.set_params(svm__stupid_param=True)
 
@@ -317,8 +319,8 @@ def test_set_params_updates_valid_params() -> None:
     Setting ``estimator`` and ``estimator__C`` at the same time must set ``C`` of the
     new estimator, which the replaced decision tree does not have.
     """
-    # Check that set_params tries to set SVC().C, not
-    # DecisionTreeClassifier().C
+    # check that set_params sets parameter C of the new SVC estimator, not of the
+    # replaced decision tree
     gs = GridSearchCV(DecisionTreeClassifierDF(), {})
     # noinspection PyTypeChecker
     gs.set_params(estimator=SVCDF(), estimator__C=42.0)

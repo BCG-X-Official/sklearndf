@@ -23,8 +23,10 @@ def test_doc() -> None:
                 f"(?:{pattern})"
                 for pattern in (
                     # generated classes, except in the '.extra' subpackages
-                    r"(?:classification|clustering|regression|transformation)"
-                    r"\.(?!extra\.).*",
+                    (
+                        r"(?:classification|clustering|regression|transformation)"
+                        r"\.(?!extra\.).*"
+                    ),
                     # LGBM estimators in the '.extra' packages
                     r"(?:classification|regression)\.extra\.LGBM.*",
                     # XGBoost estimators in the '.extra' packages

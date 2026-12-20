@@ -28,8 +28,6 @@ def test_clusterer_count() -> None:
     """
     n = len(CLUSTERERS_TO_TEST)
 
-    print(f"Testing {n} clusterers.")
-
     if __sklearn_version__ < __sklearn_1_8__:
         assert n == 11
     else:

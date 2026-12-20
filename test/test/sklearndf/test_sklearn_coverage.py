@@ -156,15 +156,13 @@ def sklearn_transformer_classes() -> list[type]:
         if issubclass(cls, TransformerMixin)
     ]
 
-    transformer_classes = list(
+    return list(
         set(transformer_mixin_classes)
         .difference(sklearn_classifier_classes())
         .difference(sklearn_regressor_classes())
         .difference(sklearn_pipeline_classes())
         .difference(sklearn_clusterer_classes())
     )
-
-    return transformer_classes
 
 
 def sklearn_clusterer_classes() -> list[type]:

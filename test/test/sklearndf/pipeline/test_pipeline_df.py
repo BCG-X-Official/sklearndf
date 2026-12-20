@@ -341,7 +341,7 @@ def test_pipeline_df__init() -> None:
     _ = repr(pipe)
 
     # Check that params are not set when naming them wrong
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"^Invalid parameter 'C' for estimator"):
         pipe.set_params(anova__C=0.1)
 
     # Test clone
