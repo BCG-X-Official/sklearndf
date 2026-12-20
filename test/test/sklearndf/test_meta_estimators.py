@@ -8,8 +8,9 @@ import logging
 
 import pandas as pd
 import pytest
-from sklearn.base import is_classifier, is_regressor
+from sklearn.base import clone, is_classifier, is_regressor
 from sklearn.impute import SimpleImputer
+from sklearn.linear_model import Lasso, Ridge
 
 from sklearndf.classification import (
     ClassifierChainDF,
@@ -22,12 +23,15 @@ from sklearndf.classification import (
 from sklearndf.pipeline import ClassifierPipelineDF, PipelineDF, RegressorPipelineDF
 from sklearndf.regression import (
     ElasticNetDF,
+    LassoDF,
     LinearRegressionDF,
     MultiOutputRegressorDF,
     RandomForestRegressorDF,
     RegressorChainDF,
     RidgeCVDF,
+    RidgeDF,
     StackingRegressorDF,
+    VotingRegressorDF,
 )
 from sklearndf.transformation import ColumnTransformerDF, StandardScalerDF
 
@@ -107,6 +111,84 @@ def test_meta_estimator_without_delegate() -> None:
         ),
     ):
         RegressorChainDF(base_estimator=None)
+
+
+def test_meta_estimator_set_params(
+    diabetes_features: pd.DataFrame, diabetes_target_sr: pd.Series
+) -> None:
+    """
+    Test that set_params updates the DF delegate estimators of a meta-estimator.
+
+    Replacing delegate estimators must never leave stale DF wrappers behind, whether
+    the new list of estimators has a different or the same length, and DF wrappers of
+    delegate estimators that were not replaced are retained.
+    """
+    ridge_df = RidgeDF()
+    lasso_df = LassoDF()
+
+    # a list of native estimators of a different length
+    voting = VotingRegressorDF(estimators=[("a", ridge_df), ("b", lasso_df)])
+    ridge = Ridge()
+    voting.set_params(estimators=[("a", ridge)])
+    assert voting.estimators == [("a", ridge)]
+    voting.fit(diabetes_features, diabetes_target_sr)
+    ((name, estimator),) = voting.estimators
+    assert name == "a"
+    assert type(estimator) is Ridge
+
+    # a list of native estimators of the same length
+    voting = VotingRegressorDF(estimators=[("a", ridge_df), ("b", lasso_df)])
+    lasso = Lasso()
+    voting.set_params(estimators=[("a", ridge), ("b", lasso)])
+    assert voting.estimators == [("a", ridge), ("b", lasso)]
+    voting.fit(diabetes_features, diabetes_target_sr)
+    assert [type(estimator) for _, estimator in voting.estimators] == [Ridge, Lasso]
+
+    # replacing one estimator by name keeps the DF wrapper of the other
+    voting = VotingRegressorDF(estimators=[("a", ridge_df), ("b", lasso_df)])
+    voting.set_params(b=lasso)
+    assert voting.estimators == [("a", ridge_df), ("b", lasso)]
+    assert voting.native_estimator.estimators == [
+        ("a", ridge_df.native_estimator),
+        ("b", lasso),
+    ]
+
+    # a list of DF estimators replacing native estimators
+    voting = VotingRegressorDF(estimators=[("a", ridge), ("b", lasso)])
+    voting.set_params(estimators=[("a", ridge_df), ("b", lasso)])
+    assert voting.estimators == [("a", ridge_df), ("b", lasso)]
+    assert voting.native_estimator.estimators == [
+        ("a", ridge_df.native_estimator),
+        ("b", lasso),
+    ]
+
+    # nested parameters keep the DF wrappers
+    voting = VotingRegressorDF(estimators=[("a", ridge_df), ("b", lasso_df)])
+    voting.set_params(a__alpha=0.5)
+    assert voting.estimators == [("a", ridge_df), ("b", lasso_df)]
+    assert ridge_df.alpha == 0.5
+
+    # a single delegate estimator
+    regressor_df = RandomForestRegressorDF()
+    multi_output = MultiOutputRegressorDF(estimator=regressor_df)
+    multi_output.set_params(estimator=ridge)
+    assert multi_output.estimator is ridge
+    multi_output.set_params(estimator=ridge_df)
+    assert multi_output.estimator is ridge_df
+    assert multi_output.native_estimator.estimator is ridge_df.native_estimator
+
+    # get_params and clone round trips: clone requires that the constructor keeps a
+    # list of native estimators as it is
+    voting = VotingRegressorDF(estimators=[("a", ridge_df), ("b", lasso_df)])
+    voting.set_params(**voting.get_params(deep=False))
+    assert voting.estimators == [("a", ridge_df), ("b", lasso_df)]
+    for voting_clone in [clone(voting), voting.clone()]:
+        assert [type(estimator) for _, estimator in voting_clone.estimators] == [
+            Ridge,
+            Lasso,
+        ]
+    voting = VotingRegressorDF(estimators=[("a", ridge)])
+    assert voting.clone().estimators[0][1] is not ridge
 
 
 def test_stacking_regressor(

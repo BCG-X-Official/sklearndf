@@ -424,6 +424,10 @@ class EstimatorWrapperDF(
         pass
 
     def _get_features_in(self) -> pd.Index:
+        # NotFittedError is a subclass of AttributeError: if this method were called
+        # from a public property not guarded by @fitted_only, the error would be
+        # swallowed, and EstimatorWrapperDF.__getattr__ would look up the property's
+        # name on the native estimator instead
         if self._features_in is None:
             msg = f"{type(self).__name__} is not fitted"
             raise NotFittedError(msg)
@@ -1239,6 +1243,7 @@ class ClusterWrapperDF(
 #
 
 
+@inheritdoc(match="See superclass.")
 class MetaEstimatorWrapperDF(
     MetaEstimatorMixin,  # type: ignore[misc]
     EstimatorWrapperDF[T_NativeEstimator],
@@ -1375,16 +1380,31 @@ class MetaEstimatorWrapperDF(
             for (name, estimator), wrapper in zip(estimators, wrappers, strict=True)
         ]
 
+    def set_params(self, **params: Any) -> Self:
+        """See superclass."""
+        super().set_params(**params)
+        # the parameters may replace the delegate estimator(s), either as a whole
+        # (estimator, base_estimator, estimators) or by name (for meta-estimators
+        # with multiple delegate estimators); re-validate the delegate estimators so
+        # that the DF wrappers always match the current native delegate estimators
+        self._validate_delegate_estimator()
+        return self
+
     def _validate_delegate_estimator(self) -> None:
         native_meta_estimator: T_NativeEstimator = self.native_estimator
         estimator_attributes: list[str] = []
+
+        # when re-validating after a call to set_params, native delegate estimators
+        # that were not replaced keep their DF wrappers
+        known_wrappers = self._get_wrappers_by_native_id()
+        self._df_wrapper = None
 
         estimator: BaseLearner | None = getattr(
             native_meta_estimator, self._ATTR_ESTIMATOR, None
         )
         if estimator is not None:
             native_meta_estimator.estimator, self._df_wrapper = self._native_learner(
-                estimator
+                estimator, known_wrappers
             )
             estimator_attributes.append(self._ATTR_ESTIMATOR)
 
@@ -1395,32 +1415,15 @@ class MetaEstimatorWrapperDF(
         # default value of "deprecated"
         if base_estimator is not None and base_estimator != "deprecated":
             native_meta_estimator.base_estimator, self._df_wrapper = (
-                self._native_learner(base_estimator)
+                self._native_learner(base_estimator, known_wrappers)
             )
             estimator_attributes.append(self._ATTR_BASE_ESTIMATOR)
 
         estimators = getattr(self, self._ATTR_ESTIMATORS, None)
         if estimators is not None:
-            estimators_native: list[
-                tuple[
-                    str,
-                    tuple[
-                        RegressorMixin | ClassifierMixin,
-                        BaseLearner | None,
-                    ],
-                ]
-            ] = [
-                (name, self._native_learner(estimator))
-                for name, estimator in estimators
-            ]
-            native_meta_estimator.estimators = [
-                (name, estimator) for name, (estimator, _) in estimators_native
-            ]
+            self._validate_delegate_estimators(estimators, known_wrappers)
             if estimators:
                 estimator_attributes.append(self._ATTR_ESTIMATORS)
-                wrappers = [wrapper for _, (_, wrapper) in estimators_native]
-                if any(wrapper is not None for wrapper in wrappers):
-                    self._df_wrapper = wrappers
 
         if not estimator_attributes:
             msg = (
@@ -1436,15 +1439,56 @@ class MetaEstimatorWrapperDF(
             )
             raise ValueError(msg)
 
+    def _validate_delegate_estimators(
+        self,
+        estimators: Sequence[tuple[str, BaseLearner]],
+        known_wrappers: Mapping[int, BaseLearner],
+    ) -> None:
+        estimators_native: list[
+            tuple[str, tuple[RegressorMixin | ClassifierMixin, BaseLearner | None]]
+        ] = [
+            (name, self._native_learner(estimator, known_wrappers))
+            for name, estimator in estimators
+        ]
+        # keep the list of estimators if it holds only native estimators, so that the
+        # constructor does not modify its parameters, as required by
+        # sklearn.base.clone
+        if any(
+            native is not estimator
+            for (_, estimator), (_, (native, _)) in zip(
+                estimators, estimators_native, strict=True
+            )
+        ):
+            self.native_estimator.estimators = [
+                (name, estimator) for name, (estimator, _) in estimators_native
+            ]
+        wrappers = [wrapper for _, (_, wrapper) in estimators_native]
+        if any(wrapper is not None for wrapper in wrappers):
+            self._df_wrapper = wrappers
+
+    def _get_wrappers_by_native_id(self) -> dict[int, BaseLearner]:
+        # the current DF wrappers, by the object id of their native estimators
+        df_wrapper = self._df_wrapper
+        wrappers = df_wrapper if isinstance(df_wrapper, Sequence) else [df_wrapper]
+        return {
+            id(cast("EstimatorWrapperDF[Any]", wrapper).native_estimator): wrapper
+            for wrapper in wrappers
+            if wrapper is not None
+        }
+
     @staticmethod
     def _native_learner(
         estimator: BaseLearner,
+        known_wrappers: Mapping[int, BaseLearner],
     ) -> tuple[
         RegressorMixin | ClassifierMixin,
         BaseLearner | None,
     ]:
+        # known_wrappers: DF wrappers to use for native estimators, by object id
         estimator_wrapper: BaseLearner | None = (
-            estimator if isinstance(estimator, EstimatorWrapperDF) else None
+            estimator
+            if isinstance(estimator, EstimatorWrapperDF)
+            else known_wrappers.get(id(estimator))
         )
 
         native_estimator: RegressorMixin | ClassifierMixin = (
