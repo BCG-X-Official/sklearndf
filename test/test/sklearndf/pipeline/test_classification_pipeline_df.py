@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of :class:`.ClassifierPipelineDF`.
+"""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -21,6 +27,11 @@ def test_classification_pipeline_df(
     iris_target_sr: pd.DataFrame,
     classifier_df_cls: type[ClassifierDF],
 ) -> None:
+    """
+    Test fitting and predicting with a classifier pipeline.
+
+    Also tests that the pipeline rejects native scikit-learn estimators.
+    """
     cls_p_df = ClassifierPipelineDF(
         classifier=classifier_df_cls(),
         preprocessing=make_simple_transformer(

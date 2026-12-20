@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 0.22 onwards
+Classes of :mod:`sklearndf.classification` introduced in scikit-learn 0.22.
 """
 
 import logging
@@ -29,10 +30,14 @@ __all__ = ["CategoricalNBDF", "StackingClassifierDF"]
 class CategoricalNBDF(
     PartialFitClassifierWrapperDF[CategoricalNB], native=CategoricalNB
 ):
-    """Stub for DF wrapper of class ``CategoricalNB``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.naive_bayes.CategoricalNB`.
+    """
 
 
 class StackingClassifierDF(
     StackingClassifierWrapperDF[StackingClassifier], native=StackingClassifier
 ):
-    """Stub for DF wrapper of class ``StackingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.StackingClassifier`.
+    """

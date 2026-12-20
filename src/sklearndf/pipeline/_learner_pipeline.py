@@ -1,14 +1,15 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-GAMMA custom two-step pipelines
+Two-step pipelines with an optional preprocessing step and a learner step.
 """
 
 import logging
 from abc import ABCMeta, abstractmethod
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
 import numpy.typing as npt
 import pandas as pd
-
 from pytools.api import inheritdoc
 
 from sklearndf import (
@@ -24,11 +25,11 @@ from sklearndf import (
 log = logging.getLogger(__name__)
 
 __all__ = [
-    "LearnerPipelineDF",
-    "SupervisedLearnerPipelineDF",
-    "RegressorPipelineDF",
     "ClassifierPipelineDF",
     "ClusterPipelineDF",
+    "LearnerPipelineDF",
+    "RegressorPipelineDF",
+    "SupervisedLearnerPipelineDF",
 ]
 
 T_EstimatorPipelineDF = TypeVar(
@@ -49,11 +50,12 @@ T_FinalClusterDF = TypeVar("T_FinalClusterDF", bound=ClusterDF)
 #
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=ABCMeta):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory estimator step.
+    A pipeline with an optional preprocessing step and a mandatory estimator step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(self, *, preprocessing: TransformerDF | None = None) -> None:
@@ -63,10 +65,11 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         super().__init__()
 
         if preprocessing is not None and not isinstance(preprocessing, TransformerDF):
-            raise TypeError(
+            msg = (
                 "arg preprocessing expected to be a TransformerDF but is a "
                 f"{type(preprocessing).__name__}"
             )
+            raise TypeError(msg)
 
         self._preprocessing = preprocessing
 
@@ -83,7 +86,6 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         """
         The final estimator following the preprocessing step.
         """
-        pass
 
     @property
     def preprocessing_name(self) -> str:
@@ -98,17 +100,16 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         """
         The name of the estimator step parameter.
         """
-        pass
 
     # noinspection PyPep8Naming
     def fit(
-        self: T_EstimatorPipelineDF,
+        self,
         X: pd.DataFrame | pd.Series,
         y: pd.Series | pd.DataFrame | None = None,
         *,
         sample_weight: pd.Series | None = None,
         **fit_params: Any,
-    ) -> T_EstimatorPipelineDF:
+    ) -> Self:
         """
         Fit this pipeline using the given inputs.
 
@@ -120,7 +121,6 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
             estimator implementations
         :return: ``self``
         """
-
         x_preprocessed: pd.DataFrame = self._pre_fit_transform(X, y, **fit_params)
 
         if sample_weight is None:
@@ -134,7 +134,7 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
 
     @property
     def is_fitted(self) -> bool:
-        """[see superclass]"""
+        """See superclass."""
         return (
             self.preprocessing is None or self.preprocessing.is_fitted
         ) and self.final_estimator.is_fitted
@@ -151,32 +151,29 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         """
         if self.preprocessing is not None:
             return self.preprocessing.transform(X)
-        else:
-            return X
+        return X
 
     def _get_features_in(self) -> pd.Index:
         if self.preprocessing is not None:
             return self.preprocessing.feature_names_in_
-        else:
-            return self.final_estimator.feature_names_in_
+        return self.final_estimator.feature_names_in_
 
     def _get_n_features_in(self) -> int:
         if self.preprocessing is not None:
             return self.preprocessing.n_features_in_
-        else:
-            return self.final_estimator.n_features_in_
+        return self.final_estimator.n_features_in_
 
     def _get_outputs(self) -> list[str] | None:
+        # SLF001: forward to the DF estimator of the pipeline step
         if self.preprocessing is not None:
-            return self.preprocessing._get_outputs()
-        else:
-            return self.final_estimator._get_outputs()
+            return self.preprocessing._get_outputs()  # noqa: SLF001
+        return self.final_estimator._get_outputs()  # noqa: SLF001
 
     def _get_n_outputs(self) -> int:
+        # SLF001: forward to the DF estimator of the pipeline step
         if self.preprocessing is not None:
-            return self.preprocessing._get_n_outputs()
-        else:
-            return self.final_estimator._get_n_outputs()
+            return self.preprocessing._get_n_outputs()  # noqa: SLF001
+        return self.final_estimator._get_n_outputs()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     def _pre_fit_transform(
@@ -184,11 +181,10 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
     ) -> pd.DataFrame:
         if self.preprocessing is not None:
             return self.preprocessing.fit_transform(X, y, **fit_params)
-        else:
-            return X
+        return X
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class LearnerPipelineDF(
     _EstimatorPipelineDF[T_FinalLearnerDF],
     LearnerDF,
@@ -196,19 +192,20 @@ class LearnerPipelineDF(
     metaclass=ABCMeta,
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory learner step.
+    A pipeline with an optional preprocessing step and a mandatory learner step.
+
+    The pipeline accepts and returns data frames.
     """
 
     # noinspection PyPep8Naming
     def predict(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.final_estimator.predict(self.preprocess(X), **predict_params)
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class SupervisedLearnerPipelineDF(
     LearnerPipelineDF[T_FinalSupervisedLearnerDF],
     SupervisedLearnerDF,
@@ -216,8 +213,9 @@ class SupervisedLearnerPipelineDF(
     metaclass=ABCMeta,
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory supervised learner step.
+    A pipeline with an optional preprocessing step and a supervised learner step.
+
+    The pipeline accepts and returns data frames.
     """
 
     # noinspection PyPep8Naming
@@ -225,26 +223,26 @@ class SupervisedLearnerPipelineDF(
         self,
         X: pd.Series | pd.DataFrame,
         y: pd.Series | None = None,
-        sample_weight: Any | None = None,
+        sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         if sample_weight is None:
             return self.final_estimator.score(self.preprocess(X), y)
-        else:
-            return self.final_estimator.score(
-                self.preprocess(X), y, sample_weight=sample_weight
-            )
+        return self.final_estimator.score(
+            self.preprocess(X), y, sample_weight=sample_weight
+        )
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class RegressorPipelineDF(
     SupervisedLearnerPipelineDF[T_FinalRegressorDF],
     RegressorDF,
     Generic[T_FinalRegressorDF],
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory regression step.
+    A pipeline with an optional preprocessing step and a mandatory regression step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(
@@ -257,37 +255,39 @@ class RegressorPipelineDF(
         :param preprocessing: the preprocessing step in the pipeline (default:``None``)
         :param regressor: the regressor used in the pipeline
         :type regressor: :class:`.RegressorDF`
-        """
+        """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(regressor, RegressorDF):
-            raise TypeError(
+            msg = (
                 f"arg regressor expected to be a {RegressorDF.__name__} but is a "
                 f"{type(regressor).__name__}"
             )
+            raise TypeError(msg)
 
         self.regressor = regressor
 
     @property
     def final_estimator(self) -> T_FinalRegressorDF:
-        """[see superclass]"""
+        """See superclass."""
         return self.regressor
 
     @property
     def final_estimator_name(self) -> str:
-        """[see superclass]"""
+        """See superclass."""
         return "regressor"
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class ClassifierPipelineDF(
     SupervisedLearnerPipelineDF[T_FinalClassifierDF],
     ClassifierDF,
     Generic[T_FinalClassifierDF],
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory classification step.
+    A pipeline with an optional preprocessing step and a mandatory classification step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(
@@ -300,60 +300,63 @@ class ClassifierPipelineDF(
         :param preprocessing: the preprocessing step in the pipeline (default: ``None``)
         :param classifier: the classifier used in the pipeline
         :type classifier: :class:`.ClassifierDF`
-        """
+        """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(classifier, ClassifierDF):
-            raise TypeError(
+            msg = (
                 f"arg predictor expected to be a {ClassifierDF.__name__} but is a "
                 f"{type(classifier).__name__}"
             )
+            raise TypeError(msg)
         self.classifier = classifier
 
     @property
     def final_estimator(self) -> T_FinalClassifierDF:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier
 
     @property
     def final_estimator_name(self) -> str:
-        """[see superclass]"""
+        """See superclass."""
         return "classifier"
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
-        return self.final_estimator._get_classes()
+        # SLF001: forward to the DF estimator of the pipeline step
+        return self.final_estimator._get_classes()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     def predict_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier.predict_proba(self.preprocess(X), **predict_params)
 
     # noinspection PyPep8Naming
     def predict_log_proba(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.DataFrame | list[pd.DataFrame]:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier.predict_log_proba(self.preprocess(X), **predict_params)
 
     # noinspection PyPep8Naming
     def decision_function(
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.classifier.decision_function(self.preprocess(X), **predict_params)
 
 
-@inheritdoc(match="[see superclass]")
+@inheritdoc(match="See superclass.")
 class ClusterPipelineDF(
     LearnerPipelineDF[T_FinalClusterDF],
     ClusterDF,
     Generic[T_FinalClusterDF],
 ):
     """
-    A data frame enabled pipeline with an optional preprocessing step and a
-    mandatory clustering step.
+    A pipeline with an optional preprocessing step and a mandatory clustering step.
+
+    The pipeline accepts and returns data frames.
     """
 
     def __init__(
@@ -366,30 +369,32 @@ class ClusterPipelineDF(
         :param preprocessing: the preprocessing step in the pipeline (default: ``None``)
         :param clusterer: the clusterer used in the pipeline
         :type clusterer: :class:`.ClusterDF`
-        """
+        """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(clusterer, ClusterDF):
-            raise TypeError(
+            msg = (
                 f"arg predictor expected to be a {ClusterDF.__name__} but is a "
                 f"{type(clusterer).__name__}"
             )
+            raise TypeError(msg)
         self.clusterer = clusterer
 
     @property
     def final_estimator(self) -> T_FinalClusterDF:
-        """[see superclass]"""
+        """See superclass."""
         return self.clusterer
 
     @property
     def final_estimator_name(self) -> str:
-        """[see superclass]"""
+        """See superclass."""
         return "cluster"
 
     @property
     def _get_labels(self) -> pd.Series:
-        """[see superclass]"""
-        return self.final_estimator._get_labels()
+        """See superclass."""
+        # SLF001: forward to the DF estimator of the pipeline step
+        return self.final_estimator._get_labels()  # noqa: SLF001
 
     # noinspection PyPep8Naming
     def fit_predict(
@@ -398,5 +403,5 @@ class ClusterPipelineDF(
         y: pd.Series | pd.DataFrame | None = None,
         **fit_predict_params: Any,
     ) -> pd.Series | pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.clusterer.fit_predict(self.preprocess(X), y, **fit_predict_params)

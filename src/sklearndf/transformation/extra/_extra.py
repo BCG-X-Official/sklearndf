@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation.extra`
+Core implementation of :mod:`sklearndf.transformation.extra`.
 """
 
 from __future__ import annotations
@@ -8,6 +10,9 @@ import logging
 
 from sklearn.base import BaseEstimator, TransformerMixin
 
+from .wrapper import ARFSMetaEstimatorWrapperDF as _ARFSMetaEstimatorWrapperDF
+from .wrapper import ARFSWrapperDF as _ARFSWrapperDF
+from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
 from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
@@ -19,7 +24,6 @@ try:
     from boruta import BorutaPy
 
 except ImportError as import_error:
-
     BorutaPy = _make_missing_estimator(
         "BorutaPy",
         TransformerMixin,
@@ -33,7 +37,6 @@ try:
     from arfs.feature_selection.allrelevant import BoostAGroota, GrootCV, Leshy
 
 except ImportError as import_error:
-
     BoostAGroota = _make_missing_estimator(
         "BoostAGroota",
         TransformerMixin,
@@ -61,33 +64,29 @@ except ImportError as import_error:
 #
 
 
-from .wrapper import ARFSMetaEstimatorWrapperDF as _ARFSMetaEstimatorWrapperDF
-from .wrapper import ARFSWrapperDF as _ARFSWrapperDF
-from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
-
-
 class BorutaDF(_BorutaPyWrapperDF, native=BorutaPy):
     """
-    DF version of :class:`~boruta.BorutaPy`.
+    DataFrame wrapper of :class:`~boruta.BorutaPy`.
     """
 
 
 class LeshyDF(_ARFSMetaEstimatorWrapperDF[Leshy], native=Leshy):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.Leshy`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.Leshy`.
     """
 
 
 class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGroota):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
     """
 
     @property
     def estimator(self) -> BaseEstimator:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Alias for the native estimator's :attr:`.est` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
 
         :return: the value of the native estimator's :attr:`.est` attribute
         """
@@ -96,8 +95,9 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
     @estimator.setter
     def estimator(self, est: BaseEstimator) -> None:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Set the native estimator's :attr:`.est` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
 
         :param est: the new value for the native estimator's :attr:`.est` attribute
         """
@@ -106,13 +106,14 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
     @estimator.deleter
     def estimator(self) -> None:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Delete the native estimator's :attr:`.est` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
         """
         del self.native_estimator.est
 
 
 class GrootCVDF(_ARFSWrapperDF[GrootCV], native=GrootCV):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
     """

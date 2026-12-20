@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of the classifier wrappers in :mod:`sklearndf.classification`.
+"""
+
 from itertools import chain
 from typing import Any
 
@@ -7,13 +13,13 @@ import pytest
 from sklearn.base import is_classifier
 from sklearn.multioutput import ClassifierChain, MultiOutputClassifier
 
-import sklearndf.classification as classification
 from sklearndf import (
     ClassifierDF,
     __sklearn_1_5__,
     __sklearn_1_6__,
     __sklearn_1_8__,
     __sklearn_version__,
+    classification,
 )
 from sklearndf.classification.wrapper import ThresholdClassifierWrapperDF
 from test.sklearndf import check_expected_not_fitted_error, iterate_classes
@@ -26,9 +32,10 @@ CLASSIFIERS_TO_TEST = iterate_classes(
 
 
 def test_classifier_count() -> None:
+    """
+    Test the number of classifier wrappers for the installed scikit-learn version.
+    """
     n = len(CLASSIFIERS_TO_TEST)
-
-    print(f"Testing {n} classifiers.")
 
     if __sklearn_version__ < __sklearn_1_5__:
         assert n == 41
@@ -98,7 +105,9 @@ def test_wrapped_fit_predict(
     iris_targets_df: pd.DataFrame,
     iris_targets_binary_df: pd.DataFrame,
 ) -> None:
-    """Test fit & predict & predict[_log]_proba of wrapped sklearn classifiers"""
+    """
+    Test ``fit``, ``predict`` and ``predict[_log]_proba`` of the classifier wrappers.
+    """
     # noinspection PyArgumentList
     parameters: dict[str, Any] = CLASSIFIER_INIT_PARAMETERS.get(
         sklearndf_cls.__name__, {}
@@ -114,28 +123,13 @@ def test_wrapped_fit_predict(
     is_multi_output = isinstance(classifier.native_estimator, MultiOutputClassifier)
     check_expected_not_fitted_error(estimator=classifier)
 
-    if is_chain:
-        # for chain classifiers, classes must be numerical so the preceding
-        # classification can act as input to the next classification
-        classes = set(range(iris_targets_binary_df.shape[1]))
-        classifier.fit(X=iris_features, y=iris_targets_binary_df)
-    elif is_threshold:
-        # for threshold classifiers, the classes are binary
-        classes = {0, 1}
-        classifier.fit(X=iris_features, y=iris_targets_binary_df.iloc[:, 0])
-    elif is_multi_output:
-        classes = set(
-            chain(
-                *(
-                    list(iris_targets_df.iloc[:, col].unique())
-                    for col in range(iris_targets_df.shape[1])
-                )
-            )
-        )
-        classifier.fit(X=iris_features, y=iris_targets_df)
-    else:
-        classes = set(iris_target_sr.unique())
-        classifier.fit(X=iris_features, y=iris_target_sr)
+    classes = _fit_classifier(
+        classifier,
+        iris_features=iris_features,
+        iris_target_sr=iris_target_sr,
+        iris_targets_df=iris_targets_df,
+        iris_targets_binary_df=iris_targets_binary_df,
+    )
 
     predictions = classifier.predict(X=iris_features)
 
@@ -191,6 +185,39 @@ def test_wrapped_fit_predict(
                 method(X=iris_features)
 
 
+def _fit_classifier(
+    classifier: ClassifierDF,
+    *,
+    iris_features: pd.DataFrame,
+    iris_target_sr: pd.Series,
+    iris_targets_df: pd.DataFrame,
+    iris_targets_binary_df: pd.DataFrame,
+) -> set[Any]:
+    # fit the classifier to the targets that suit its kind, and return the classes
+
+    if isinstance(classifier.native_estimator, ClassifierChain):
+        # for chain classifiers, classes must be numerical so the preceding
+        # classification can act as input to the next classification
+        classifier.fit(X=iris_features, y=iris_targets_binary_df)
+        return set(range(iris_targets_binary_df.shape[1]))
+    if isinstance(classifier, ThresholdClassifierWrapperDF):
+        # for threshold classifiers, the classes are binary
+        classifier.fit(X=iris_features, y=iris_targets_binary_df.iloc[:, 0])
+        return {0, 1}
+    if isinstance(classifier.native_estimator, MultiOutputClassifier):
+        classifier.fit(X=iris_features, y=iris_targets_df)
+        return set(
+            chain(
+                *(
+                    list(iris_targets_df.iloc[:, col].unique())
+                    for col in range(iris_targets_df.shape[1])
+                )
+            )
+        )
+    classifier.fit(X=iris_features, y=iris_target_sr)
+    return set(iris_target_sr.unique())
+
+
 @pytest.mark.parametrize(argnames="sklearndf_cls", argvalues=CLASSIFIERS_PARTIAL_FIT)
 def test_wrapped_partial_fit(
     sklearndf_cls: type[ClassifierDF],
@@ -198,6 +225,11 @@ def test_wrapped_partial_fit(
     iris_target_sr: pd.Series,
     iris_targets_df: pd.DataFrame,
 ) -> None:
+    """
+    Test ``partial_fit`` of the classifier wrappers that support it.
+
+    The first call must fail if the ``classes`` argument is not passed.
+    """
     # noinspection PyArgumentList
     classifier: ClassifierDF = sklearndf_cls(
         **CLASSIFIER_INIT_PARAMETERS.get(f"{sklearndf_cls.__name__}_partial_fit", {})
@@ -205,7 +237,7 @@ def test_wrapped_partial_fit(
 
     is_multi_output = isinstance(classifier.native_estimator, MultiOutputClassifier)
     if is_multi_output:
-        classes = iris_targets_df.apply(lambda col: col.unique()).transpose().values
+        classes = iris_targets_df.apply(lambda col: col.unique()).transpose().to_numpy()
         iris_target = iris_targets_df
     else:
         classes = iris_target_sr.unique()
@@ -213,7 +245,7 @@ def test_wrapped_partial_fit(
 
     with pytest.raises(
         ValueError,
-        match="classes must be passed on the first call to partial_fit.",
+        match=r"^classes must be passed on the first call to partial_fit\.$",
     ):
         classifier.partial_fit(iris_features, iris_target)
 

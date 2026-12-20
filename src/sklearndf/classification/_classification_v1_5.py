@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 1.5 onwards
+Classes of :mod:`sklearndf.classification` introduced in scikit-learn 1.5.
 """
 
 import logging
@@ -34,7 +35,7 @@ if __sklearn_version__ >= __sklearn_1_5__:
         native=FixedThresholdClassifier,
     ):
         """
-        Stub for DF wrapper of class ``FixedThresholdClassifier``.
+        DataFrame wrapper of :class:`~sklearn.model_selection.FixedThresholdClassifier`.
         """
 
     class TunedThresholdClassifierCVDF(
@@ -42,5 +43,5 @@ if __sklearn_version__ >= __sklearn_1_5__:
         native=TunedThresholdClassifierCV,
     ):
         """
-        Stub for DF wrapper of class ``TunedThresholdClassifierCV``.
-        """
+        DataFrame wrapper of :class:`~sklearn.model_selection.TunedThresholdClassifierCV`.
+        """  # noqa: E501 (a cross-reference cannot be wrapped)

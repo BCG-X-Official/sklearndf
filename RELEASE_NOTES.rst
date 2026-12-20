@@ -83,6 +83,37 @@ no longer released as a conda package.
   :class:`.GrootCVDF`; new class :class:`.ARFSMetaEstimatorWrapperDF` is the base class
   for selectors with a delegate estimator, such as :class:`.LeshyDF` and
   :class:`.BoostAGrootaDF`
+- API: *sklearndf* raises exceptions instead of failing ``assert`` statements, so the
+  checks also apply when Python runs with optimizations enabled (``-O``):
+  :attr:`.SupervisedLearnerDF.output_names_` raises a :class:`RuntimeError` if the
+  learner was created with :meth:`~.EstimatorWrapperDF.from_fitted` without output names;
+  all other former ``assert`` statements are internal consistency checks, which the
+  public API already guards against, and which now raise exceptions instead
+- API: :class:`.MultiOutputClassifierDF` raises a :class:`TypeError` instead of a
+  :class:`ValueError` if the native classifier does not return a list of predictions
+- API: methods returning an instance of the class they are called on, such as
+  :meth:`~.EstimatorDF.set_params`, :meth:`~.EstimatorDF.clone` and
+  :meth:`~.EstimatorWrapperDF.from_fitted`, are annotated with :data:`~typing.Self` instead of
+  a type variable; the ``sample_weight`` parameter of
+  :meth:`.SupervisedLearnerPipelineDF.score` is annotated as an optional series
+- BUILD: replace *black*, *isort*, *flake8* and *pyupgrade* with
+  `ruff <https://docs.astral.sh/ruff/>`__ for linting, import sorting and formatting,
+  with all rules enabled, and update the pre-commit hooks to those of
+  *gamma-pytools* |nbsp| 3.1; run them with ``pre-commit run --all-files``. All
+  violations are resolved; the stub docstrings of the DF wrapper classes now have one
+  uniform form, which does not change the generated documentation. Sequences that are
+  combined element by element are now required to have equal lengths
+  (``zip(..., strict=True)``)
+- FIX: :meth:`~.EstimatorDF.set_params` of meta-estimators such as
+  :class:`.VotingRegressorDF` and :class:`.MultiOutputRegressorDF` now updates the DF
+  delegate estimators returned by the ``estimator``, ``base_estimator`` and
+  ``estimators`` properties when it replaces delegate estimators, as a whole or by
+  name; previously these properties could return stale DF estimators that the
+  meta-estimator no longer used
+- FIX: meta-estimators with a list of delegate estimators, such as
+  :class:`.VotingRegressorDF` and :class:`.VotingClassifierDF`, can be cloned with
+  :meth:`~.EstimatorDF.clone` and :func:`sklearn.base.clone`; their constructor no
+  longer replaces a list of native estimators with a copy, which made cloning fail
 - FIX: the :class:`RuntimeError` raised when instantiating an estimator that is not
   available now includes the reason why importing the native estimator failed, e.g.,
   for packages that are installed but cannot be imported

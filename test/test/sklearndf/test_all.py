@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Test the ``__all__`` declarations of all sklearndf modules.
 """
@@ -6,7 +8,6 @@ import importlib
 import pkgutil
 
 import pytest
-
 from pytools.api import validate__all__declarations
 
 import sklearndf
@@ -15,10 +16,10 @@ from sklearndf.wrapper import MissingEstimator
 
 def test_all_declarations(monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    Test that the ``__all__`` declarations of all sklearndf modules are complete, and
-    list only classes and functions defined in the same module.
-    """
+    Test that the ``__all__`` declarations of all sklearndf modules are complete.
 
+    They must list only classes and functions defined in the same module.
+    """
     # The mock-ups of missing optional native estimators belong to the modules that
     # bind them, so that they can be pickled, but are not exported, since they only
     # exist if the optional package is missing: hide them from the validation.

@@ -1,3 +1,5 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Handling of mocked up native estimators.
 """
@@ -21,11 +23,13 @@ __all__ = [
 
 
 class MissingEstimator(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
     """
-    Base class of mocked up native estimators, for use in case an optional 3rd party
-    estimator is not installed but is required to create the associated DF estimator.
+    Base class of mock-ups for native estimators that cannot be imported.
+
+    For use in case an optional 3rd party estimator is not installed but is required to
+    create the associated DF estimator.
 
     Raises a :class:`.RuntimeError` upon instantiation.
 
@@ -43,17 +47,19 @@ class MissingEstimator(
         :param import_error: the exception raised when trying to import the native
             estimator, if any
         :param kwargs: additional class keyword arguments
-        """
+        """  # noqa: D205
         super().__init_subclass__(**kwargs)
         if import_error is not None:
             cls._import_error = f"{type(import_error).__name__}: {import_error}"
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    # ARG002: accepts the arguments of any native estimator, but never uses them, since
+    # it always raises an exception
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # noqa: ARG002
         """
         :param args: arbitrary positional arguments
         :param kwargs: arbitrary keyword arguments
         :raises RuntimeError: always raised upon instantiation
-        """
+        """  # noqa: D205
         message = (
             f"Estimator {type(self).__name__} is not available. "
             f"Please install the package that implements it."
@@ -92,6 +98,6 @@ def _make_missing_estimator(
     return types.new_class(
         name,
         (MissingEstimator, native_base),
-        dict(import_error=import_error),
+        {"import_error": import_error},
         _init_namespace,
     )

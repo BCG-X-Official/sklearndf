@@ -1,15 +1,21 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf`
+Core implementation of :mod:`sklearndf`.
 """
 
 import inspect
 import logging
 from abc import ABCMeta, abstractmethod
 from collections.abc import Callable, Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, Self, TypeVar, cast
 
 import numpy.typing as npt
 import pandas as pd
+from pytools.api import inheritdoc
+from pytools.expression import Expression, HasExpressionRepr, make_expression
+from pytools.expression.atomic import Id
+from pytools.fit import fitted_only
 from sklearn.base import (
     BaseEstimator,
     ClassifierMixin,
@@ -18,11 +24,6 @@ from sklearn.base import (
     TransformerMixin,
     clone,
 )
-
-from pytools.api import inheritdoc
-from pytools.expression import Expression, HasExpressionRepr, make_expression
-from pytools.expression.atomic import Id
-from pytools.fit import fitted_only
 
 from ._util import is_scalar_nan
 
@@ -57,7 +58,7 @@ UNDEFINED = object()
 #
 
 
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 class EstimatorDF(
     HasExpressionRepr,
     BaseEstimator,  # type: ignore[misc]
@@ -84,8 +85,7 @@ class EstimatorDF(
         This can be another estimator that this estimator delegates to, otherwise the
         native estimator is ``self``.
         """
-
-        return cast(BaseEstimator, self)
+        return cast("BaseEstimator", self)
 
     # noinspection PyPep8Naming
     @abstractmethod
@@ -104,7 +104,6 @@ class EstimatorDF(
             estimator implementations
         :return: ``self``
         """
-        pass
 
     @property
     @abstractmethod
@@ -112,14 +111,12 @@ class EstimatorDF(
         """
         ``True`` if this object is fitted, ``False`` otherwise.
         """
-        pass
 
     @property
     @fitted_only(not_fitted_error=AttributeError)
     def feature_names_in_(self) -> pd.Index:
         """
-        The pandas column index with the names of the features used to fit this
-        estimator.
+        The names of the features used to fit this estimator, as a pandas column index.
 
         :raises AttributeError: this estimator is not fitted
         """
@@ -129,8 +126,9 @@ class EstimatorDF(
     @fitted_only(not_fitted_error=AttributeError)
     def output_names_(self) -> list[str] | None:
         """
-        The name(s) of the output(s) this estimator was fitted to,
-        or ``None`` if this estimator was not fitted to any outputs.
+        The name(s) of the output(s) this estimator was fitted to.
+
+        ``None`` if this estimator was not fitted to any outputs.
 
         :raises AttributeError: this estimator is not fitted
         """
@@ -156,7 +154,9 @@ class EstimatorDF(
         """
         return self._get_n_outputs()
 
-    def get_params(self, deep: bool = True) -> Mapping[str, Any]:
+    # FBT001, FBT002: the signature of scikit-learn's get_params(), which callers may
+    # invoke with a positional argument
+    def get_params(self, deep: bool = True) -> Mapping[str, Any]:  # noqa: FBT001, FBT002
         """
         Get the parameters for this estimator.
 
@@ -165,9 +165,9 @@ class EstimatorDF(
         :return: a mapping of parameter names to their values
         """
         # noinspection PyUnresolvedReferences
-        return cast(Mapping[str, Any], super().get_params(deep=deep))
+        return cast("Mapping[str, Any]", super().get_params(deep=deep))
 
-    def set_params(self: T_EstimatorDF, **params: Any) -> T_EstimatorDF:
+    def set_params(self, **params: Any) -> Self:
         """
         Set the parameters of this estimator.
 
@@ -177,15 +177,15 @@ class EstimatorDF(
         :return: ``self``
         """
         # noinspection PyUnresolvedReferences
-        return super().set_params(**params)  # type: ignore
+        return super().set_params(**params)  # type: ignore[no-any-return]
 
-    def clone(self: T_EstimatorDF) -> T_EstimatorDF:
+    def clone(self) -> Self:
         """
         Make an unfitted clone of this estimator.
 
         :return: the unfitted clone
         """
-        return cast(T_EstimatorDF, clone(self))
+        return cast("Self", clone(self))
 
     @abstractmethod
     def _get_features_in(self) -> pd.Index:
@@ -219,18 +219,17 @@ class EstimatorDF(
             return sklearn_repr_html()
 
     def to_expression(self) -> Expression:
-        """[see superclass]"""
-
+        """See superclass."""
         # create a dictionary with all parameters of the estimator, mapping them
         # to their default values if defined (and otherwise to Signature.empty)
         estimator_parameters = {
             name: parameter.default
             for name, parameter in inspect.signature(
-                self.__init__  # type: ignore
+                self.__init__  # type: ignore[misc]
             ).parameters.items()
         }
 
-        def _kwarg_to_expression(name: str, value: Any) -> Expression | None:
+        def _kwarg_to_expression(name: str, value: object) -> Expression | None:
             expression = make_expression(value)
 
             # are we dealing with a default value?
@@ -239,13 +238,11 @@ class EstimatorDF(
             if (
                 (
                     # there is a parameter with the given name
-                    default_value
-                    is not UNDEFINED
+                    default_value is not UNDEFINED
                 )
                 and (
                     # the parameter has a default value
-                    default_value
-                    != inspect.Signature.empty
+                    default_value != inspect.Signature.empty
                 )
                 and (
                     # if the value is an estimator ...
@@ -272,9 +269,8 @@ class EstimatorDF(
                 # to include in the expression representation of this estimator
                 return None
 
-            else:
-                # custom value: we return the expression
-                return expression
+            # custom value: we return the expression
+            return expression
 
         kwarg_expressions: dict[str, Expression | None] = {
             name: _kwarg_to_expression(name, value)
@@ -329,7 +325,6 @@ class LearnerDF(EstimatorDF, metaclass=ABCMeta):
         :return: predictions per observation as a series, or as a data frame in case
             of multiple outputs
         """
-        pass
 
 
 class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
@@ -357,7 +352,6 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
             predictions
         :return: the score
         """
-        pass
 
     @property
     def output_names_(self) -> list[str]:
@@ -365,14 +359,17 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
         The name(s) of the output(s) this supervised learner was fitted to.
 
         :raises sklearn.exceptions.NotFittedError: this estimator is not fitted
+        :raises RuntimeError: this supervised learner was fitted without outputs
         """
         output_names = super().output_names_
-        assert output_names is not None, "Supervised learners must be fitted to outputs"
+        if output_names is None:
+            msg = "supervised learners must be fitted to outputs"
+            raise RuntimeError(msg)
         return output_names
 
 
 class TransformerDF(
-    TransformerMixin,  # type: ignore
+    TransformerMixin,  # type: ignore[misc]
     EstimatorDF,
     metaclass=ABCMeta,
 ):
@@ -392,7 +389,7 @@ class TransformerDF(
         """
         :param args: transformer parameters
         :param kwargs: transformer keyword parameters
-        """
+        """  # noqa: D205
         super().__init__(*args, **kwargs)
         self._features_original = None
 
@@ -401,8 +398,7 @@ class TransformerDF(
     def feature_names_original_(self) -> pd.Series:
         # noinspection GrazieInspection
         """
-        A pandas series, mapping the output features resulting from the transformation
-        to the original input features.
+        A pandas series, mapping the output features to the original input features.
 
         The index of the resulting series consists of the names of the output features;
         the corresponding values are the names of the original input features.
@@ -421,8 +417,7 @@ class TransformerDF(
     @fitted_only(not_fitted_error=AttributeError)
     def feature_names_out_(self) -> pd.Index:
         """
-        A pandas column index with the names of the features produced by this
-        transformer
+        The names of the features produced by this transformer, as a pandas index.
 
         :raises AttributeError: this transformer is not fitted
         """
@@ -442,7 +437,6 @@ class TransformerDF(
         :param X: input data frame with observations as rows and features as columns
         :return: the transformed inputs
         """
-        pass
 
     # noinspection PyPep8Naming
     def fit_transform(
@@ -476,7 +470,6 @@ class TransformerDF(
         :param X: input data frame with observations as rows and features as columns
         :return: the reverse-transformed inputs
         """
-        pass
 
     @abstractmethod
     def _get_features_original(self) -> pd.Series:
@@ -491,7 +484,7 @@ class TransformerDF(
 
 
 class RegressorDF(
-    RegressorMixin,  # type: ignore
+    RegressorMixin,  # type: ignore[misc]
     SupervisedLearnerDF,
     metaclass=ABCMeta,
 ):
@@ -509,7 +502,7 @@ class RegressorDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see SupervisedLearnerDF]"""
+        """See :meth:`.SupervisedLearnerDF.score`."""
 
     # we cannot get the docstring via the @inheritdoc mechanism because
     # RegressorMixin precedes SupervisedLearnerDF in the MRO
@@ -517,7 +510,7 @@ class RegressorDF(
 
 
 class ClassifierDF(
-    ClassifierMixin,  # type: ignore
+    ClassifierMixin,  # type: ignore[misc]
     SupervisedLearnerDF,
     metaclass=ABCMeta,
 ):
@@ -531,8 +524,10 @@ class ClassifierDF(
     @fitted_only(not_fitted_error=AttributeError)
     def classes_(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         """
-        Get the classes predicted by this classifier as a numpy array of class labels
-        for single-output problems, or a list of such arrays for multi-output problems
+        The classes predicted by this classifier.
+
+        A numpy array of class labels for single-output problems, or a list of such
+        arrays for multi-output problems.
 
         :raises AttributeError: this classifier is not fitted
         """
@@ -558,7 +553,6 @@ class ClassifierDF(
             values as probabilities per observation and class; for multi-output
             classifiers, a list of one observation/class data frames per output
         """
-        pass
 
     # noinspection PyPep8Naming
     @abstractmethod
@@ -580,7 +574,6 @@ class ClassifierDF(
             values as log-probabilities per observation and class; for multi-output
             classifiers, a list of one observation/class data frames per output
         """
-        pass
 
     # noinspection PyPep8Naming
     @abstractmethod
@@ -612,7 +605,7 @@ class ClassifierDF(
         y: pd.Series,
         sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see SupervisedLearnerDF]"""
+        """See :meth:`.SupervisedLearnerDF.score`."""
 
     # we cannot get the docstring via the @inheritdoc mechanism because
     # ClassifierMixin precedes SupervisedLearnerDF in the MRO
@@ -624,7 +617,7 @@ class ClassifierDF(
 
 
 class ClusterDF(
-    ClusterMixin,  # type: ignore
+    ClusterMixin,  # type: ignore[misc]
     LearnerDF,
     metaclass=ABCMeta,
 ):
@@ -663,7 +656,6 @@ class ClusterDF(
         :return: predicted cluster labels for all observations as a series,
             or as a data frame in case of multiple outputs
         """
-        pass
 
     @abstractmethod
     def _get_labels(self) -> pd.Series:

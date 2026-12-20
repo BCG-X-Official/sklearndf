@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 0.23 onwards
+Classes of :mod:`sklearndf.classification` introduced in scikit-learn 0.23.
 """
 
 import logging
@@ -15,4 +16,5 @@ __all__: list[str] = []
 #
 
 
-# todo: add classification implementations for sklearn 0.23
+# all classifiers of scikit-learn 0.23 are declared in the other modules, as checked by
+# test_sklearn_coverage.py

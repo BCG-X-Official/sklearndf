@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation` loaded
-from sklearn 1.1 onwards
+Classes of :mod:`sklearndf.transformation` introduced in scikit-learn 1.1.
 """
 
 import logging
@@ -23,11 +24,15 @@ class MiniBatchNMFDF(
     ComponentsDimensionalityReductionWrapperDF[MiniBatchNMF],
     native=MiniBatchNMF,
 ):
-    """Stub for DF wrapper of class ``MiniBatchNMF``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.MiniBatchNMF`.
+    """
 
 
 class RandomTreesEmbeddingDF(
     EmbeddingWrapperDF[RandomTreesEmbedding],
     native=RandomTreesEmbedding,
 ):
-    """Stub for DF wrapper of class ``RandomTreesEmbedding``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.RandomTreesEmbedding`.
+    """

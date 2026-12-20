@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.regression` loaded
-from sklearn 0.23 onwards
+Classes of :mod:`sklearndf.regression` introduced in scikit-learn 0.23.
 """
 
 import logging
@@ -28,12 +29,18 @@ __all__ = [
 
 
 class PoissonRegressorDF(RegressorWrapperDF[PoissonRegressor], native=PoissonRegressor):
-    """Stub for DF wrapper of class ``PoissonRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.PoissonRegressor`.
+    """
 
 
 class GammaRegressorDF(RegressorWrapperDF[GammaRegressor], native=GammaRegressor):
-    """Stub for DF wrapper of class ``GammaRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.GammaRegressor`.
+    """
 
 
 class TweedieRegressorDF(RegressorWrapperDF[TweedieRegressor], native=TweedieRegressor):
-    """Stub for DF wrapper of class ``TweedieRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.TweedieRegressor`.
+    """

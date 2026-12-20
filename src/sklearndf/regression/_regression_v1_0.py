@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Additional implementation of :mod:`sklearndf.regression` loaded
-from sklearn 1.0 onwards
+Classes of :mod:`sklearndf.regression` introduced in scikit-learn 1.0.
 """
 
 import logging
@@ -24,7 +25,9 @@ class HistGradientBoostingRegressorDF(
     RegressorWrapperDF[HistGradientBoostingRegressor],
     native=HistGradientBoostingRegressor,
 ):
-    """Stub for DF wrapper of class ``HistGradientBoostingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.HistGradientBoostingRegressor`.
+    """
 
 
 #
@@ -35,4 +38,6 @@ class HistGradientBoostingRegressorDF(
 class QuantileRegressorDF(
     RegressorWrapperDF[QuantileRegressor], native=QuantileRegressor
 ):
-    """Stub for DF wrapper of class ``QuantileRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.QuantileRegressor`.
+    """

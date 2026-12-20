@@ -1,11 +1,13 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.classification.wrapper`
+Core implementation of :mod:`sklearndf.classification.wrapper`.
 """
 
 import logging
 from abc import ABCMeta
 from collections.abc import Sequence
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, Generic, Self, TypeVar, cast, override
 
 import numpy.typing as npt
 import pandas as pd
@@ -49,11 +51,10 @@ class LinearDiscriminantAnalysisWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    DF wrapper for
-    :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
-    """
+    DF wrapper for linear discriminant analysis.
 
-    pass
+    Wraps :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
+    """
 
 
 class MetaClassifierWrapperDF(
@@ -63,11 +64,10 @@ class MetaClassifierWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for classifiers implementing
-    :class:`sklearn.base.MetaEstimatorMixin`.
-    """
+    Abstract base class of DF wrappers for meta-estimator classifiers.
 
-    pass
+    The native classifier implements :class:`sklearn.base.MetaEstimatorMixin`.
+    """
 
 
 class PartialFitClassifierWrapperDF(
@@ -76,18 +76,17 @@ class PartialFitClassifierWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for classifiers implementing
-    method ``partial_fit()``.
+    Abstract base class of DF wrappers for classifiers implementing ``partial_fit()``.
     """
 
     # noinspection PyPep8Naming
     def partial_fit(
-        self: T_PartialFitClassifierWrapperDF,
+        self,
         X: pd.Series | pd.DataFrame,
         y: pd.Series | pd.DataFrame,
         classes: Sequence[Any] | None = None,
         sample_weight: pd.Series | None = None,
-    ) -> T_PartialFitClassifierWrapperDF:
+    ) -> Self:
         """
         Perform incremental fit on a batch of samples.
 
@@ -109,13 +108,13 @@ class PartialFitClassifierWrapperDF(
 
     # noinspection PyPep8Naming
     def _partial_fit(
-        self: T_PartialFitClassifierWrapperDF,
+        self,
         X: pd.DataFrame,
         y: pd.Series | pd.DataFrame,
         **partial_fit_params: Any | None,
-    ) -> T_PartialFitClassifierWrapperDF:
+    ) -> Self:
         return cast(
-            T_PartialFitClassifierWrapperDF,
+            "Self",
             self._native_estimator.partial_fit(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -138,6 +137,7 @@ class MultiOutputClassifierWrapperDF(
     """
 
     # noinspection PyPep8Naming
+    @override
     def _prediction_with_class_labels(
         self,
         X: pd.DataFrame,
@@ -149,15 +149,18 @@ class MultiOutputClassifierWrapperDF(
         # if we have a multi-output classifier, prediction of probabilities
         # yields a list of NumPy arrays
         if not isinstance(prediction, list):
-            raise ValueError(
+            msg = (
                 "prediction of multi-output classifier expected to be a list of NumPy "
                 f"arrays, but got type {type(prediction)}"
             )
+            raise TypeError(msg)
 
         delegate_estimator = self.native_estimator
 
-        # store the super() object as this is not available within a generator
-        _super = cast(ClassifierWrapperDF[MultiOutputClassifier], super())
+        # get the method of the superclass, as super() is not available within a
+        # generator (SLF001: _super is super(), cast for the type checker)
+        _super = cast("ClassifierWrapperDF[MultiOutputClassifier]", super())
+        with_class_labels = _super._prediction_with_class_labels  # noqa: SLF001
 
         # estimators attribute of abstract class MultiOutputEstimator
         # usually the delegate estimator will provide a list of estimators used
@@ -166,17 +169,13 @@ class MultiOutputClassifierWrapperDF(
         # labels
         estimators = getattr(delegate_estimator, "estimators_", None)
         if estimators is None:
-            return [
-                _super._prediction_with_class_labels(X=X, prediction=output)
-                for output in prediction
-            ]
-        else:
-            return [
-                _super._prediction_with_class_labels(
-                    X=X, prediction=output, classes=getattr(estimator, "classes_", None)
-                )
-                for estimator, output in zip(estimators, prediction)
-            ]
+            return [with_class_labels(X=X, prediction=output) for output in prediction]
+        return [
+            with_class_labels(
+                X=X, prediction=output, classes=getattr(estimator, "classes_", None)
+            )
+            for estimator, output in zip(estimators, prediction, strict=True)
+        ]
 
 
 class ClassifierChainWrapperDF(
@@ -189,6 +188,7 @@ class ClassifierChainWrapperDF(
     """
 
     # noinspection PyPep8Naming
+    @override
     def _prediction_with_class_labels(
         self,
         X: pd.DataFrame,
@@ -197,7 +197,7 @@ class ClassifierChainWrapperDF(
         ),
         classes: Sequence[Any] | None = None,
     ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
-        # todo: infer actual class names
+        # the class names of the chained outputs are not known, so we number them
         return super()._prediction_with_class_labels(
             X, prediction, classes=range(self.n_outputs_)
         )

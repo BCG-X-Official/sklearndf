@@ -26,8 +26,9 @@ install the dependencies of the documentation build or of the notebooks, add
 
 Pre-commit hooks
 ~~~~~~~~~~~~~~~~
-This project uses a number of pre-commit hooks such as black, isort, flake8 and mypy to
-enforce uniform coding standards in all commits. Before committing code, please run
+This project uses a number of pre-commit hooks such as ruff (linting, import sorting and
+formatting) and mypy to enforce uniform coding standards in all commits. Before
+committing code, please run
 
 .. code-block:: sh
 

@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 1.0 onwards
+Classes of :mod:`sklearndf.classification` introduced in scikit-learn 1.0.
 """
 
 import logging
@@ -23,4 +24,6 @@ class HistGradientBoostingClassifierDF(
     ClassifierWrapperDF[HistGradientBoostingClassifier],
     native=HistGradientBoostingClassifier,
 ):
-    """Stub for DF wrapper of class ``HistGradientBoostingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.HistGradientBoostingClassifier`.
+    """

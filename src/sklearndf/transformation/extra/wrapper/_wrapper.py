@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation.extra.wrapper`
+Core implementation of :mod:`sklearndf.transformation.extra.wrapper`.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from sklearndf.wrapper import MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 
-__all__ = ["BorutaPyWrapperDF", "ARFSWrapperDF", "ARFSMetaEstimatorWrapperDF"]
+__all__ = ["ARFSMetaEstimatorWrapperDF", "ARFSWrapperDF", "BorutaPyWrapperDF"]
 
 try:
     # import boruta classes only if installed
@@ -82,7 +84,8 @@ class ARFSMetaEstimatorWrapperDF(
     Generic[T_FeatureSelector],
 ):
     """
-    DF wrapper for feature selectors of the *arfs* package that delegate to an
-    embedded estimator, such as :class:`~arfs.feature_selection.allrelevant.Leshy`
+    DF wrapper for *arfs* feature selectors that delegate to an embedded estimator.
+
+    Examples are :class:`~arfs.feature_selection.allrelevant.Leshy`
     and :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
     """

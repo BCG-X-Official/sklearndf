@@ -1,35 +1,15 @@
-# scikit-learn (a dependency of the mypy hook) has no wheels for the newest Python
+# scikit-learn (a dependency of the mypy hooks of Facet projects) has no wheels for the
+# newest Python; use the same version in all Facet projects
 default_language_version:
   python: python3.14
 
 repos:
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.22.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
     hooks:
-      - id: pyupgrade
-        args: [--py312-plus]
-
-  - repo: https://github.com/PyCQA/isort
-    rev: 10.0.0b1
-    hooks:
-      - id: isort
-
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.10.1
-    hooks:
-      - id: black
-        language: python
-
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.4.1
-    hooks:
-      - id: flake8
-        name: flake8
-        language: python
-        additional_dependencies:
-          - flake8-comprehensions ~= 3.16
-        types: [ python ]
-
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -41,7 +21,7 @@ repos:
         language: python
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.4.0
+    rev: v2.5.0
     hooks:
       - id: mypy
         entry: mypy src/ test/ sphinx/ scripts/
@@ -49,6 +29,8 @@ repos:
         files: \.pyi?$
         language: python
         pass_filenames: false
+        # the additional dependencies are completed in a later step, so that mypy checks
+        # against the real types of all third-party dependencies
         additional_dependencies:
           - numpy~=2.2
           - gamma-pytools>=3.1rc0,<4

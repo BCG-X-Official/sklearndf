@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of :class:`.RegressorPipelineDF`.
+"""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -20,6 +26,11 @@ def test_regression_pipeline_df(
     diabetes_target_sr: pd.Series,
     regressor_df_cls: type[RegressorDF],
 ) -> None:
+    """
+    Test fitting and predicting with a regressor pipeline.
+
+    Also tests that the pipeline rejects native scikit-learn estimators.
+    """
     rpdf = RegressorPipelineDF(
         regressor=regressor_df_cls(),
         preprocessing=make_simple_transformer(

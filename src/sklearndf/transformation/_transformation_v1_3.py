@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation` loaded
-from sklearn 1.3 onwards
+Classes of :mod:`sklearndf.transformation` introduced in scikit-learn 1.3.
 """
 
 import logging
@@ -23,4 +24,6 @@ __all__ = [
 class TargetEncoderDF(
     ColumnPreservingTransformerWrapperDF[TargetEncoder], native=TargetEncoder
 ):
-    """Stub for DF wrapper of class ``TargetEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.TargetEncoder`.
+    """

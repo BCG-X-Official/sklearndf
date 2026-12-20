@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation` loaded
-from sklearn 1.0 onwards
+Classes of :mod:`sklearndf.transformation` introduced in scikit-learn 1.0.
 """
 
 import logging
@@ -21,4 +22,6 @@ __all__ = ["SplineTransformerDF"]
 class SplineTransformerDF(
     PolynomialTransformerWrapperDF[SplineTransformer], native=SplineTransformer
 ):
-    """Stub for DF wrapper of class ``SplineTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.SplineTransformer`.
+    """

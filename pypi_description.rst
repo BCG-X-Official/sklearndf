@@ -36,8 +36,8 @@ License
 .. |python_versions| image:: https://img.shields.io/badge/python-3.11|3.12|3.13|3.14-blue.svg
     :target: https://www.python.org/downloads/release/python-380/
 
-.. |code_style| image:: https://img.shields.io/badge/code%20style-black-000000.svg
-    :target: https://github.com/psf/black
+.. |code_style| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
+    :target: https://github.com/astral-sh/ruff
 
 .. |made_with_sphinx_doc| image:: https://img.shields.io/badge/Made%20with-Sphinx-1f425f.svg
     :target: https://bcg-x-official.github.io/sklearndf/index.html

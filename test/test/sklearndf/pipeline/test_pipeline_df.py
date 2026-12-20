@@ -1,5 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Test module for PipelineDF inspired by:
+Tests of :class:`.PipelineDF` and :class:`.FeatureUnionDF`.
+
+Inspired by the pipeline tests of scikit-learn:
 https://github.com/scikit-learn/scikit-learn/blob/master/sklearn/tests/test_pipeline.py
 """
 
@@ -9,7 +13,7 @@ import shutil
 import time
 from collections.abc import Mapping
 from tempfile import mkdtemp
-from typing import Any, cast
+from typing import Any, cast, override
 
 import joblib
 import numpy as np
@@ -30,9 +34,11 @@ from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperD
 
 
 def test_set_params_nested_pipeline_df() -> None:
-    """Test parameter setting for nested pipelines - adapted from
-    sklearn.tests.test_pipeline"""
+    """
+    Test setting the parameters of nested pipelines.
 
+    Adapted from ``sklearn.tests.test_pipeline``.
+    """
     PipelineDF([("b", SimpleImputerDF(strategy="median"))])
 
     estimator = PipelineDF([("a", PipelineDF([("b", DummyRegressorDF())]))])
@@ -42,64 +48,120 @@ def test_set_params_nested_pipeline_df() -> None:
 
 
 class NoFit(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
-    """Small class to test parameter dispatching."""
+    """
+    A small estimator without ``fit``, used to test parameter dispatching.
+    """
 
-    def __init__(self, a: Any = None, b: Any = None) -> None:
+    def __init__(self, a: object = None, b: object = None) -> None:
+        """
+        :param a: an arbitrary parameter
+        :param b: an arbitrary parameter
+        """  # noqa: D205
         self.a = a
         self.b = b
 
 
 class NoTransformer(
     NoFit,
-    TransformerMixin,  # type: ignore
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
-    Not a transformer
+    An estimator that implements ``fit``, but not ``transform``.
     """
 
     # noinspection PyPep8Naming
-    def fit(self, X: Any, y: Any = None, **fit_params: Any) -> NoTransformer:
+    # ARG002: the dummy implementation of scikit-learn's fit() ignores its arguments
+    def fit(
+        self,
+        X: npt.NDArray[Any],  # noqa: ARG002
+        y: object = None,  # noqa: ARG002
+        **fit_params: Any,  # noqa: ARG002
+    ) -> NoTransformer:
+        """
+        Fit the estimator; does nothing.
+        """
         return self
 
+    @override
     def get_params(self, deep: bool = False) -> dict[str, Any]:
+        """
+        Return parameters ``a`` and ``b``.
+        """
         return {"a": self.a, "b": self.b}
 
-    def set_params(self, a: Any = None, **params: dict[str, Any]) -> NoTransformer:
+    @override
+    def set_params(self, a: object = None, **params: object) -> NoTransformer:
+        """
+        Set parameter ``a``, ignoring all other parameters.
+        """
         self.a = a
         return self
 
 
 class NoInvTransformer(
     NoTransformer,
-    TransformerMixin,  # type: ignore
+    TransformerMixin,  # type: ignore[misc]
 ):
+    """
+    A transformer without an inverse transform.
+    """
+
     # noinspection PyPep8Naming
     def transform(self, X: npt.NDArray[Any]) -> npt.NDArray[Any]:
+        """
+        Return the input unchanged.
+        """
         return X
 
 
 class Transformer(NoInvTransformer):
+    """
+    A transformer with an inverse transform; both return their input unchanged.
+    """
+
     # noinspection PyPep8Naming
     def transform(self, X: npt.NDArray[Any]) -> npt.NDArray[Any]:
+        """
+        Return the input unchanged.
+        """
         return X
 
     # noinspection PyPep8Naming,PyMethodMayBeStatic
     def inverse_transform(self, X: npt.NDArray[Any]) -> npt.NDArray[Any]:
+        """
+        Return the input unchanged.
+        """
         return X
 
 
 class DummyTransformer(Transformer):
-    """Transformer which stores the column means"""
+    """
+    A transformer that stores the column means when fitted.
+    """
 
-    def __init__(self, a: Any = None, b: Any = None) -> None:
+    def __init__(self, a: object = None, b: object = None) -> None:
+        """
+        :param a: an arbitrary parameter
+        :param b: an arbitrary parameter
+        """  # noqa: D205
         super().__init__(a, b)
 
     # noinspection PyPep8Naming,PyAttributeOutsideInit
+    # ARG002: the dummy implementation of scikit-learn's fit() ignores the target
     def fit(
-        self, X: npt.NDArray[Any], y: Any = None, **fit_params: Any
+        self,
+        X: npt.NDArray[Any],
+        y: object = None,  # noqa: ARG002
+        **fit_params: Any,  # noqa: ARG002
     ) -> DummyTransformer:
+        """
+        Store the column means of ``X``, and the time of fitting.
+
+        The timestamp shows whether a pipeline reused the cached result of an earlier
+        fit.
+        """
         self.means_: npt.NDArray[Any] = np.mean(X, axis=0)
         # store timestamp to figure out whether the result of 'fit' has been
         # cached or not
@@ -110,21 +172,27 @@ class DummyTransformer(Transformer):
 class DummyTransformerDF(
     ColumnPreservingTransformerWrapperDF[DummyTransformer], native=DummyTransformer
 ):
-    """dummy transformer"""
+    """
+    A data frame wrapper for :class:`.DummyTransformer`.
+    """
 
 
 class NoTransformerDF(
     ColumnPreservingTransformerWrapperDF[NoTransformer], native=NoTransformer
 ):
-    """not a transformer"""
+    """
+    A data frame wrapper for :class:`.NoTransformer`.
+    """
 
 
 def test_pipeline_df_memory(
     iris_features: pd.DataFrame, iris_target_sr: pd.Series
 ) -> None:
-    """Test memory caching in PipelineDF - taken almost 1:1 from
-    sklearn.tests.test_pipeline"""
+    """
+    Test that a pipeline caches fitted transformers in the given memory.
 
+    Taken almost 1:1 from ``sklearn.tests.test_pipeline``.
+    """
     cache_dir = mkdtemp()
 
     try:
@@ -214,8 +282,9 @@ def test_pipeline_df_memory(
 
 
 def test_pipeline_df__init() -> None:
-    """Test the various init parameters of the pipeline."""
-
+    """
+    Test the various init parameters of the pipeline.
+    """
     with pytest.raises(TypeError):
         PipelineDF()
 
@@ -243,7 +312,8 @@ def test_pipeline_df__init() -> None:
 
     assert not is_classifier(pipe)
     assert not is_regressor(pipe)
-    assert pipe._estimator_type is None
+    # SLF001: test scikit-learn's private estimator type attribute
+    assert pipe._estimator_type is None  # noqa: SLF001
 
     # Check that params are set
     pipe.set_params(svc__a=0.1)
@@ -271,11 +341,11 @@ def test_pipeline_df__init() -> None:
     _ = repr(pipe)
 
     # Check that params are not set when naming them wrong
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"^Invalid parameter 'C' for estimator"):
         pipe.set_params(anova__C=0.1)
 
     # Test clone
-    pipe2 = cast(PipelineDF, assert_no_warnings(clone, pipe))
+    pipe2 = cast("PipelineDF", assert_no_warnings(clone, pipe))
     assert pipe.named_steps[step_svc] is not pipe2.named_steps[step_svc]
 
     # Check that apart from estimators, the parameters are the same
@@ -295,7 +365,9 @@ def test_pipeline_df__init() -> None:
 
 
 def test_pipeline_df_raise_set_params_error() -> None:
-    """Test pipeline raises set params error message for nested models."""
+    """
+    Test that pipelines reject invalid parameters, also of nested models.
+    """
     pipe = PipelineDF([("cls", LinearRegressionDF())])
 
     with pytest.raises(
@@ -314,8 +386,14 @@ def test_pipeline_df_raise_set_params_error() -> None:
 
 @pytest.mark.parametrize(argnames="sparse_output", argvalues=[True, False])
 def test_feature_union(
-    test_data_categorical: pd.DataFrame, sparse_output: bool
+    test_data_categorical: pd.DataFrame, *, sparse_output: bool
 ) -> None:
+    """
+    Test :class:`.FeatureUnionDF` with a one-hot encoder, with and without passthrough.
+
+    Tests dense and sparse output, and that passthrough steps keep their input
+    columns.
+    """
     # the expected column dtype, depending on arg sparse
     dtype_expected = (
         pd.SparseDtype(np.float64, fill_value=0) if sparse_output else np.float64
@@ -330,9 +408,9 @@ def test_feature_union(
     transformed = feature_union.fit_transform(test_data_categorical)
 
     # assert that all columns of the data frame are sparse
-    assert all(
-        col_dtype == dtype_expected for col_dtype in transformed.dtypes
-    ), f"all columns should be of type {dtype_expected}: {transformed.dtypes}"
+    assert all(col_dtype == dtype_expected for col_dtype in transformed.dtypes), (
+        f"all columns should be of type {dtype_expected}: {transformed.dtypes}"
+    )
 
     # if the output is sparse, make it dense
     if sparse_output:
@@ -342,13 +420,13 @@ def test_feature_union(
     assert_frame_equal(
         transformed,
         pd.DataFrame(
-            dict(
-                one_hot__a_yes=[1.0, 1.0, 0.0],
-                one_hot__b_green=[0.0, 0.0, 1.0],
-                one_hot__b_red=[1.0, 0.0, 0.0],
-                one_hot__c_father=[0.0, 1.0, 0.0],
-                one_hot__c_mother=[0.0, 0.0, 1.0],
-            ),
+            {
+                "one_hot__a_yes": [1.0, 1.0, 0.0],
+                "one_hot__b_green": [0.0, 0.0, 1.0],
+                "one_hot__b_red": [1.0, 0.0, 0.0],
+                "one_hot__c_father": [0.0, 1.0, 0.0],
+                "one_hot__c_mother": [0.0, 0.0, 1.0],
+            },
         ).rename_axis(columns="feature"),
     )
 
@@ -372,7 +450,7 @@ def test_feature_union(
             if column.startswith("one_hot__")
             else pd.api.types.is_string_dtype(dtype)
         )
-        for column, dtype in zip(transformed.columns, transformed.dtypes)
+        for column, dtype in zip(transformed.columns, transformed.dtypes, strict=True)
     )
 
     # assert that the one-hot encoding is as expected
@@ -381,13 +459,13 @@ def test_feature_union(
         pd.concat(
             [
                 pd.DataFrame(
-                    dict(
-                        one_hot__a_yes=[1.0, 1.0, 0.0],
-                        one_hot__b_green=[0.0, 0.0, 1.0],
-                        one_hot__b_red=[1.0, 0.0, 0.0],
-                        one_hot__c_father=[0.0, 1.0, 0.0],
-                        one_hot__c_mother=[0.0, 0.0, 1.0],
-                    ),
+                    {
+                        "one_hot__a_yes": [1.0, 1.0, 0.0],
+                        "one_hot__b_green": [0.0, 0.0, 1.0],
+                        "one_hot__b_red": [1.0, 0.0, 0.0],
+                        "one_hot__c_father": [0.0, 1.0, 0.0],
+                        "one_hot__c_mother": [0.0, 0.0, 1.0],
+                    },
                     dtype=dtype_expected,
                 ),
                 test_data_categorical.add_prefix("pass__"),

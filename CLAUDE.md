@@ -29,12 +29,23 @@ uv run --python 3.12 --resolution lowest-direct --isolated pytest       # oldest
 
 On macOS, the lightgbm wheels need `libomp.dylib`: `brew install libomp`, or point `DYLD_FALLBACK_LIBRARY_PATH` to the copy in the scikit-learn wheel (`.venv/lib/python3.*/site-packages/sklearn/.dylibs`).
 
-Lint / format / type check (isort, black, flake8, pyupgrade, mypy) through pre-commit, which uses the pinned hook versions from `.pre-commit-config.yaml`; flake8 is configured in `.flake8`, the others in `pyproject.toml`:
+Lint / format / type check. **Run these through pre-commit**, which uses the pinned hook versions from `.pre-commit-config.yaml` (the same hooks as pytools) and its own isolated environments; a ruff/mypy from elsewhere may differ from the pinned versions:
 
 ```sh
-pre-commit run --all-files            # all hooks
-pre-commit run mypy --all-files       # a single hook by id
+pre-commit run --all-files            # all hooks: ruff-check, ruff-format, file checks, mypy
+pre-commit run mypy --all-files       # a single hook by id (ruff-check, ruff-format, mypy, ...)
+pre-commit run --files path/a.py ...  # all hooks, only for the given files
 ```
+
+The hooks wrap these tools; invoke them directly only if pre-commit is unavailable (config is in `pyproject.toml`):
+
+```sh
+ruff check src test sphinx scripts       # lint (select = ALL, minus rules that conflict with other rules)
+ruff format src test sphinx scripts      # formatter, line length 88
+mypy --config-file pyproject.toml src/ test/ sphinx/ scripts/   # strict mode
+```
+
+Ruff enables all rules (`select = ["ALL"]`); the few ignored ones are listed with a reason in `[tool.ruff.lint]`. Some rules are ignored only temporarily, until the pytools 3.1 migration (issue 278) resolves them in a later PR: `UP040`, `UP046`, `UP047` (PEP 695 type parameters and `type` statements) and `TC001`-`TC003` (annotation-only imports in `if TYPE_CHECKING:` blocks). Notebooks (`*.ipynb`) are excluded from ruff: they are tutorials committed with outputs.
 
 Build and version check (`uv_build` backend):
 
@@ -64,7 +75,9 @@ The core of the library. DF classes are **stubs that subclass a generic wrapper 
 class TargetEncoderDF(
     ColumnPreservingTransformerWrapperDF[TargetEncoder], native=TargetEncoder
 ):
-    """Stub for DF wrapper of class ``TargetEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.TargetEncoder`.
+    """
 ```
 
 `EstimatorWrapperDFMeta` (metaclass) uses `native=` to generate `__init__`, mirror the native class's public attributes/methods/docstrings onto the wrapper, and create the delegate instance at construction. Wrapper hierarchy: `EstimatorWrapperDF` → `TransformerWrapperDF`, `LearnerWrapperDF` → `SupervisedLearnerWrapperDF` → `RegressorWrapperDF` / `ClassifierWrapperDF`, plus `ClusterWrapperDF` and `MetaEstimatorWrapperDF` (for estimators that wrap other estimators, e.g. pipelines/ensembles). A meta-estimator wrapper requires exactly one delegate attribute (`estimator`, `base_estimator` or `estimators`) on the native class; it keeps DF delegates (returned by the properties of the same name), passes the native counterparts to the native meta-estimator, and accepts lists that mix DF and native estimators. Abstract interfaces (`EstimatorDF`, `TransformerDF`, `RegressorDF`, …) live in `src/sklearndf/_sklearndf.py`.
@@ -132,15 +145,21 @@ Take the route above only for catch-up merges. Ordinary PRs into any baseline br
 ## Conventions
 (Full details in `sphinx/source/contribution_guide.rst`.)
 
-- Python 3.12 is the minimum: use modern idioms (`X | Y` unions, built-in generics); the `pyupgrade --py312-plus` pre-commit hook enforces them. Exception: `X | "ForwardRef"` (a union with a quoted forward reference) is evaluated at import time and only works on Python 3.14, so type aliases with quoted forward references use `Union[...]`.
-- Black formatting, isort `profile=black`, 88-column lines; type-checked with mypy (strict).
+- Python 3.12 is the minimum: use modern idioms (`X | Y` unions, built-in generics); ruff's `UP` rules enforce them. Exception: `X | "ForwardRef"` (a union with a quoted forward reference) is evaluated at import time and only works on Python 3.14, so type aliases with quoted forward references use `Union[...]`.
+- ruff formatting and import sorting, 88-column lines; type-checked with mypy (strict).
+- Every source file starts with the copyright line `# Copyright (C) 2019-2026 Boston Consulting Group` (ruff `CPY001`).
+- Every `# noqa` names the rules and gives a reason, either in parentheses after the codes or in a comment line above: `# noqa: SLF001 (scikit-learn private, no public alternative)`. Blanket `# noqa` and `# type: ignore` without codes are not allowed (`PGH003`). Per-file ignores are limited to the few in `pyproject.toml` (star imports in `__init__.py`, asserts and magic values in tests, prints in `sphinx`).
+- Imports are at the top of the module. An import deferred into a function carries a comment explaining why, typically a circular import, and `# noqa: PLC0415`.
+- Exceptions: no `assert` in the package (tests only); build the message in a variable first (`msg = f"..."`, `raise ValueError(msg)`); raise `TypeError` for arguments of the wrong type; boolean flags of new functions are keyword-only (`FBT001`/`FBT002`), except where a signature mirrors scikit-learn (`get_params(self, deep=True)`); annotate overriding methods with `@typing.override`; prefer `object` to `Any` for arguments that are only passed on.
 - Commit messages complete the sentence "This commit will …": imperative mood, e.g. `add method foo to class Bar`, not `added …`. The history also uses prefixes such as `FIX:`, `RF:`, `BUILD:`, `API:`, `DOC:`, `TEST:`.
 - Docstrings: mandatory for all public modules, classes, functions, properties and attributes; reStructuredText; no parameter types in docstrings (use type hints).
   - Functions/methods: imperative (`"""Fit the model."""`).
   - Modules/classes/attributes/properties: start with a descriptive phrase, as in a dictionary entry; properties are documented like attributes, not `:return:`.
-  - Multi-line docstrings put a line break after the opening and before the closing `"""`.
+  - Multi-line docstrings put a line break after the opening and before the closing `"""`, and start with a one-line summary followed by a blank line (ruff's `D` rules, pep257 style).
   - Sentences are capitalised and end with punctuation.
-- DF stub docstrings are auto-derived from the native class; keep stubs to a one-line docstring.
+  - Constructor docstrings contain only the `:param:` fields and carry `# noqa: D205` on the closing quotes, since they have no summary line.
+  - A method documented by its superclass (see `@inheritdoc` in pytools) has the docstring `"""See superclass."""` (pytools `DocValidator` convention).
+- DF stub docstrings are replaced at runtime by the metaclass, which derives the class docstring from the native class. In the source, every stub has the same docstring, ``DataFrame wrapper of :class:`~<public path of the native class>`.``, on its own line between the quotes.
 - Release notes go in `RELEASE_NOTES.rst`, with one entry per user-visible change.
 - Docs: `README.rst` is reused as the Sphinx quickstart; the Titanic example in it must be kept in sync with `sphinx/auxiliary/Titanic_getting_started_example.ipynb` by hand. The tutorial notebook `sphinx/source/tutorial/sklearndf_tutorial.ipynb` is committed with outputs.
 - Issues are managed on GitHub (`BCG-X-Official/sklearndf`): create and refer to issues there, e.g. with `gh issue create --repo BCG-X-Official/sklearndf --body-file ...`. Use `--body-file` and avoid writing `#<number>` for anything that is not a real issue or PR of the repository, since GitHub turns it into a link.

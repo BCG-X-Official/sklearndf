@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.regression` loaded
-from sklearn 0.22 onwards
+Classes of :mod:`sklearndf.regression` introduced in scikit-learn 0.22.
 """
 
 import logging
@@ -22,4 +23,6 @@ __all__ = ["StackingRegressorDF"]
 class StackingRegressorDF(
     StackingRegressorWrapperDF[StackingRegressor], native=StackingRegressor
 ):
-    """Stub for DF wrapper of class ``StackingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.StackingRegressor`.
+    """

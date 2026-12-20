@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.classification.extra`
+Core implementation of :mod:`sklearndf.classification.extra`.
 """
 
 import logging
@@ -20,7 +22,6 @@ try:
 
     remove_invalid_lgbm_type_hint(LGBMClassifier)
 except ImportError as import_error:
-
     LGBMClassifier = _make_missing_estimator(
         "LGBMClassifier",
         ClassifierMixin,
@@ -33,7 +34,6 @@ try:
     # import xgboost classes only if installed
     from xgboost import XGBClassifier
 except ImportError as import_error:
-
     XGBClassifier = _make_missing_estimator(
         "XGBClassifier",
         ClassifierMixin,
@@ -48,8 +48,12 @@ except ImportError as import_error:
 
 
 class LGBMClassifierDF(ClassifierWrapperDF[LGBMClassifier], native=LGBMClassifier):
-    """Stub for DF wrapper of class ``LGBMClassifierDF``"""
+    """
+    DataFrame wrapper of :class:`~lightgbm.LGBMClassifier`.
+    """
 
 
 class XGBClassifierDF(ClassifierWrapperDF[XGBClassifier], native=XGBClassifier):
-    """Stub for DF wrapper of class ``XGBClassifierDF``"""
+    """
+    DataFrame wrapper of :class:`~xgboost.XGBClassifier`.
+    """

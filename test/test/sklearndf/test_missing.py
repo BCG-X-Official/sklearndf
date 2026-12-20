@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of :class:`.MissingEstimator`, the placeholder for unavailable estimators.
+"""
+
 import importlib
 import logging
 import pickle
@@ -14,20 +20,28 @@ log = logging.getLogger(__name__)
 
 
 def test_missing() -> None:
+    """
+    Test that instantiating a missing estimator raises an error.
+    """
+
     class MyMissingEstimator(MissingEstimator):
         pass
 
     with pytest.raises(
         RuntimeError,
         match=(
-            "Estimator MyMissingEstimator is not available. "
-            "Please install the package that implements it."
+            r"^Estimator MyMissingEstimator is not available\. "
+            r"Please install the package that implements it\."
         ),
     ):
         MyMissingEstimator(1, "2", a=2)
 
 
 def test_missing_import_error() -> None:
+    """
+    Test that the error for a missing estimator includes the import error.
+    """
+
     class MyMissingEstimator(
         MissingEstimator,
         import_error=ModuleNotFoundError("No module named 'xyz'"),
@@ -46,6 +60,12 @@ def test_missing_import_error() -> None:
 
 
 def test_make_missing_estimator() -> None:
+    """
+    Test creating a missing estimator class with a given name and base class.
+
+    The class must belong to module ``sklearndf.wrapper._missing``, and its
+    instantiation must raise an error that includes the import error.
+    """
     missing_estimator = _make_missing_estimator(
         "MyTransformer",
         TransformerMixin,
@@ -114,8 +134,12 @@ def _without_optional_packages() -> Iterator[None]:
     ],
 )
 def test_missing_estimator_pickle(module_name: str, estimator_names: list[str]) -> None:
-    # the mock-ups of missing optional estimators belong to the modules that bind
-    # them, and can be pickled by reference, like the classes that they replace
+    """
+    Test that the mock-ups of missing optional estimators can be pickled.
+
+    The mock-ups belong to the modules that bind them, and are pickled by reference,
+    like the classes that they replace.
+    """
     extra = importlib.import_module(f"sklearndf.{module_name}.extra")
     extra_impl = importlib.import_module(f"sklearndf.{module_name}.extra._extra")
 
@@ -127,5 +151,6 @@ def test_missing_estimator_pickle(module_name: str, estimator_names: list[str]) 
         assert mock_up.__name__ == estimator_name
         assert mock_up.__qualname__ == estimator_name
         assert mock_up.__module__ == extra_impl.__name__
-        assert pickle.loads(pickle.dumps(mock_up)) is mock_up
-        assert pickle.loads(pickle.dumps(df_class)) is df_class
+        # S301: the test unpickles only what it has pickled itself
+        assert pickle.loads(pickle.dumps(mock_up)) is mock_up  # noqa: S301
+        assert pickle.loads(pickle.dumps(df_class)) is df_class  # noqa: S301

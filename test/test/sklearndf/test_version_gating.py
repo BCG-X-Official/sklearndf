@@ -1,4 +1,8 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
+Tests of the sklearndf classes that depend on the scikit-learn version.
+
 Test that the DF classes depending on the scikit-learn version are exported exactly
 if the installed scikit-learn version provides their native classes, and that every
 sklearndf module can be imported with every supported scikit-learn version.
@@ -41,8 +45,10 @@ def test_version_gated_class(
     module: ModuleType, name: str, min_version: Version
 ) -> None:
     """
-    Test that a version-gated DF class is exported by its public module if and only
-    if the installed scikit-learn version supports it.
+    Test that version-gated DF classes are exported only if scikit-learn has them.
+
+    A class must be exported by its public module if and only if the installed
+    scikit-learn version supports it.
     """
     supported = __sklearn_version__ >= min_version
     assert (name in _get_private_exports(module)) == supported
@@ -51,8 +57,9 @@ def test_version_gated_class(
 
 def test_import_all_modules() -> None:
     """
-    Test that all sklearndf modules, including the private modules, can be imported
-    with the installed scikit-learn version.
+    Test that all sklearndf modules, including private ones, can be imported.
+
+    The modules are imported with the installed scikit-learn version.
     """
     for module_info in pkgutil.walk_packages(sklearndf.__path__, "sklearndf."):
         importlib.import_module(module_info.name)
@@ -60,8 +67,9 @@ def test_import_all_modules() -> None:
 
 def test_public_modules_export_private_modules() -> None:
     """
-    Test that each public package exports all names listed in the ``__all__``
-    declarations of its private modules, referring to the same objects.
+    Test that each package exports the ``__all__`` names of its private modules.
+
+    The exported names must refer to the same objects as in the private modules.
     """
     packages = [sklearndf] + [
         importlib.import_module(module_info.name)

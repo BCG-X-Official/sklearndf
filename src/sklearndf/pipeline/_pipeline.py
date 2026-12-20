@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.pipeline`
+Core implementation of :mod:`sklearndf.pipeline`.
 """
 
 import logging
@@ -10,7 +12,7 @@ from .wrapper import FeatureUnionSparseFrames, FeatureUnionWrapperDF, PipelineWr
 
 log = logging.getLogger(__name__)
 
-__all__ = ["PipelineDF", "FeatureUnionDF"]
+__all__ = ["FeatureUnionDF", "PipelineDF"]
 
 
 #
@@ -19,8 +21,12 @@ __all__ = ["PipelineDF", "FeatureUnionDF"]
 
 
 class PipelineDF(PipelineWrapperDF, native=Pipeline):
-    """Stub for DF wrapper of class ``Pipeline``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.pipeline.Pipeline`.
+    """
 
 
 class FeatureUnionDF(FeatureUnionWrapperDF, native=FeatureUnionSparseFrames):
-    """Stub for DF wrapper of class ``FeatureUnion``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.pipeline.FeatureUnion`.
+    """

@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation` loaded
-from sklearn 0.22 onwards
+Classes of :mod:`sklearndf.transformation` introduced in scikit-learn 0.22.
 """
 
 import logging
@@ -20,4 +21,6 @@ __all__ = ["KNNImputerDF"]
 
 
 class KNNImputerDF(ImputerWrapperDF[KNNImputer], native=KNNImputer):
-    """Stub for DF wrapper of class ``KNNImputer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.impute.KNNImputer`.
+    """

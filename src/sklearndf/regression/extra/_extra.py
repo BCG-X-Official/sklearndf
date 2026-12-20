@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.regression.extra`
+Core implementation of :mod:`sklearndf.regression.extra`.
 """
 
 import logging
@@ -23,7 +25,6 @@ try:
     remove_invalid_lgbm_type_hint(lgbm_type)
 
 except ImportError as import_error:
-
     LGBMRegressor = _make_missing_estimator(
         "LGBMRegressor",
         RegressorMixin,
@@ -37,7 +38,6 @@ try:
     from xgboost import XGBRegressor
 
 except ImportError as import_error:
-
     XGBRegressor = _make_missing_estimator(
         "XGBRegressor",
         RegressorMixin,
@@ -52,8 +52,12 @@ except ImportError as import_error:
 
 
 class LGBMRegressorDF(RegressorWrapperDF[LGBMRegressor], native=LGBMRegressor):
-    """Stub for DF wrapper of class ``LGBMRegressorDF``"""
+    """
+    DataFrame wrapper of :class:`~lightgbm.LGBMRegressor`.
+    """
 
 
 class XGBRegressorDF(RegressorWrapperDF[XGBRegressor], native=XGBRegressor):
-    """Stub for DF wrapper of class ``XGBRegressorDF``"""
+    """
+    DataFrame wrapper of :class:`~xgboost.XGBRegressor`.
+    """

@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.clustering`
+Classes of :mod:`sklearndf.clustering` introduced in scikit-learn 1.3.
 """
 
 import logging
@@ -21,4 +23,6 @@ __all__ = [
 
 
 class HDBSCANDF(ClusterWrapperDF[HDBSCAN], native=HDBSCAN):
-    """Stub for DF wrapper of class ``DBSCAN``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.HDBSCAN`.
+    """
