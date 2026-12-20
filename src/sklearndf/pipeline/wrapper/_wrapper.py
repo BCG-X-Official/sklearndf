@@ -71,11 +71,12 @@ class PipelineWrapperDF(
                 self._is_passthrough(transformer)
                 or isinstance(transformer, TransformerDF)
             ):
-                raise ValueError(
+                msg = (
                     f"expected step {name!r} to be a {TransformerDF.__name__}, "
                     f"or {PipelineWrapperDF.PASSTHROUGH}, but found an instance of "
                     f"{type(transformer).__name__}"
                 )
+                raise ValueError(msg)
 
         final_step = steps[-1]
         final_estimator = final_step[1]
@@ -83,11 +84,12 @@ class PipelineWrapperDF(
             self._is_passthrough(final_estimator)
             or isinstance(final_estimator, EstimatorDF)
         ):
-            raise ValueError(
+            msg = (
                 f"expected final step {final_step[0]!r} to be an "
                 f"{EstimatorDF.__name__} or {PipelineWrapperDF.PASSTHROUGH}, "
                 f"but found an instance of {type(final_estimator).__name__}"
             )
+            raise ValueError(msg)
 
     @property
     def steps(self) -> list[tuple[str, EstimatorDF]]:
@@ -115,7 +117,8 @@ class PipelineWrapperDF(
         if isinstance(ind, slice):
             base_pipeline = self.native_estimator
             if ind.step not in (1, None):
-                raise ValueError("Pipeline slicing only supports a step of 1")
+                msg = "Pipeline slicing only supports a step of 1"
+                raise ValueError(msg)
 
             return cast(
                 "EstimatorDF",
@@ -185,10 +188,11 @@ class PipelineWrapperDF(
                     unknown_features = set(_features_original) - set(
                         preceding_out_to_original_mapping
                     )
-                    raise KeyError(
+                    msg = (
                         f"unknown features encountered while tracing original "
                         f"features along pipeline: {unknown_features}"
                     )
+                    raise KeyError(msg)
                 _features_original = preceding_out_to_original_mapping.loc[
                     _features_original
                 ].values

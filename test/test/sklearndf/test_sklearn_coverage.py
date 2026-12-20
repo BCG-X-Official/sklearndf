@@ -179,7 +179,8 @@ def _check_unexpected_sklearn_class(cls: type) -> None:
     if cls.__name__ in UNSUPPORTED_SKLEARN_CLASSES:
         pytest.skip(f"Class {f_cls_name} is not wrapped but marked as unsupported")
     else:
-        raise ValueError(f"Class {f_cls_name} is not wrapped")
+        msg = f"Class {f_cls_name} is not wrapped"
+        raise ValueError(msg)
 
 
 @pytest.mark.parametrize(

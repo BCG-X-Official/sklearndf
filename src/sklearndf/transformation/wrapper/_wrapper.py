@@ -143,9 +143,10 @@ class SingleColumnTransformerWrapperDF(
             X, y, expected_columns=expected_columns
         )
         if X.shape[1] != 1:
-            raise ValueError(
+            msg = (
                 f"arg X expected to have exactly 1 column but has {X.shape[1]} columns"
             )
+            raise ValueError(msg)
         return X, y
 
 
@@ -200,11 +201,12 @@ class BaseMultipleInputsPerOutputTransformerWrapperDF(
         pass
 
     def _get_features_original(self) -> pd.Series:
-        raise TypeError(
+        msg = (
             f"{type(self.native_estimator).__name__} transformers map multiple "
             "inputs to individual output columns; current sklearndf implementation "
             "only supports many-to-1 mappings from output columns to input columns"
         )
+        raise TypeError(msg)
 
 
 class BaseMultiOutputWrapperDF(
@@ -395,9 +397,10 @@ class ColumnTransformerWrapperDF(
             column_transformer.remainder
             not in ColumnTransformerWrapperDF.__SPECIAL_TRANSFORMERS
         ):
-            raise ValueError(
+            msg = (
                 f"unsupported value for arg remainder: {column_transformer.remainder!r}"
             )
+            raise ValueError(msg)
 
         non_compliant_transformers: list[str] = [
             type(transformer).__name__
@@ -410,13 +413,14 @@ class ColumnTransformerWrapperDF(
         if non_compliant_transformers:
             from sklearndf.transformation import ColumnTransformerDF
 
-            raise ValueError(
+            msg = (
                 f"{ColumnTransformerDF.__name__} only accepts instances of "
                 f"{TransformerDF.__name__} or special values "
                 f'"{" and ".join(ColumnTransformerWrapperDF.__SPECIAL_TRANSFORMERS)}" '
                 "as valid transformers, but "
                 f"also got: {', '.join(non_compliant_transformers)}"
             )
+            raise ValueError(msg)
 
     def _get_features_original(self) -> pd.Series:
         """
@@ -643,7 +647,8 @@ class OneHotEncoderWrapperDF(TransformerWrapperDF[OneHotEncoder], metaclass=ABCM
                 n -= 1
                 return
 
-            raise ValueError(f"unexpected value for arg drop: {drop!r}")
+            msg = f"unexpected value for arg drop: {drop!r}"
+            raise ValueError(msg)
 
         n_features_in: npt.NDArray[np.int_] = np.array(
             [len(categories) for categories in native_estimator.categories_],
@@ -687,10 +692,11 @@ class KBinsDiscretizerWrapperDF(
 
     def _validate_delegate_estimator(self) -> None:
         if self.native_estimator.encode == "onehot":
-            raise NotImplementedError(
+            msg = (
                 'property encode="onehot" is not supported due to sparse matrices;'
                 'consider using "onehot-dense" instead'
             )
+            raise NotImplementedError(msg)
 
     def _get_features_original(self) -> pd.Series:
         """
@@ -718,9 +724,8 @@ class KBinsDiscretizerWrapperDF(
                 index=self.feature_names_in_.astype(str) + "_bin",
                 data=self.feature_names_in_,
             )
-        raise ValueError(
-            f"unexpected value for property encode={self.native_estimator.encode}"
-        )
+        msg = f"unexpected value for property encode={self.native_estimator.encode}"
+        raise ValueError(msg)
 
 
 class EmbeddingWrapperDF(
@@ -769,10 +774,11 @@ class VectorizerWrapperDF(
             try:
                 n_features = self.native_estimator.n_features
             except AttributeError:
-                raise TypeError(
+                msg = (
                     f"native vectorizer {type(self.native_estimator).__name__} "
                     "has no method get_feature_names_out() or attribute n_features"
                 )
+                raise TypeError(msg)
             else:
                 return pd.RangeIndex(n_features)
         else:

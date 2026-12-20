@@ -111,9 +111,8 @@ def get_sklearndf_wrapper_class(
         return sklearn_delegate_classes(from_module)[to_wrap]
 
     except KeyError as cause:
-        raise ValueError(
-            f"There is no class that wraps '{to_wrap}' in {from_module}"
-        ) from cause
+        msg = f"There is no class that wraps '{to_wrap}' in {from_module}"
+        raise ValueError(msg) from cause
 
 
 def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
@@ -144,10 +143,11 @@ def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
 
                 getattr(_estimator.native_estimator, func_to_call)(x)
             except sklearn.exceptions.NotFittedError:
-                raise AssertionError(
+                msg = (
                     "sklearndf did not return an expected NotFittedError"
                     f" for {_estimator.__class__.__name__}"
                 )
+                raise AssertionError(msg)
             except Exception as sklearn_exception:
                 assert repr(sklearndf_exception) == repr(sklearn_exception), (
                     "sklearndf raised a different error as sklearn"
@@ -161,4 +161,5 @@ def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
     elif isinstance(estimator, TransformerDF):
         check_sklearndf_call("transform", estimator)
     else:
-        raise TypeError(f"Estimator of unknown type:{estimator.__name__}")
+        msg = f"Estimator of unknown type:{estimator.__name__}"
+        raise TypeError(msg)

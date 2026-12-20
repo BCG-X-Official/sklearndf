@@ -148,10 +148,11 @@ class MultiOutputClassifierWrapperDF(
         # if we have a multi-output classifier, prediction of probabilities
         # yields a list of NumPy arrays
         if not isinstance(prediction, list):
-            raise ValueError(
+            msg = (
                 "prediction of multi-output classifier expected to be a list of NumPy "
                 f"arrays, but got type {type(prediction)}"
             )
+            raise ValueError(msg)
 
         delegate_estimator = self.native_estimator
 

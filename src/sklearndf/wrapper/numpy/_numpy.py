@@ -128,31 +128,32 @@ class EstimatorNPDF(
 
         if isinstance(X, pd.Series):
             if column_names and (len(column_names) != 1 or column_names[0] != X.name):
-                raise ValueError(
-                    f"expected column name {column_names[0]} but got {X.name}"
-                )
+                msg = f"expected column name {column_names[0]} but got {X.name}"
+                raise ValueError(msg)
             return X.to_frame()
         if isinstance(X, pd.DataFrame):
             if column_names and X.columns.to_list() != column_names:
-                raise ValueError(
+                msg = (
                     f"expected column names {column_names} "
                     f"but got {X.columns.to_list()}"
                 )
+                raise ValueError(msg)
             return X
         try:
             ndim = X.ndim
         except AttributeError:
-            raise TypeError(
+            msg = (
                 f"expected numpy array, sparse matrix, pandas series or data frame "
                 f"but got a {type(X).__name__}"
             )
+            raise TypeError(msg)
         if ndim != 2:
-            raise TypeError(f"expected 2-dimensional array but got {ndim} dimensions")
+            msg = f"expected 2-dimensional array but got {ndim} dimensions"
+            raise TypeError(msg)
         if column_names is not None:
             if X.shape[1] != len(column_names):
-                raise ValueError(
-                    f"expected {len(column_names)} columns but got {X.shape[1]}"
-                )
+                msg = f"expected {len(column_names)} columns but got {X.shape[1]}"
+                raise ValueError(msg)
         if isinstance(X, sparse.spmatrix):
             return pd.DataFrame.sparse.from_spmatrix(X, columns=column_names)
         return pd.DataFrame(X, columns=column_names)
@@ -166,9 +167,8 @@ class EstimatorNPDF(
                 return pd.Series(y)
             if y.ndim == 2:
                 return pd.DataFrame(y)
-            raise TypeError(
-                f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
-            )
+            msg = f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
+            raise TypeError(msg)
         return y
 
 

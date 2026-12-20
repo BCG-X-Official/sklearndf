@@ -308,18 +308,17 @@ class _StackableSupervisedLearnerDF(
         if y is None:
             return y
         if not isinstance(y, np.ndarray):
-            raise TypeError(
-                f"expected numpy array for arg y but got a {type(y).__name__}"
-            )
+            msg = f"expected numpy array for arg y but got a {type(y).__name__}"
+            raise TypeError(msg)
         if y.ndim != 1:
-            raise TypeError(
-                f"expected 1-d numpy array for arg y but got a {y.ndim}-d array"
-            )
+            msg = f"expected 1-d numpy array for arg y but got a {y.ndim}-d array"
+            raise TypeError(msg)
         if len(y) != len(X):
-            raise ValueError(
+            msg = (
                 "args X and y have different lengths: "
                 f"len(X)={len(X)} and len(y)={len(y)}"
             )
+            raise ValueError(msg)
         return pd.Series(y, index=X.index)
 
     @staticmethod

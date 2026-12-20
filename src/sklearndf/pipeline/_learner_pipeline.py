@@ -65,10 +65,11 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
         super().__init__()
 
         if preprocessing is not None and not isinstance(preprocessing, TransformerDF):
-            raise TypeError(
+            msg = (
                 "arg preprocessing expected to be a TransformerDF but is a "
                 f"{type(preprocessing).__name__}"
             )
+            raise TypeError(msg)
 
         self._preprocessing = preprocessing
 
@@ -256,10 +257,11 @@ class RegressorPipelineDF(
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(regressor, RegressorDF):
-            raise TypeError(
+            msg = (
                 f"arg regressor expected to be a {RegressorDF.__name__} but is a "
                 f"{type(regressor).__name__}"
             )
+            raise TypeError(msg)
 
         self.regressor = regressor
 
@@ -300,10 +302,11 @@ class ClassifierPipelineDF(
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(classifier, ClassifierDF):
-            raise TypeError(
+            msg = (
                 f"arg predictor expected to be a {ClassifierDF.__name__} but is a "
                 f"{type(classifier).__name__}"
             )
+            raise TypeError(msg)
         self.classifier = classifier
 
     @property
@@ -367,10 +370,11 @@ class ClusterPipelineDF(
         super().__init__(preprocessing=preprocessing)
 
         if not isinstance(clusterer, ClusterDF):
-            raise TypeError(
+            msg = (
                 f"arg predictor expected to be a {ClusterDF.__name__} but is a "
                 f"{type(clusterer).__name__}"
             )
+            raise TypeError(msg)
         self.clusterer = clusterer
 
     @property
