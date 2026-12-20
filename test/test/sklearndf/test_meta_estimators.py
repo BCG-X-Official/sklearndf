@@ -18,6 +18,7 @@ from sklearndf.regression import (
     LinearRegressionDF,
     MultiOutputRegressorDF,
     RandomForestRegressorDF,
+    RegressorChainDF,
     RidgeCVDF,
 )
 from sklearndf.transformation import ColumnTransformerDF, StandardScalerDF
@@ -76,6 +77,18 @@ def test_meta_estimators() -> None:
         ),
     ):
         ClassifierChainDF(base_estimator=SimpleImputer())
+
+
+def test_meta_estimator_without_delegate() -> None:
+    # the attribute names are listed in a fixed order
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"^meta-estimator of type RegressorChainDF must have one of attributes "
+            r"base_estimator, estimator, estimators, but none found$"
+        ),
+    ):
+        RegressorChainDF(base_estimator=None)
 
 
 def test_stacking_regressor(

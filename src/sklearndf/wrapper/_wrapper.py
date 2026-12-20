@@ -1248,7 +1248,8 @@ class MetaEstimatorWrapperDF(
     _ATTR_ESTIMATORS = "estimators"
 
     _ATTRS_ESTIMATOR = {_ATTR_ESTIMATOR, _ATTR_BASE_ESTIMATOR, _ATTR_ESTIMATORS}
-    _ATTRS_ESTIMATOR_STR = ", ".join(map(str, _ATTRS_ESTIMATOR))
+    # sorted, so that error messages do not depend on the iteration order of the set
+    _ATTRS_ESTIMATOR_STR = ", ".join(sorted(_ATTRS_ESTIMATOR))
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """
