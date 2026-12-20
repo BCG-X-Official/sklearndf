@@ -11,8 +11,9 @@ from sklearndf import __sklearn_1_6__, __sklearn_version__
 log = logging.getLogger(__name__)
 
 # this module can be imported with every supported scikit-learn version, but only
-# declares and exports its DF classes from scikit-learn 1.6 onwards, which changed the
-# delegate estimator of SelfTrainingClassifier from base_estimator to estimator
+# declares and exports its DF classes from scikit-learn 1.6 onwards: in earlier
+# versions, SelfTrainingClassifier is not a ClassifierMixin, and its delegate
+# estimator is named base_estimator instead of estimator
 __all__: list[str] = []
 
 if __sklearn_version__ >= __sklearn_1_6__:
