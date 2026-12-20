@@ -38,7 +38,7 @@ from sklearndf.wrapper import (
 
 
 class DummyEstimator(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
     """
     A native estimator with two parameters, used to test the wrapper classes.
@@ -54,7 +54,7 @@ class DummyEstimator(
 
 
 class DummyEstimator2(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
     """
     A native estimator with two parameters, used to test nested estimators.
@@ -70,7 +70,7 @@ class DummyEstimator2(
 
 
 class DummyEstimator3(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
     """
     A native estimator with two parameters, used as a nested estimator.

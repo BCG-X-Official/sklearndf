@@ -48,7 +48,7 @@ def test_set_params_nested_pipeline_df() -> None:
 
 
 class NoFit(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
     """
     A small estimator without ``fit``, used to test parameter dispatching.
@@ -65,7 +65,7 @@ class NoFit(
 
 class NoTransformer(
     NoFit,
-    TransformerMixin,  # type: ignore
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
     An estimator that implements ``fit``, but not ``transform``.
@@ -96,7 +96,7 @@ class NoTransformer(
 
 class NoInvTransformer(
     NoTransformer,
-    TransformerMixin,  # type: ignore
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
     A transformer without an inverse transform.

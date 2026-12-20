@@ -158,7 +158,7 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
         wrapper_cls.__wrapped__ = native
         wrapper_cls.__signature__ = inspect.signature(native)
         wrapper_init = _make_init(wrapper_cls)
-        wrapper_init.__signature__ = inspect.signature(native.__init__)  # type: ignore
+        wrapper_init.__signature__ = inspect.signature(native.__init__)  # type: ignore[attr-defined]
         wrapper_cls.__init__ = wrapper_init  # type: ignore[method-assign]
         wrapper_module = namespace["__module__"]
 
@@ -195,7 +195,7 @@ def _make_init(cls: type) -> Callable[..., None]:
     # accordingly
     def __init__(self: type, *args: Any, **kwargs: Any) -> None:  # noqa: N807
         """"""  # noqa: D419 (empty, so that the docs do not inherit a docstring)
-        cast("EstimatorWrapperDF", super(cls, self)).__init__(  # type: ignore
+        cast("EstimatorWrapperDF", super(cls, self)).__init__(  # type: ignore[misc, type-arg]
             *args, **kwargs
         )
 

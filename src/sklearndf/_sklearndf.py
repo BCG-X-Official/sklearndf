@@ -177,7 +177,7 @@ class EstimatorDF(
         :return: ``self``
         """
         # noinspection PyUnresolvedReferences
-        return super().set_params(**params)  # type: ignore
+        return super().set_params(**params)  # type: ignore[no-any-return]
 
     def clone(self) -> Self:
         """
@@ -225,7 +225,7 @@ class EstimatorDF(
         estimator_parameters = {
             name: parameter.default
             for name, parameter in inspect.signature(
-                self.__init__  # type: ignore
+                self.__init__  # type: ignore[misc]
             ).parameters.items()
         }
 
@@ -369,7 +369,7 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
 
 
 class TransformerDF(
-    TransformerMixin,  # type: ignore
+    TransformerMixin,  # type: ignore[misc]
     EstimatorDF,
     metaclass=ABCMeta,
 ):
@@ -484,7 +484,7 @@ class TransformerDF(
 
 
 class RegressorDF(
-    RegressorMixin,  # type: ignore
+    RegressorMixin,  # type: ignore[misc]
     SupervisedLearnerDF,
     metaclass=ABCMeta,
 ):
@@ -510,7 +510,7 @@ class RegressorDF(
 
 
 class ClassifierDF(
-    ClassifierMixin,  # type: ignore
+    ClassifierMixin,  # type: ignore[misc]
     SupervisedLearnerDF,
     metaclass=ABCMeta,
 ):
@@ -617,7 +617,7 @@ class ClassifierDF(
 
 
 class ClusterDF(
-    ClusterMixin,  # type: ignore
+    ClusterMixin,  # type: ignore[misc]
     LearnerDF,
     metaclass=ABCMeta,
 ):

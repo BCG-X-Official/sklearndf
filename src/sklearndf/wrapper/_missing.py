@@ -23,7 +23,7 @@ __all__ = [
 
 
 class MissingEstimator(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
 ):
     """
     Base class of mock-ups for native estimators that cannot be imported.

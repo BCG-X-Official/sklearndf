@@ -73,7 +73,7 @@ T_StackingEstimatorWrapperDF = TypeVar(
 class StackingEstimatorWrapperDF(
     # note: MetaEstimatorMixin is the first public class in the mro of _BaseStacking
     # MetaEstimatorMixin <-- _BaseHeterogeneousEnsemble <-- _BaseStacking
-    MetaEstimatorMixin,  # type: ignore
+    MetaEstimatorMixin,  # type: ignore[misc]
     SupervisedLearnerWrapperDF[T_NativeSupervisedLearner],
     Generic[T_NativeSupervisedLearner],
     metaclass=ABCMeta,
@@ -224,7 +224,7 @@ class StackingRegressorWrapperDF(
 
 
 class _StackableSupervisedLearnerDF(
-    BaseEstimator,  # type: ignore
+    BaseEstimator,  # type: ignore[misc]
     Generic[T_SupervisedLearnerDF],
 ):
     """

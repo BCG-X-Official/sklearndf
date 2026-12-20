@@ -221,8 +221,8 @@ class HashingVectorizerDF(
 
 
 class CountVectorizerTx(
-    CountVectorizer,  # type: ignore
-    TransformerMixin,  # type: ignore
+    CountVectorizer,  # type: ignore[misc]
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
     Subclass of ``CountVectorizer`` that makes it a transformer.
@@ -238,8 +238,8 @@ class CountVectorizerDF(
 
 
 class TfidfVectorizerTx(
-    TfidfVectorizer,  # type: ignore
-    TransformerMixin,  # type: ignore
+    TfidfVectorizer,  # type: ignore[misc]
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
     Subclass of ``CountVectorizer`` that makes it a transformer.

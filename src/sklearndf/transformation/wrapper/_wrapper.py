@@ -327,7 +327,7 @@ class FeatureSelectionWrapperDF(
 
 
 class ColumnTransformerSparseFrames(
-    ColumnTransformer,  # type: ignore
+    ColumnTransformer,  # type: ignore[misc]
 ):
     """
     A column transformer that can return sparse data frames.

@@ -224,7 +224,7 @@ class PipelineWrapperDF(
 
 
 class FeatureUnionSparseFrames(
-    FeatureUnion,  # type: ignore
+    FeatureUnion,  # type: ignore[misc]
 ):
     """
     A feature union that can return sparse data frames.
