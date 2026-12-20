@@ -11,16 +11,53 @@ Release Notes
 ----------------
 
 *sklearndf* |nbsp| 2.5 adds support for Python |nbsp| 3.14 and *pandas* |nbsp| 3,
-and drops support for Python |nbsp| 3.10 and earlier, and for *gamma-pytools* |nbsp| 2.
+and drops support for Python |nbsp| 3.11 and earlier, and for *gamma-pytools* |nbsp| 3.0
+and earlier. It is built and tested with `uv <https://docs.astral.sh/uv/>`__, and is
+no longer released as a conda package.
 
 2.5.0
 ~~~~~
 
-- API: add support for Python |nbsp| 3.14 and *pandas* |nbsp| 3; Python |nbsp| 3.14
-  requires *gamma-pytools* |nbsp| 3.0.3 or later
-- API: drop support for Python |nbsp| 3.10 and earlier, and for *gamma-pytools* |nbsp| 2;
-  *sklearndf* now requires Python |nbsp| 3.11 or later and *gamma-pytools* |nbsp| 3.0
-  or later
+- API: add support for Python |nbsp| 3.14 and *pandas* |nbsp| 3
+- API: drop support for Python |nbsp| 3.11 and earlier, and for *gamma-pytools* |nbsp| 3.0
+  and earlier; *sklearndf* now requires Python |nbsp| 3.12 or later and
+  *gamma-pytools* |nbsp| 3.1 or later
+- BUILD: require the first releases of the run dependencies that support Python
+  |nbsp| 3.12: *numpy* |nbsp| 1.26, *pandas* |nbsp| 2.1.1, *scipy* |nbsp| 1.11.2,
+  *scikit-learn* |nbsp| 1.3.1 and *packaging* |nbsp| 23.2; *scikit-learn* |nbsp| 1.8
+  is not supported yet
+- BUILD: replace flit, tox, conda, ``environment.yml`` and the ``make.py`` build script
+  with `uv <https://docs.astral.sh/uv/>`__: the package metadata moves to the
+  ``[project]`` table of ``pyproject.toml`` (PEP |nbsp| 621) and the build backend is
+  ``uv_build``. Set up the development environment with ``uv sync``, run the tests with
+  ``uv run pytest`` and build with ``uv build``. The ``testing`` and ``docs`` extras
+  are replaced by the dependency groups ``test``, ``docs``, ``notebooks`` and ``dev``,
+  so ``pip install sklearndf[testing]`` no longer installs the test dependencies. The
+  tests run with the lowest and the highest dependency versions that
+  ``pyproject.toml`` allows, using ``uv``'s ``lowest-direct`` and ``highest``
+  resolutions, instead of the ``[build.matrix.min|max]`` tables, which are removed
+- BUILD: *sklearndf* is no longer released as a conda package, only on PyPI
+- BUILD: add ``scripts/check_version.py`` and a unit test, which verify that
+  ``__version__`` in ``src/sklearndf/__init__.py`` matches the version in
+  ``pyproject.toml``, the built distributions and the name of the release tag
+- BUILD: build the documentation with the shared Sphinx configuration of
+  *gamma-pytools* |nbsp| 3.1
+- API: *sklearndf* no longer uses ``AllTracker``, which *gamma-pytools* |nbsp| 3.1
+  removes: the modules no longer validate their ``__all__`` declarations when they are
+  imported, and the exported objects no longer have a ``__publicmodule__`` attribute.
+  A unit test now validates the ``__all__`` declarations of all modules
+- API: all *sklearndf* modules can now be imported with every supported
+  *scikit-learn* version. The private modules defining the DF classes that need a
+  newer *scikit-learn* version, such as :class:`.FixedThresholdClassifierDF`
+  (*scikit-learn* |nbsp| 1.5) and :class:`.SelfTrainingClassifierDF`
+  (*scikit-learn* |nbsp| 1.6), define and export them only if the installed version
+  supports them, instead of failing to import; the classes exported by the public
+  modules are unchanged
+- API: the mock-ups that replace optional native estimators that cannot be imported
+  (from *lightgbm*, *xgboost*, *boruta* and *arfs*) are now subclasses of
+  :class:`.MissingEstimator` created in module ``sklearndf.wrapper._missing``, instead
+  of classes defined in the ``extra`` modules; their names and error messages are
+  unchanged
 - API: meta-estimators such as :class:`.VotingClassifierDF`,
   :class:`.MultiOutputRegressorDF` and :class:`.ClassifierChainDF` now retain DF
   estimators passed as delegate estimators, instead of replacing them with their
@@ -37,6 +74,10 @@ and drops support for Python |nbsp| 3.10 and earlier, and for *gamma-pytools* |n
 - FIX: the :class:`RuntimeError` raised when instantiating an estimator that is not
   available now includes the reason why importing the native estimator failed, e.g.,
   for packages that are installed but cannot be imported
+- FIX: the error message for meta-estimators without a delegate estimator, or with
+  more than one, now lists the possible attributes ``base_estimator``, ``estimator``
+  and ``estimators`` in a fixed order, instead of an order that changed from one
+  Python process to the next
 
 
 *skelearndf* 2.4
