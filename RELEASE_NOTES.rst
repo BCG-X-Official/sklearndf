@@ -46,8 +46,8 @@ no longer released as a conda package.
   tags. The workflow calls the reusable workflow of *gamma-pytools*, which *sklearndf*
   shares with *pytools* and *facet*; it also publishes releases (to PyPI, as GitHub
   releases and to GitHub Pages). Releases are made by pushing a tag named after the
-  version (e.g., ``2.5.0``) on the ``2.5.x`` branch, which only repository admins can
-  create. This replaces the ``dev/<version>`` and ``release/<version>`` branches, the
+  version (e.g., ``2.5.0``) on the ``2.5.x`` branch; only repository admins can create
+  such tags. This replaces the ``dev/<version>`` and ``release/<version>`` branches, the
   merge into ``release/<version>`` and the back-merge; see the contribution guide
 - BUILD: the documentation of the current release can be re-deployed to GitHub Pages
   by a manual run of the CI workflow with the option ``redeploy-docs``, after fixes

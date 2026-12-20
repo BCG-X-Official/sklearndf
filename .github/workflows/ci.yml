@@ -28,7 +28,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # only cancel superseded runs of pull requests, never of branches or tags
+  # only cancel superseded runs of pull requests; running runs of branches or tags are
+  # never cancelled (a pending run may still be replaced by a newer one)
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
