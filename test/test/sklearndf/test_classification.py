@@ -125,28 +125,13 @@ def test_wrapped_fit_predict(
     is_multi_output = isinstance(classifier.native_estimator, MultiOutputClassifier)
     check_expected_not_fitted_error(estimator=classifier)
 
-    if is_chain:
-        # for chain classifiers, classes must be numerical so the preceding
-        # classification can act as input to the next classification
-        classes = set(range(iris_targets_binary_df.shape[1]))
-        classifier.fit(X=iris_features, y=iris_targets_binary_df)
-    elif is_threshold:
-        # for threshold classifiers, the classes are binary
-        classes = {0, 1}
-        classifier.fit(X=iris_features, y=iris_targets_binary_df.iloc[:, 0])
-    elif is_multi_output:
-        classes = set(
-            chain(
-                *(
-                    list(iris_targets_df.iloc[:, col].unique())
-                    for col in range(iris_targets_df.shape[1])
-                )
-            )
-        )
-        classifier.fit(X=iris_features, y=iris_targets_df)
-    else:
-        classes = set(iris_target_sr.unique())
-        classifier.fit(X=iris_features, y=iris_target_sr)
+    classes = _fit_classifier(
+        classifier,
+        iris_features=iris_features,
+        iris_target_sr=iris_target_sr,
+        iris_targets_df=iris_targets_df,
+        iris_targets_binary_df=iris_targets_binary_df,
+    )
 
     predictions = classifier.predict(X=iris_features)
 
@@ -200,6 +185,39 @@ def test_wrapped_fit_predict(
         else:
             with pytest.raises(NotImplementedError):
                 method(X=iris_features)
+
+
+def _fit_classifier(
+    classifier: ClassifierDF,
+    *,
+    iris_features: pd.DataFrame,
+    iris_target_sr: pd.Series,
+    iris_targets_df: pd.DataFrame,
+    iris_targets_binary_df: pd.DataFrame,
+) -> set[Any]:
+    # fit the classifier to the targets that suit its kind, and return the classes
+
+    if isinstance(classifier.native_estimator, ClassifierChain):
+        # for chain classifiers, classes must be numerical so the preceding
+        # classification can act as input to the next classification
+        classifier.fit(X=iris_features, y=iris_targets_binary_df)
+        return set(range(iris_targets_binary_df.shape[1]))
+    if isinstance(classifier, ThresholdClassifierWrapperDF):
+        # for threshold classifiers, the classes are binary
+        classifier.fit(X=iris_features, y=iris_targets_binary_df.iloc[:, 0])
+        return {0, 1}
+    if isinstance(classifier.native_estimator, MultiOutputClassifier):
+        classifier.fit(X=iris_features, y=iris_targets_df)
+        return set(
+            chain(
+                *(
+                    list(iris_targets_df.iloc[:, col].unique())
+                    for col in range(iris_targets_df.shape[1])
+                )
+            )
+        )
+    classifier.fit(X=iris_features, y=iris_target_sr)
+    return set(iris_target_sr.unique())
 
 
 @pytest.mark.parametrize(argnames="sklearndf_cls", argvalues=CLASSIFIERS_PARTIAL_FIT)
