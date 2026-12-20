@@ -58,11 +58,6 @@ no longer released as a conda package.
   (*scikit-learn* |nbsp| 1.6), define and export them only if the installed version
   supports them, instead of failing to import; the classes exported by the public
   modules are unchanged
-- API: the mock-ups that replace optional native estimators that cannot be imported
-  (from *lightgbm*, *xgboost*, *boruta* and *arfs*) are now subclasses of
-  :class:`.MissingEstimator` created in module ``sklearndf.wrapper._missing``, instead
-  of classes defined in the ``extra`` modules; their names and error messages are
-  unchanged
 - API: meta-estimators such as :class:`.VotingClassifierDF`,
   :class:`.MultiOutputRegressorDF` and :class:`.ClassifierChainDF` now retain DF
   estimators passed as delegate estimators, instead of replacing them with their
