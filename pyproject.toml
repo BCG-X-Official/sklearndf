@@ -109,34 +109,111 @@ testpaths = ["test/test"]
 ignore_errors = false
 show_missing = true
 
-# black, isort and flake8 (configured in .flake8) are replaced by ruff in a later step
-[tool.black]
+[tool.ruff]
 line-length = 88
-target-version = ["py312", "py313", "py314"]
-include = '\.pyi?$'
-exclude = '''
-(
-  /(
-      \.eggs         # exclude a few common directories in the
-    | \.git          # root of the project
-    | \.hg
-    | \.mypy_cache
-    | \.tox
-    | \.venv
-    | data
-    | docs
-    | notebooks
-    | sphinx
-  )/
-)
-'''
+target-version = "py312"
+src = ["src", "test"]
+# .claude holds local tooling for the Claude Code workflow, not library code
+# the notebooks are tutorials, committed with the outputs of their cells; they are not
+# linted or formatted, as any change to a cell would also require running the notebook
+# again
+extend-exclude = [".claude", "*.ipynb"]
 
-[tool.isort]
-profile = "black"
-src_paths = ["src", "test"]
-known_local_folder = ["sklearndf", "test"]
-known_first_party = ["pytools"]
-known_third_party = ["numpy", "pandas", "joblib", "sklearn", "matplot"]
+[tool.ruff.format]
+exclude = ["data", "docs", "notebooks", "sphinx"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+# RUF001/RUF002/RUF003 (ambiguous-unicode-character) still apply to all other lookalike
+# characters; but the EN DASH is allowed, as we use it deliberately as punctuation in
+# strings, docstrings and comments
+allowed-confusables = ["–"]
+# we enable all rules, and disable only the following:
+ignore = [
+    # rules that are mutually exclusive with another rule or with the formatter
+    "D203",    # one-blank-line-before-class: conflicts with D211
+    "D212",    # multi-line-summary-first-line: conflicts with D213
+    "COM812",  # missing-trailing-comma: conflicts with the formatter
+    "ISC001",  # single-line-implicit-string-concatenation: conflicts with the formatter
+
+    # rules disabled by project convention, or because they are redundant
+    # D200: unnecessary-multiline-docstring; we deliberately put the quotes of all
+    # docstrings on their own lines, even if the text fits on one line, for legibility
+    # and a uniform look
+    "D200",
+
+    # D400: missing-trailing-period; redundant, as D415 (missing-terminal-punctuation)
+    # reports every violation of D400, and accepts "?" and "!" in addition to "."
+    "D400",
+
+    # TEMPORARY: rules that later steps of the migration to the pytools 3.1 standard
+    # (tracking issue BCG-X-Official/sklearndf#278) resolve; remove them from this list
+    # in those steps
+    # UP040, UP046, UP047 (non-PEP 695 type alias, generic class, generic function):
+    # resolved in PR 4, the conversion to type parameter lists and type statements
+    "UP040",
+    "UP046",
+    "UP047",
+    # TC001, TC002, TC003 (typing-only first-party, third-party and standard library
+    # import): resolved in PR 5, which moves annotation-only imports into
+    # "if TYPE_CHECKING:" blocks
+    "TC001",
+    "TC002",
+    "TC003",
+]
+
+# D205 (missing-blank-line-after-summary) is not disabled globally, but suppressed with
+# "# noqa: D205" on the docstrings of constructors (__init__, and __new__ where it takes
+# the place of __init__). By convention, the docstring of a constructor only lists the
+# parameters (:param ...); the summary and the description live in the class docstring,
+# so the constructor docstring has no summary line that could be followed by a blank
+# line.
+
+[tool.ruff.lint.pylint]
+# PLR0913 (too-many-arguments) counts keyword-only arguments too. We allow up to eight
+# arguments in total, the same as in all Facet projects, so that long, keyword-only
+# signatures need no suppression. PLR0917 (too-many-positional-arguments) keeps the
+# default limit of five positional arguments; ruff would otherwise apply max-args to
+# it as well.
+max-args = 8
+max-positional-args = 5
+
+[tool.ruff.lint.flake8-annotations]
+# ANN401 (any-type) still applies to all other uses of Any; but *args: Any and
+# **kwargs: Any are allowed, as they are mostly used to forward arguments to
+# overridden methods, whose named parameters have more specific types than object
+allow-star-arg-any = true
+
+[tool.ruff.lint.flake8-tidy-imports]
+# TID252 bans relative imports of parent packages (from ..x import y). The full import
+# style of the source code is:
+# - __init__.py files contain only star imports from private modules or packages in
+#   the same folder (from ._x import *), which export the public symbols declared in
+#   __all__
+# - star imports are used nowhere else
+# - other files may use relative imports for modules in the same folder
+#   (from ._x import y, from .x import y)
+# - all other imports, including imports of parent packages, are absolute
+# ruff cannot restrict star imports to __init__.py files and private modules, so
+# these rules are enforced by test_import_style.py
+ban-relative-imports = "parents"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F403"]  # public modules are re-exported via star imports
+# S101: pytest tests are written using assert statements
+# PLR2004: tests compare against literal expected values
+"test/**" = ["S101", "PLR2004"]
+
+# T201 (print): the build scripts are command-line tools that report progress, usage and
+# errors on stdout/stderr
+#
+# INP001 (implicit-namespace-package): the folders under sphinx/ hold standalone scripts
+# that are run directly or downloaded by other projects, and must not become packages
+"sphinx/**" = ["T201", "INP001"]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["sklearndf", "test"]
+case-sensitive = true
 
 [tool.mypy]
 # check against the oldest supported Python version
