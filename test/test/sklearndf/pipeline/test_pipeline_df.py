@@ -84,10 +84,8 @@ class NoTransformer(
         """
         return self
 
-    # FBT001, FBT002: the signature of scikit-learn's get_params(), which callers may
-    # invoke with a positional argument
     @override
-    def get_params(self, deep: bool = False) -> dict[str, Any]:  # noqa: FBT001, FBT002
+    def get_params(self, deep: bool = False) -> dict[str, Any]:
         """
         Return parameters ``a`` and ``b``.
         """
@@ -422,13 +420,13 @@ def test_feature_union(
     assert_frame_equal(
         transformed,
         pd.DataFrame(
-            dict(
-                one_hot__a_yes=[1.0, 1.0, 0.0],
-                one_hot__b_green=[0.0, 0.0, 1.0],
-                one_hot__b_red=[1.0, 0.0, 0.0],
-                one_hot__c_father=[0.0, 1.0, 0.0],
-                one_hot__c_mother=[0.0, 0.0, 1.0],
-            ),
+            {
+                "one_hot__a_yes": [1.0, 1.0, 0.0],
+                "one_hot__b_green": [0.0, 0.0, 1.0],
+                "one_hot__b_red": [1.0, 0.0, 0.0],
+                "one_hot__c_father": [0.0, 1.0, 0.0],
+                "one_hot__c_mother": [0.0, 0.0, 1.0],
+            },
         ).rename_axis(columns="feature"),
     )
 
@@ -461,13 +459,13 @@ def test_feature_union(
         pd.concat(
             [
                 pd.DataFrame(
-                    dict(
-                        one_hot__a_yes=[1.0, 1.0, 0.0],
-                        one_hot__b_green=[0.0, 0.0, 1.0],
-                        one_hot__b_red=[1.0, 0.0, 0.0],
-                        one_hot__c_father=[0.0, 1.0, 0.0],
-                        one_hot__c_mother=[0.0, 0.0, 1.0],
-                    ),
+                    {
+                        "one_hot__a_yes": [1.0, 1.0, 0.0],
+                        "one_hot__b_green": [0.0, 0.0, 1.0],
+                        "one_hot__b_red": [1.0, 0.0, 0.0],
+                        "one_hot__c_father": [0.0, 1.0, 0.0],
+                        "one_hot__c_mother": [0.0, 0.0, 1.0],
+                    },
                     dtype=dtype_expected,
                 ),
                 test_data_categorical.add_prefix("pass__"),

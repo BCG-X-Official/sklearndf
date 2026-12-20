@@ -91,6 +91,6 @@ def _make_missing_estimator(
     return types.new_class(
         name,
         (MissingEstimator, native_base),
-        dict(import_error=import_error),
+        {"import_error": import_error},
         _init_namespace,
     )

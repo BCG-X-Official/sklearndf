@@ -35,7 +35,12 @@ __arfs_1_1__ = Version("1.1")
 
 # set up a regressors for use in the feature selection tests
 
-regressor_params = dict(max_depth=5, n_jobs=-3, random_state=42, n_estimators=100)
+regressor_params = {
+    "max_depth": 5,
+    "n_jobs": -3,
+    "random_state": 42,
+    "n_estimators": 100,
+}
 lgbm_regressor = LGBMRegressor(**regressor_params)
 lgbm_regressor_df = LGBMRegressorDF(**regressor_params)
 
@@ -50,24 +55,24 @@ parametrize_feature_selector_cls: Callable[
             # Boruta selector
             (
                 BorutaDF,
-                dict(
-                    estimator=RandomForestRegressorDF(
+                {
+                    "estimator": RandomForestRegressorDF(
                         max_depth=5, n_jobs=-3, random_state=42, n_estimators=100
                     )
-                ),
+                },
             ),
             # Various ARFS selectors
-            (LeshyDF, dict(estimator=lgbm_regressor, random_state=42, perc=90)),
-            (LeshyDF, dict(estimator=lgbm_regressor_df, random_state=42, perc=90)),
+            (LeshyDF, {"estimator": lgbm_regressor, "random_state": 42, "perc": 90}),
+            (LeshyDF, {"estimator": lgbm_regressor_df, "random_state": 42, "perc": 90}),
             (
                 BoostAGrootaDF,
                 (
-                    dict(est=lgbm_regressor, cutoff=1.1)
+                    {"est": lgbm_regressor, "cutoff": 1.1}
                     if __arfs_version__ is None or __arfs_version__ < __arfs_1_1__
-                    else dict(estimator=lgbm_regressor, cutoff=1.1)
+                    else {"estimator": lgbm_regressor, "cutoff": 1.1}
                 ),
             ),
-            (GrootCVDF, dict()),
+            (GrootCVDF, {}),
         ]
         if not issubclass(cls.__wrapped__, MissingEstimator)
     ],

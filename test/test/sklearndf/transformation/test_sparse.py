@@ -23,15 +23,41 @@ def test_tfidf() -> None:
     # expected results
 
     word_feature_names = (
-        ["and", "document", "first", "here", "is", "it"]
-        + ["last", "one", "or", "second", "the", "third", "this"]
+        [
+            "and",
+            "document",
+            "first",
+            "here",
+            "is",
+            "it",
+            "last",
+            "one",
+            "or",
+            "second",
+            "the",
+            "third",
+            "this",
+        ]
         # single-word features
     )
-    bigram_feature_names = (
-        ["and the", "first document", "here is", "is it", "is the", "is this", "it the"]
-        + ["last document", "or is", "second document", "the first", "the last"]
-        + ["the second", "the third", "third one", "this the"]
-    )
+    bigram_feature_names = [
+        "and the",
+        "first document",
+        "here is",
+        "is it",
+        "is the",
+        "is this",
+        "it the",
+        "last document",
+        "or is",
+        "second document",
+        "the first",
+        "the last",
+        "the second",
+        "the third",
+        "third one",
+        "this the",
+    ]
 
     # create a simple toy corpus, inspired by scikit-learn's documentation
 

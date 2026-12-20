@@ -19,7 +19,7 @@ CLUSTERERS_TO_TEST = iterate_classes(
     excluding=[ClusterDF.__name__, r".*WrapperDF", FeatureAgglomerationDF.__name__],
 )
 # FeatureAgglomeration doesn't support `fit_predict` method
-CLUSTERERS_WITH_AGGLOMERATION = CLUSTERERS_TO_TEST + [FeatureAgglomerationDF]
+CLUSTERERS_WITH_AGGLOMERATION = [*CLUSTERERS_TO_TEST, FeatureAgglomerationDF]
 
 
 def test_clusterer_count() -> None:
