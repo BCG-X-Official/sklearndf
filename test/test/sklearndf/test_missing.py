@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of :class:`.MissingEstimator`, the placeholder for unavailable estimators.
+"""
+
 import logging
 
 import pytest
@@ -12,6 +16,10 @@ log = logging.getLogger(__name__)
 
 
 def test_missing() -> None:
+    """
+    Test that instantiating a missing estimator raises an error.
+    """
+
     class MyMissingEstimator(MissingEstimator):
         pass
 
@@ -26,6 +34,10 @@ def test_missing() -> None:
 
 
 def test_missing_import_error() -> None:
+    """
+    Test that the error for a missing estimator includes the import error.
+    """
+
     class MyMissingEstimator(
         MissingEstimator,
         import_error=ModuleNotFoundError("No module named 'xyz'"),
@@ -44,6 +56,12 @@ def test_missing_import_error() -> None:
 
 
 def test_make_missing_estimator() -> None:
+    """
+    Test creating a missing estimator class with a given name and base class.
+
+    The class must belong to module ``sklearndf.wrapper._missing``, and its
+    instantiation must raise an error that includes the import error.
+    """
     missing_estimator = _make_missing_estimator(
         "MyTransformer",
         TransformerMixin,

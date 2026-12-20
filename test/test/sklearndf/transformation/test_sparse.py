@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of sklearndf transformers that produce sparse data frames.
+"""
+
 import pandas as pd
 import pytest
 from pandas.testing import assert_index_equal, assert_series_equal
@@ -10,6 +14,12 @@ from sklearndf.transformation import CountVectorizerDF, TfidfTransformerDF
 
 
 def test_tfidf() -> None:
+    """
+    Test word counting and tf-idf transformation with sparse data frames.
+
+    Covers the vectorizers on their own and combined in a pipeline with a feature
+    union.
+    """
     # expected results
 
     word_feature_names = (

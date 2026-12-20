@@ -1,7 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
 """
-Test module for PipelineDF inspired by:
+Tests of :class:`.PipelineDF` and :class:`.FeatureUnionDF`.
+
+Inspired by the pipeline tests of scikit-learn:
 https://github.com/scikit-learn/scikit-learn/blob/master/sklearn/tests/test_pipeline.py
 """
 
@@ -33,8 +35,9 @@ from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperD
 
 def test_set_params_nested_pipeline_df() -> None:
     """
-    Test parameter setting for nested pipelines - adapted from
-    sklearn.tests.test_pipeline
+    Test setting the parameters of nested pipelines.
+
+    Adapted from ``sklearn.tests.test_pipeline``.
     """
     PipelineDF([("b", SimpleImputerDF(strategy="median"))])
 
@@ -47,9 +50,15 @@ def test_set_params_nested_pipeline_df() -> None:
 class NoFit(
     BaseEstimator,  # type: ignore
 ):
-    """Small class to test parameter dispatching."""
+    """
+    A small estimator without ``fit``, used to test parameter dispatching.
+    """
 
     def __init__(self, a: Any = None, b: Any = None) -> None:
+        """
+        :param a: an arbitrary parameter
+        :param b: an arbitrary parameter
+        """  # noqa: D205
         self.a = a
         self.b = b
 
@@ -59,17 +68,26 @@ class NoTransformer(
     TransformerMixin,  # type: ignore
 ):
     """
-    Not a transformer
+    An estimator that implements ``fit``, but not ``transform``.
     """
 
     # noinspection PyPep8Naming
     def fit(self, X: Any, y: Any = None, **fit_params: Any) -> NoTransformer:
+        """
+        Fit the estimator; does nothing.
+        """
         return self
 
     def get_params(self, deep: bool = False) -> dict[str, Any]:
+        """
+        Return parameters ``a`` and ``b``.
+        """
         return {"a": self.a, "b": self.b}
 
     def set_params(self, a: Any = None, **params: dict[str, Any]) -> NoTransformer:
+        """
+        Set parameter ``a``, ignoring all other parameters.
+        """
         self.a = a
         return self
 
@@ -78,31 +96,60 @@ class NoInvTransformer(
     NoTransformer,
     TransformerMixin,  # type: ignore
 ):
+    """
+    A transformer without an inverse transform.
+    """
+
     # noinspection PyPep8Naming
     def transform(self, X: npt.NDArray[Any]) -> npt.NDArray[Any]:
+        """
+        Return the input unchanged.
+        """
         return X
 
 
 class Transformer(NoInvTransformer):
+    """
+    A transformer with an inverse transform; both return their input unchanged.
+    """
+
     # noinspection PyPep8Naming
     def transform(self, X: npt.NDArray[Any]) -> npt.NDArray[Any]:
+        """
+        Return the input unchanged.
+        """
         return X
 
     # noinspection PyPep8Naming,PyMethodMayBeStatic
     def inverse_transform(self, X: npt.NDArray[Any]) -> npt.NDArray[Any]:
+        """
+        Return the input unchanged.
+        """
         return X
 
 
 class DummyTransformer(Transformer):
-    """Transformer which stores the column means"""
+    """
+    A transformer that stores the column means when fitted.
+    """
 
     def __init__(self, a: Any = None, b: Any = None) -> None:
+        """
+        :param a: an arbitrary parameter
+        :param b: an arbitrary parameter
+        """  # noqa: D205
         super().__init__(a, b)
 
     # noinspection PyPep8Naming,PyAttributeOutsideInit
     def fit(
         self, X: npt.NDArray[Any], y: Any = None, **fit_params: Any
     ) -> DummyTransformer:
+        """
+        Store the column means of ``X``, and the time of fitting.
+
+        The timestamp shows whether a pipeline reused the cached result of an earlier
+        fit.
+        """
         self.means_: npt.NDArray[Any] = np.mean(X, axis=0)
         # store timestamp to figure out whether the result of 'fit' has been
         # cached or not
@@ -113,21 +160,26 @@ class DummyTransformer(Transformer):
 class DummyTransformerDF(
     ColumnPreservingTransformerWrapperDF[DummyTransformer], native=DummyTransformer
 ):
-    """dummy transformer"""
+    """
+    A data frame wrapper for :class:`.DummyTransformer`.
+    """
 
 
 class NoTransformerDF(
     ColumnPreservingTransformerWrapperDF[NoTransformer], native=NoTransformer
 ):
-    """not a transformer"""
+    """
+    A data frame wrapper for :class:`.NoTransformer`.
+    """
 
 
 def test_pipeline_df_memory(
     iris_features: pd.DataFrame, iris_target_sr: pd.Series
 ) -> None:
     """
-    Test memory caching in PipelineDF - taken almost 1:1 from
-    sklearn.tests.test_pipeline
+    Test that a pipeline caches fitted transformers in the given memory.
+
+    Taken almost 1:1 from ``sklearn.tests.test_pipeline``.
     """
     cache_dir = mkdtemp()
 
@@ -218,7 +270,9 @@ def test_pipeline_df_memory(
 
 
 def test_pipeline_df__init() -> None:
-    """Test the various init parameters of the pipeline."""
+    """
+    Test the various init parameters of the pipeline.
+    """
     with pytest.raises(TypeError):
         PipelineDF()
 
@@ -298,7 +352,9 @@ def test_pipeline_df__init() -> None:
 
 
 def test_pipeline_df_raise_set_params_error() -> None:
-    """Test pipeline raises set params error message for nested models."""
+    """
+    Test that pipelines reject invalid parameters, also of nested models.
+    """
     pipe = PipelineDF([("cls", LinearRegressionDF())])
 
     with pytest.raises(
@@ -319,6 +375,12 @@ def test_pipeline_df_raise_set_params_error() -> None:
 def test_feature_union(
     test_data_categorical: pd.DataFrame, sparse_output: bool
 ) -> None:
+    """
+    Test :class:`.FeatureUnionDF` with a one-hot encoder, with and without passthrough.
+
+    Tests dense and sparse output, and that passthrough steps keep their input
+    columns.
+    """
     # the expected column dtype, depending on arg sparse
     dtype_expected = (
         pd.SparseDtype(np.float64, fill_value=0) if sparse_output else np.float64

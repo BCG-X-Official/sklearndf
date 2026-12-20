@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the meta-estimator wrappers, e.g., voting and stacking estimators.
+"""
+
 import logging
 
 import pandas as pd
@@ -29,6 +33,13 @@ log = logging.getLogger(__name__)
 
 
 def test_meta_estimators() -> None:
+    """
+    Test the delegate estimators of meta-estimators.
+
+    The native meta-estimator must receive the native delegate estimators, and only
+    simple regressors and classifiers are accepted as delegates, not pipelines or
+    transformers.
+    """
     classifier_df = RandomForestClassifierDF()
     voting_classifier = VotingClassifierDF(estimators=[("rf", classifier_df)])
     assert voting_classifier.estimators == [("rf", classifier_df)]
@@ -82,6 +93,9 @@ def test_meta_estimators() -> None:
 
 
 def test_meta_estimator_without_delegate() -> None:
+    """
+    Test that a meta-estimator without a delegate estimator raises an error.
+    """
     # the attribute names are listed in a fixed order
     with pytest.raises(
         ValueError,
@@ -96,6 +110,12 @@ def test_meta_estimator_without_delegate() -> None:
 def test_stacking_regressor(
     diabetes_features: pd.DataFrame, diabetes_target_sr: pd.Series
 ) -> None:
+    """
+    Test stacking regressors in a pipeline, and stacking regressors of pipelines.
+
+    Also tests that the final estimator is fitted with one feature per stacked
+    pipeline.
+    """
     from sklearndf.regression import StackingRegressorDF
 
     # basic building blocks
@@ -165,6 +185,12 @@ def test_stacking_regressor(
 def test_stacking_classifier(
     iris_features: pd.DataFrame, iris_target_sr: pd.Series
 ) -> None:
+    """
+    Test stacking classifiers in a pipeline, and stacking classifiers of pipelines.
+
+    With ``passthrough=True``, the final estimator is fitted on the class
+    probabilities of each stacked pipeline and on the original features.
+    """
     from sklearndf.classification import StackingClassifierDF
 
     # basic building blocks

@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Test that sklearndf wraps every scikit-learn estimator, except unsupported ones.
+"""
+
 import itertools
 from collections.abc import Iterable
 from types import ModuleType
@@ -101,6 +105,9 @@ def _find_sklearn_classes_to_cover(
 
 
 def sklearn_classifier_classes() -> list[type]:
+    """
+    Return all scikit-learn classifiers that sklearndf is expected to wrap.
+    """
     return _find_sklearn_classes_to_cover(
         from_modules=find_all_submodules(sklearn),
         subclass_of=ClassifierMixin,
@@ -109,6 +116,9 @@ def sklearn_classifier_classes() -> list[type]:
 
 
 def sklearn_regressor_classes() -> list[type]:
+    """
+    Return all scikit-learn regressors that sklearndf is expected to wrap.
+    """
     return _find_sklearn_classes_to_cover(
         from_modules=find_all_submodules(sklearn),
         subclass_of=RegressorMixin,
@@ -117,6 +127,9 @@ def sklearn_regressor_classes() -> list[type]:
 
 
 def sklearn_pipeline_classes() -> list[type]:
+    """
+    Return all scikit-learn pipeline classes that sklearndf is expected to wrap.
+    """
     pipeline_modules = find_all_submodules(sklearn.pipeline)
     pipeline_modules.add(sklearn.pipeline)
 
@@ -151,6 +164,9 @@ def sklearn_transformer_classes() -> list[type]:
 
 
 def sklearn_clusterer_classes() -> list[type]:
+    """
+    Return all scikit-learn clusterers that sklearndf is expected to wrap.
+    """
     return _find_sklearn_classes_to_cover(
         from_modules=find_all_submodules(sklearn),
         subclass_of=ClusterMixin,
@@ -210,8 +226,7 @@ def test_transformer_coverage(sklearn_transformer_cls: type[TransformerMixin]) -
 )
 def test_pipeline_coverage(sklearn_pipeline_cls: type[Pipeline]) -> None:
     """
-    Check if each sklearn pipeline estimator has
-    a wrapped sklearndf counterpart.
+    Check if each sklearn pipeline class has a wrapped sklearndf counterpart.
     """
     # noinspection PyTypeChecker
     sklearn_classes = sklearn_delegate_classes(sklearndf.pipeline)

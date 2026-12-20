@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the feature selectors in :mod:`sklearndf.transformation.extra`.
+"""
+
 from collections.abc import Callable
 from typing import Any
 
@@ -90,8 +94,7 @@ def test_feature_selection_df(
     feature_selector_cls: type[TransformerDF], feature_selector_params: dict[str, Any]
 ) -> None:
     """
-    Test feature selection using the Boruta or ARFS package using a simple synthetic
-    dataset.
+    Test feature selection with Boruta or ARFS on a synthetic dataset.
 
     :param feature_selector_cls: The feature selector class to test.
     :param feature_selector_params: The parameters to use for the feature selector.
@@ -113,8 +116,10 @@ def test_feature_selection_pipeline_df(
     diabetes_target: str,
 ) -> None:
     """
-    Test feature selection using the Boruta or ARFS package using the diabetes
-    dataset.
+    Test feature selection with Boruta or ARFS in a pipeline, on the diabetes dataset.
+
+    The key features ``bmi``, ``bp`` and ``s5`` must be selected, and at most two
+    other features.
 
     :param feature_selector_cls: The feature selector class to test.
     :param feature_selector_params: The parameters to use for the feature selector.

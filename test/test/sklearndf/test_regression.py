@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the regressor wrappers in :mod:`sklearndf.regression`.
+"""
+
 from typing import Any
 
 import pandas as pd
@@ -32,6 +36,9 @@ REGRESSORS_TO_TEST: list[type[EstimatorWrapperDF[BaseEstimator]]] = iterate_clas
 
 
 def test_regressor_count() -> None:
+    """
+    Test the number of regressor wrappers for the installed scikit-learn version.
+    """
     n = len(REGRESSORS_TO_TEST)
 
     print(f"Testing {n} regressors.")
@@ -78,7 +85,9 @@ def test_wrapped_fit_predict(
     diabetes_target_sr: pd.Series,
     diabetes_target_df: pd.DataFrame,
 ) -> None:
-    """Test fit & predict of wrapped sklearn regressors"""
+    """
+    Test ``fit`` and ``predict`` of the regressor wrappers.
+    """
     parameters: dict[str, Any] = DEFAULT_REGRESSOR_PARAMETERS.get(
         sklearndf_cls.__name__, {}
     )
@@ -121,6 +130,9 @@ def test_wrapped_partial_fit(
     diabetes_target_sr: pd.Series,
     diabetes_target_df: pd.DataFrame,
 ) -> None:
+    """
+    Test ``partial_fit`` of the regressor wrappers that support it.
+    """
     # noinspection PyArgumentList
     regressor = sklearndf_cls(
         **DEFAULT_REGRESSOR_PARAMETERS.get(f"{sklearndf_cls.__name__}_partial_fit", {})

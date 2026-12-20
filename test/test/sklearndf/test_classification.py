@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the classifier wrappers in :mod:`sklearndf.classification`.
+"""
+
 from itertools import chain
 from typing import Any
 
@@ -28,6 +32,9 @@ CLASSIFIERS_TO_TEST = iterate_classes(
 
 
 def test_classifier_count() -> None:
+    """
+    Test the number of classifier wrappers for the installed scikit-learn version.
+    """
     n = len(CLASSIFIERS_TO_TEST)
 
     print(f"Testing {n} classifiers.")
@@ -100,7 +107,9 @@ def test_wrapped_fit_predict(
     iris_targets_df: pd.DataFrame,
     iris_targets_binary_df: pd.DataFrame,
 ) -> None:
-    """Test fit & predict & predict[_log]_proba of wrapped sklearn classifiers"""
+    """
+    Test ``fit``, ``predict`` and ``predict[_log]_proba`` of the classifier wrappers.
+    """
     # noinspection PyArgumentList
     parameters: dict[str, Any] = CLASSIFIER_INIT_PARAMETERS.get(
         sklearndf_cls.__name__, {}
@@ -200,6 +209,11 @@ def test_wrapped_partial_fit(
     iris_target_sr: pd.Series,
     iris_targets_df: pd.DataFrame,
 ) -> None:
+    """
+    Test ``partial_fit`` of the classifier wrappers that support it.
+
+    The first call must fail if the ``classes`` argument is not passed.
+    """
     # noinspection PyArgumentList
     classifier: ClassifierDF = sklearndf_cls(
         **CLASSIFIER_INIT_PARAMETERS.get(f"{sklearndf_cls.__name__}_partial_fit", {})

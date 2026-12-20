@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of :class:`.ClusterPipelineDF`.
+"""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,6 +18,11 @@ from test.sklearndf.pipeline import make_simple_transformer
 def test_clustering_pipeline_df(
     iris_features: pd.DataFrame, iris_target_sr: pd.DataFrame
 ) -> None:
+    """
+    Test fitting and predicting with a cluster pipeline.
+
+    Also tests that the pipeline rejects native scikit-learn estimators.
+    """
     cls_p_df = ClusterPipelineDF(
         clusterer=KMeansDF(n_clusters=4),
         preprocessing=make_simple_transformer(

@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the clusterer wrappers in :mod:`sklearndf.clustering`.
+"""
+
 import pandas as pd
 import pytest
 
@@ -19,6 +23,9 @@ CLUSTERERS_WITH_AGGLOMERATION = CLUSTERERS_TO_TEST + [FeatureAgglomerationDF]
 
 
 def test_clusterer_count() -> None:
+    """
+    Test the number of clusterer wrappers for the installed scikit-learn version.
+    """
     n = len(CLUSTERERS_TO_TEST)
 
     print(f"Testing {n} clusterers.")
@@ -33,7 +40,9 @@ def test_clusterer_count() -> None:
 def test_clusterer_fit_predict_call(
     iris_features: pd.DataFrame, sklearn_clusterer_cls: type[ClusterDF]
 ) -> None:
-    """Check if each sklearndf clusterer supports fit_predict method"""
+    """
+    Test that each clusterer wrapper supports ``fit_predict``.
+    """
     clusterer_instance = sklearn_clusterer_cls()
 
     assert not clusterer_instance.is_fitted
@@ -48,7 +57,9 @@ def test_clusterer_fit_predict_call(
 def test_clusterer_fit_call(
     iris_features: pd.DataFrame, sklearn_clusterer_cls: type[ClusterDF]
 ) -> None:
-    """Check if each sklearndf clusterer supports fit method"""
+    """
+    Test that each clusterer wrapper supports ``fit``.
+    """
     clusterer_instance = sklearn_clusterer_cls()
 
     assert not clusterer_instance.is_fitted

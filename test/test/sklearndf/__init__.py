@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the sklearndf package, and helper functions shared by these tests.
+"""
+
 import re
 import sys
 from collections.abc import Iterable
@@ -26,7 +30,9 @@ OVERRIDDEN_SKLEARN_CLASSES = {
 def find_all_classes(
     *modules: ModuleType,
 ) -> set[type[EstimatorWrapperDF[BaseEstimator]]]:
-    """Finds all Class members in given module/modules."""
+    """
+    Find all classes defined or imported in the given modules.
+    """
     types: set[type[EstimatorWrapperDF[BaseEstimator]]] = set()
 
     def _add_classes_from_module(_m: ModuleType) -> None:
@@ -42,7 +48,9 @@ def find_all_classes(
 
 
 def find_all_submodules(parent_module: ModuleType) -> set[ModuleType]:
-    """Finds all submodules for a parent module."""
+    """
+    Find all loaded submodules of the given parent module.
+    """
     parent_name = f"{parent_module.__name__}."
     return {
         module
@@ -55,8 +63,9 @@ def sklearn_delegate_classes(
     module: ModuleType,
 ) -> dict[type[BaseEstimator], type[EstimatorWrapperDF[BaseEstimator]]]:
     """
-    Create a dictionary mapping sklearn classes to their corresponding sklearndf
-    classes.
+    Map scikit-learn classes to the sklearndf classes in a module that wrap them.
+
+    Only non-abstract wrapper classes of a specific native class are considered.
     """
     return {
         OVERRIDDEN_SKLEARN_CLASSES.get(
@@ -73,7 +82,11 @@ def iterate_classes(
     matching: str,
     excluding: str | Iterable[str] | None = None,
 ) -> list[type[EstimatorWrapperDF[BaseEstimator]]]:
-    """Helper to return all classes with matching name from Python module(s)"""
+    """
+    Return all classes in the given modules with names matching a pattern.
+
+    Classes with names matching any of the ``excluding`` patterns are omitted.
+    """
     if not isinstance(from_modules, Iterable):
         from_modules = (from_modules,)
 
@@ -91,7 +104,9 @@ def iterate_classes(
 def get_sklearndf_wrapper_class(
     to_wrap: type[BaseEstimator], from_module: ModuleType
 ) -> type[EstimatorWrapperDF[BaseEstimator]]:
-    """Helper to return the wrapped counterpart for a sklearn class"""
+    """
+    Return the sklearndf class in the given module that wraps a scikit-learn class.
+    """
     try:
         return sklearn_delegate_classes(from_module)[to_wrap]
 
@@ -102,7 +117,12 @@ def get_sklearndf_wrapper_class(
 
 
 def check_expected_not_fitted_error(estimator: EstimatorDF) -> None:
-    """Check if transformers & learners raise NotFittedError"""
+    """
+    Check that an unfitted transformer or learner raises a ``NotFittedError``.
+
+    If the sklearndf estimator raises a different exception, check that the native
+    estimator raises the same exception.
+    """
     test_x = pd.DataFrame(data=list(range(10)))
 
     def check_sklearndf_call(

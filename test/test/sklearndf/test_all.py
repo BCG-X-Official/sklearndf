@@ -11,8 +11,9 @@ import sklearndf
 
 def test_all_declarations() -> None:
     """
-    Test that the ``__all__`` declarations of all sklearndf modules are complete, and
-    list only classes and functions defined in the same module.
+    Test that the ``__all__`` declarations of all sklearndf modules are complete.
+
+    They must list only classes and functions defined in the same module.
     """
     validate__all__declarations(
         sklearndf,

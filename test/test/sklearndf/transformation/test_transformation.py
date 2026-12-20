@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of the transformer wrappers in :mod:`sklearndf.transformation`.
+"""
+
 from typing import Any, cast
 
 import numpy as np
@@ -68,6 +72,9 @@ TRANSFORMERS_TO_TEST.append(FeatureAgglomerationDF)
 
 
 def test_transformer_count() -> None:
+    """
+    Test the number of transformer wrappers for the installed scikit-learn version.
+    """
     n = len(TRANSFORMERS_TO_TEST)
 
     print(f"Testing {n} transformers.")
@@ -79,6 +86,9 @@ def test_transformer_count() -> None:
 
 @pytest.fixture
 def test_data() -> pd.DataFrame:
+    """
+    Provide a small data frame with two numerical and two categorical columns.
+    """
     return pd.DataFrame(
         data={
             "c0": [0.0, 1.0, 2.5, 3.0, 4.0, 5.2, 6.0, 7.0, 8.0, 9.0],
@@ -91,6 +101,9 @@ def test_data() -> pd.DataFrame:
 
 @pytest.mark.parametrize(argnames="sklearndf_cls", argvalues=TRANSFORMERS_TO_TEST)
 def test_wrapped_constructor(sklearndf_cls: type[TransformerDF]) -> None:
+    """
+    Test that the transformer wrappers are created with the correct estimator type.
+    """
     transformer_df: TransformerDF = sklearndf_cls()
 
     if isinstance(transformer_df, RegressorDF):
@@ -110,6 +123,12 @@ def test_wrapped_constructor(sklearndf_cls: type[TransformerDF]) -> None:
 
 
 def test_special_wrapped_constructors() -> None:
+    """
+    Test creating the transformer wrappers that require constructor arguments.
+
+    ``KBinsDiscretizerDF`` must raise a ``NotImplementedError`` with the default
+    ``encode`` argument.
+    """
     rf = RandomForestClassifierDF()
 
     SelectFromModelDF(estimator=rf)
@@ -139,6 +158,12 @@ def test_special_wrapped_constructors() -> None:
 def test_fit_transform(
     sklearn_cls: type[BaseEstimator], test_data: pd.DataFrame
 ) -> None:
+    """
+    Test that the wrappers of scalers and similar transformers match the native ones.
+
+    Compares ``fit``, ``transform``, ``fit_transform``, ``inverse_transform``, and
+    the feature names in and out.
+    """
     # we only need the numerical column of the test data
     test_data = test_data.select_dtypes(include=float)
 
@@ -199,6 +224,12 @@ def test_fit_transform(
 
 
 def test_column_transformer(test_data: pd.DataFrame) -> None:
+    """
+    Test that :class:`.ColumnTransformerDF` behaves like the native column transformer.
+
+    Covers the ``remainder`` options, and ``verbose_feature_names_out`` disabled,
+    enabled or left at its default.
+    """
     numeric_columns: list[str] = test_data.select_dtypes(include=float).columns.tolist()
     assert numeric_columns == ["c0", "c2"]
 
@@ -293,6 +324,9 @@ def test_column_transformer(test_data: pd.DataFrame) -> None:
 def test_column_transformer_with_unmatched_transformation(
     test_data: pd.DataFrame,
 ) -> None:
+    """
+    Test a column transformer with a transformer that is applied to no columns.
+    """
     # Test that a ColumnTransformerDF with a transformer that does not match any
     # columns does not raise an error.
     numeric_data = test_data.select_dtypes(include=float)
@@ -313,6 +347,11 @@ def test_column_transformer_with_unmatched_transformation(
 
 
 def test_normalizer_df() -> None:
+    """
+    Test that :class:`.NormalizerDF` matches the native normalizer.
+
+    Inverse transformation is not supported and must raise an error.
+    """
     x = [[4.0, 1.0, 2.0, 2.0], [1.0, 3.0, 9.0, 3.0], [5.0, 7.0, 5.0, 1.0]]
     test_df = pd.DataFrame(x, columns=pd.Index(["a", "b", "c", "d"], name="feature_in"))
 
@@ -344,6 +383,11 @@ def test_normalizer_df() -> None:
 
 
 def test_simple_imputer_df() -> None:
+    """
+    Test :class:`.SimpleImputerDF` with missing indicators against the native imputer.
+
+    Also tests the inverse transform, which drops the indicator columns.
+    """
     x = np.array(
         [[4.0, 1.0, 2.0, np.nan], [1.0, np.nan, 9.0, 3.0], [np.nan, np.nan, 5.0, 1.0]]
     )
@@ -398,6 +442,9 @@ def test_simple_imputer_df() -> None:
 
 @pytest.fixture
 def df_outlier() -> pd.DataFrame:
+    """
+    Provide a small data frame of integers with outliers.
+    """
     return pd.DataFrame(
         data={
             "c0": [0, 1, 2, 3, 4],
@@ -412,6 +459,13 @@ def df_outlier() -> pd.DataFrame:
 def test_one_hot_encoding(
     test_data_categorical: pd.DataFrame, sparse_output: bool
 ) -> None:
+    """
+    Test the columns and values produced by :class:`.OneHotEncoderDF`.
+
+    Covers the ``drop`` options and the grouping of infrequent categories, with
+    dense and sparse output.
+    """
+
     def _make_frame(data: dict[str, list[float]]) -> pd.DataFrame:
         if sparse_output:
             df = pd.DataFrame(

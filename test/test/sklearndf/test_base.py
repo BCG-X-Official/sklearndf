@@ -1,5 +1,9 @@
 # Copyright (C) 2019-2026 Boston Consulting Group
 
+"""
+Tests of cloning, parameter handling and representation of sklearndf estimators.
+"""
+
 # inspired by:
 # https://github.com/scikit-learn/scikit-learn/blob/master/sklearn/tests/test_base.py
 
@@ -36,7 +40,15 @@ from sklearndf.wrapper import (
 class DummyEstimator(
     BaseEstimator,  # type: ignore
 ):
+    """
+    A native estimator with two parameters, used to test the wrapper classes.
+    """
+
     def __init__(self, l1: int = 0, empty: Any = None) -> None:
+        """
+        :param l1: an integer parameter
+        :param empty: a parameter for arbitrary values, e.g., empty arrays
+        """  # noqa: D205
         self.l1 = l1
         self.empty = empty
 
@@ -44,7 +56,15 @@ class DummyEstimator(
 class DummyEstimator2(
     BaseEstimator,  # type: ignore
 ):
+    """
+    A native estimator with two parameters, used to test nested estimators.
+    """
+
     def __init__(self, a: Any = None, b: Any = None) -> None:
+        """
+        :param a: an arbitrary parameter, e.g., a nested estimator
+        :param b: an arbitrary parameter, e.g., a nested estimator
+        """  # noqa: D205
         self.a = a
         self.b = b
 
@@ -52,7 +72,15 @@ class DummyEstimator2(
 class DummyEstimator3(
     BaseEstimator,  # type: ignore
 ):
+    """
+    A native estimator with two parameters, used as a nested estimator.
+    """
+
     def __init__(self, c: int = 0, d: Any = None) -> None:
+        """
+        :param c: an integer parameter
+        :param d: an arbitrary parameter
+        """  # noqa: D205
         self.c = c
         self.d = d
 
@@ -70,6 +98,9 @@ class DummyEstimator3DF(EstimatorWrapperDF[DummyEstimator3], native=DummyEstimat
 
 
 def test_clone() -> None:
+    """
+    Test that cloning an estimator creates a deep copy with the same parameters.
+    """
     # Tests that clone creates a correct deep copy.
     # We create an estimator, make a copy of its original state
     # (which, in this case, is the current state of the estimator),
@@ -87,6 +118,9 @@ def test_clone() -> None:
 
 
 def test_clone_2() -> None:
+    """
+    Test that cloning an estimator does not copy attributes other than parameters.
+    """
     # Tests that clone doesn't copy everything.
     # We first create an estimator, give it an own attribute, and
     # make a copy of its original state. Then we check that the copy doesn't
@@ -101,6 +135,9 @@ def test_clone_2() -> None:
 
 
 def test_clone_empty_array() -> None:
+    """
+    Test cloning estimators with empty dense or sparse arrays as parameters.
+    """
     # Regression test for cloning estimators with empty arrays
     clf = DummyEstimatorDF(empty=np.array([]))
     clf2 = clf.clone()
@@ -112,6 +149,9 @@ def test_clone_empty_array() -> None:
 
 
 def test_clone_nan() -> None:
+    """
+    Test that cloning an estimator keeps a ``nan`` parameter as the same object.
+    """
     # Regression test for cloning estimators with default parameter as np.nan
     clf = DummyEstimatorDF(empty=np.nan)
     clf2 = clf.clone()
@@ -120,6 +160,9 @@ def test_clone_nan() -> None:
 
 
 def test_clone_sparse_matrices() -> None:
+    """
+    Test cloning estimators with sparse matrices of all scipy types as parameters.
+    """
     sparse_matrix_classes = [
         getattr(sp, name)
         for name in dir(sp)
@@ -135,6 +178,9 @@ def test_clone_sparse_matrices() -> None:
 
 
 def test_clone_estimator_types() -> None:
+    """
+    Test cloning estimators with a class, not an instance, as a parameter.
+    """
     # Check that clone works for parameters that are types rather than
     # instances
     clf = DummyEstimatorDF(empty=DummyEstimator)
@@ -144,6 +190,12 @@ def test_clone_estimator_types() -> None:
 
 
 def test_repr() -> None:
+    """
+    Test the representation of estimators, including nested estimators.
+
+    Also tests the length of the representation of an estimator with a long list
+    parameter.
+    """
     # Smoke test the repr of the base estimator.
     repr(DummyEstimatorDF())
 
@@ -163,12 +215,21 @@ def test_repr() -> None:
 
 
 def test_str() -> None:
+    """
+    Test that ``str()`` works for an estimator.
+    """
     # Smoke test the str of the base estimator
     my_estimator = DummyEstimatorDF()
     str(my_estimator)
 
 
 def test_html_repr() -> None:
+    """
+    Test that the HTML representation of a pipeline matches scikit-learn's.
+
+    Element ids are replaced by a placeholder, since scikit-learn generates new ids
+    for every call.
+    """
     # store the original display config
     display_original = sklearn.get_config()["display"]
 
@@ -207,6 +268,9 @@ def test_html_repr() -> None:
 
 
 def test_get_params() -> None:
+    """
+    Test getting and setting the parameters of nested estimators.
+    """
     test = DummyEstimator2DF(DummyEstimator3DF(), DummyEstimator3DF())
 
     assert "a__d" in test.get_params(deep=True)
@@ -220,6 +284,9 @@ def test_get_params() -> None:
 
 
 def test_is_classifier() -> None:
+    """
+    Test that a classifier is recognised as such, also in a grid search or pipeline.
+    """
     svc = SVCDF()
     assert is_classifier(svc)
     assert is_classifier(GridSearchCV(svc, {"C": [0.1, 1]}))
@@ -228,6 +295,9 @@ def test_is_classifier() -> None:
 
 
 def test_set_params() -> None:
+    """
+    Test that setting unknown parameters of a nested estimator raises an error.
+    """
     # test nested estimator parameter setting
     clf = Pipeline([("svc", SVCDF())])
     # non-existing parameter in svc
@@ -241,6 +311,12 @@ def test_set_params() -> None:
 
 
 def test_set_params_updates_valid_params() -> None:
+    """
+    Test that ``set_params`` validates parameters against a new nested estimator.
+
+    Setting ``estimator`` and ``estimator__C`` at the same time must set ``C`` of the
+    new estimator, which the replaced decision tree does not have.
+    """
     # Check that set_params tries to set SVC().C, not
     # DecisionTreeClassifier().C
     gs = GridSearchCV(DecisionTreeClassifierDF(), {})
@@ -251,6 +327,9 @@ def test_set_params_updates_valid_params() -> None:
 
 # noinspection PyUnusedLocal
 def test_native_class_validation() -> None:
+    """
+    Test that wrapper classes reject native classes that do not match their type.
+    """
     with pytest.raises(
         TypeError,
         match=(
@@ -320,6 +399,9 @@ def test_native_class_validation() -> None:
     reason="This test requires scikit-learn 1.6 or later",
 )
 def test_sklearn_tags() -> None:
+    """
+    Test the scikit-learn tags of a simple sklearndf estimator.
+    """
     # Check that sklearn tags are correctly set for the DummyEstimatorDF
     estimator = DummyEstimatorDF()
     tags = estimator.__sklearn_tags__()
