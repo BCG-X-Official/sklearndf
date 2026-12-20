@@ -21,9 +21,9 @@ from sklearn.kernel_approximation import AdditiveChi2Sampler
 from sklearn.manifold import Isomap
 from sklearn.preprocessing import FunctionTransformer, KBinsDiscretizer, OneHotEncoder
 
-from ... import TransformerDF
-from ..._util import hstack_frames, is_sparse_frame, sparse_frame_density
-from ...wrapper import TransformerWrapperDF
+from sklearndf import TransformerDF
+from sklearndf._util import hstack_frames, is_sparse_frame, sparse_frame_density
+from sklearndf.wrapper import TransformerWrapperDF
 
 log = logging.getLogger(__name__)
 
@@ -408,7 +408,7 @@ class ColumnTransformerWrapperDF(
             )
         ]
         if non_compliant_transformers:
-            from .. import ColumnTransformerDF
+            from sklearndf.transformation import ColumnTransformerDF
 
             raise ValueError(
                 f"{ColumnTransformerDF.__name__} only accepts instances of "
@@ -537,7 +537,7 @@ class ImputerWrapperDF(
 
         # if the add_indicator flag is set, we will get additional "missing" columns
         if delegate_estimator.add_indicator:
-            from .. import MissingIndicatorDF
+            from sklearndf.transformation import MissingIndicatorDF
 
             missing_indicator = MissingIndicatorDF.from_fitted(
                 estimator=delegate_estimator.indicator_,

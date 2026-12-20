@@ -8,8 +8,8 @@ import logging
 from sklearn.ensemble import StackingClassifier
 from sklearn.naive_bayes import CategoricalNB
 
-from ..wrapper.stacking import StackingClassifierWrapperDF
 from .wrapper import PartialFitClassifierWrapperDF
+from sklearndf.wrapper.stacking import StackingClassifierWrapperDF
 
 log = logging.getLogger(__name__)
 

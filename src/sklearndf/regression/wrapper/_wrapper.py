@@ -12,12 +12,12 @@ from sklearn.base import RegressorMixin
 from sklearn.isotonic import IsotonicRegression
 from sklearn.multioutput import MultiOutputRegressor
 
-from ...transformation.wrapper import (
+from sklearndf.transformation.wrapper import (
     ColumnPreservingTransformerWrapperDF,
     NumpyTransformerWrapperDF,
     SingleColumnTransformerWrapperDF,
 )
-from ...wrapper import MetaEstimatorWrapperDF, RegressorWrapperDF
+from sklearndf.wrapper import MetaEstimatorWrapperDF, RegressorWrapperDF
 
 log = logging.getLogger(__name__)
 

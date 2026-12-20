@@ -13,8 +13,8 @@ from sklearn.base import ClassifierMixin
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.multioutput import ClassifierChain, MultiOutputClassifier
 
-from ...transformation.wrapper import NComponentsDimensionalityReductionWrapperDF
-from ...wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
+from sklearndf.transformation.wrapper import NComponentsDimensionalityReductionWrapperDF
+from sklearndf.wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 

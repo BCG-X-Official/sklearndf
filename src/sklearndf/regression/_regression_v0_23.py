@@ -7,7 +7,7 @@ import logging
 
 from sklearn.linear_model import GammaRegressor, PoissonRegressor, TweedieRegressor
 
-from ..wrapper import RegressorWrapperDF
+from sklearndf.wrapper import RegressorWrapperDF
 
 log = logging.getLogger(__name__)
 

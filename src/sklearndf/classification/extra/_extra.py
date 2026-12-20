@@ -6,9 +6,9 @@ import logging
 
 from sklearn.base import ClassifierMixin
 
-from ..._util import remove_invalid_lgbm_type_hint
-from ...wrapper import ClassifierWrapperDF
-from ...wrapper._missing import _make_missing_estimator
+from sklearndf._util import remove_invalid_lgbm_type_hint
+from sklearndf.wrapper import ClassifierWrapperDF
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 

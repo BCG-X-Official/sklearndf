@@ -51,7 +51,6 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.svm import SVR, LinearSVR, NuSVR
 from sklearn.tree import DecisionTreeRegressor, ExtraTreeRegressor
 
-from ..wrapper import RegressorWrapperDF
 from .wrapper import (
     IsotonicRegressionWrapperDF,
     MetaRegressorWrapperDF,
@@ -59,6 +58,7 @@ from .wrapper import (
     PartialFitRegressorWrapperDF,
     RegressorTransformerWrapperDF,
 )
+from sklearndf.wrapper import RegressorWrapperDF
 
 # noinspection PyProtectedMember
 

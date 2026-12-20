@@ -21,9 +21,13 @@ from sklearn.base import (
 
 from pytools.api import inheritdoc, subsdoc
 
-from ... import ClassifierDF, LearnerDF, RegressorDF, SupervisedLearnerDF
-from .. import ClassifierWrapperDF, RegressorWrapperDF, SupervisedLearnerWrapperDF
-from ..numpy import ClassifierNPDF, RegressorNPDF, SupervisedLearnerNPDF
+from sklearndf import ClassifierDF, LearnerDF, RegressorDF, SupervisedLearnerDF
+from sklearndf.wrapper import (
+    ClassifierWrapperDF,
+    RegressorWrapperDF,
+    SupervisedLearnerWrapperDF,
+)
+from sklearndf.wrapper.numpy import ClassifierNPDF, RegressorNPDF, SupervisedLearnerNPDF
 
 log = logging.getLogger(__name__)
 

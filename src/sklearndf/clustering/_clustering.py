@@ -17,8 +17,8 @@ from sklearn.cluster import (
     SpectralClustering,
 )
 
-from ..wrapper import ClusterWrapperDF
 from .wrapper import FeatureAgglomerationWrapperDF, KMeansBaseWrapperDF
+from sklearndf.wrapper import ClusterWrapperDF
 
 log = logging.getLogger(__name__)
 

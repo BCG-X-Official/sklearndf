@@ -10,8 +10,11 @@ from typing import Generic, TypeVar
 import pandas as pd
 from sklearn.feature_selection import SelectorMixin
 
-from ....wrapper import MetaEstimatorWrapperDF
-from ...wrapper import ColumnSubsetTransformerWrapperDF, NumpyTransformerWrapperDF
+from sklearndf.transformation.wrapper import (
+    ColumnSubsetTransformerWrapperDF,
+    NumpyTransformerWrapperDF,
+)
+from sklearndf.wrapper import MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 

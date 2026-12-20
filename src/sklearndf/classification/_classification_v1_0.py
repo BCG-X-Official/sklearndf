@@ -7,7 +7,7 @@ import logging
 
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-from ..wrapper import ClassifierWrapperDF
+from sklearndf.wrapper import ClassifierWrapperDF
 
 log = logging.getLogger(__name__)
 

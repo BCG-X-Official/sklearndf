@@ -8,7 +8,7 @@ import logging
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import QuantileRegressor
 
-from ..wrapper import RegressorWrapperDF
+from sklearndf.wrapper import RegressorWrapperDF
 
 log = logging.getLogger(__name__)
 

@@ -6,9 +6,9 @@ import logging
 
 from sklearn.base import RegressorMixin
 
-from ..._util import remove_invalid_lgbm_type_hint
-from ...wrapper import RegressorWrapperDF
-from ...wrapper._missing import _make_missing_estimator
+from sklearndf._util import remove_invalid_lgbm_type_hint
+from sklearndf.wrapper import RegressorWrapperDF
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 

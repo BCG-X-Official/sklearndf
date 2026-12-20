@@ -11,7 +11,7 @@ import pandas as pd
 
 from pytools.api import inheritdoc
 
-from .. import (
+from sklearndf import (
     ClassifierDF,
     ClusterDF,
     EstimatorDF,

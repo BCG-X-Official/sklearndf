@@ -7,7 +7,7 @@ import logging
 
 from sklearn.ensemble import StackingRegressor
 
-from ..wrapper.stacking import StackingRegressorWrapperDF
+from sklearndf.wrapper.stacking import StackingRegressorWrapperDF
 
 log = logging.getLogger(__name__)
 

@@ -14,8 +14,8 @@ from scipy import sparse
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import FunctionTransformer
 
-from ..._util import hstack_frames
 from sklearndf import EstimatorDF, TransformerDF, __sklearn_1_6__, __sklearn_version__
+from sklearndf._util import hstack_frames
 from sklearndf.wrapper import (
     ClassifierWrapperDF,
     RegressorWrapperDF,

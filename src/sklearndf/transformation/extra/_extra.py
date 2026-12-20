@@ -8,7 +8,7 @@ import logging
 
 from sklearn.base import BaseEstimator, TransformerMixin
 
-from ...wrapper._missing import _make_missing_estimator
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 

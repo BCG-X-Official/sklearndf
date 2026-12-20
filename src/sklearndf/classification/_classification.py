@@ -45,7 +45,6 @@ from sklearn.semi_supervised import LabelPropagation, LabelSpreading
 from sklearn.svm import SVC, LinearSVC, NuSVC
 from sklearn.tree import DecisionTreeClassifier, ExtraTreeClassifier
 
-from ..wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 from .wrapper import (
     ClassifierChainWrapperDF,
     LinearDiscriminantAnalysisWrapperDF,
@@ -53,6 +52,7 @@ from .wrapper import (
     MultiOutputClassifierWrapperDF,
     PartialFitClassifierWrapperDF,
 )
+from sklearndf.wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 

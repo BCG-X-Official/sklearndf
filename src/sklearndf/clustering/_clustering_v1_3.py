@@ -6,7 +6,7 @@ import logging
 
 from sklearn.cluster import HDBSCAN
 
-from ..wrapper import ClusterWrapperDF
+from sklearndf.wrapper import ClusterWrapperDF
 
 log = logging.getLogger(__name__)
 
