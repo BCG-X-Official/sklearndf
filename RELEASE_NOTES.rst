@@ -127,6 +127,9 @@ no longer released as a conda package.
   :class:`.VotingRegressorDF` and :class:`.VotingClassifierDF`, can be cloned with
   :meth:`~.EstimatorDF.clone` and :func:`sklearn.base.clone`; their constructor no
   longer replaces a list of native estimators with a copy, which made cloning fail
+- FIX: :func:`typing.get_type_hints` no longer fails with a :class:`NameError` for the
+  ``__init__`` method of DF classes whose native class has no ``__init__`` of its own,
+  such as :class:`.LabelEncoderDF`
 - FIX: the :class:`RuntimeError` raised when instantiating an estimator that is not
   available now includes the reason why importing the native estimator failed, e.g.,
   for packages that are installed but cannot be imported
