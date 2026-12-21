@@ -6,7 +6,7 @@ Estimator adapter classes to handle numpy arrays in meta-estimators.
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import Any, Generic, Self, TypeVar
+from typing import Any, Self
 
 import numpy as np
 import numpy.typing as npt
@@ -34,26 +34,11 @@ __all__ = [
     "TransformerNPDF",
 ]
 
-#
-# type variables
-#
-
-T_DelegateEstimatorDF = TypeVar("T_DelegateEstimatorDF", bound=EstimatorDF)
-T_DelegateLearnerDF = TypeVar("T_DelegateLearnerDF", bound=LearnerDF)
-T_DelegateSupervisedLearnerDF = TypeVar(
-    "T_DelegateSupervisedLearnerDF", bound=SupervisedLearnerDF
-)
-T_DelegateClassifierDF = TypeVar("T_DelegateClassifierDF", bound=ClassifierDF)
-T_DelegateRegressorDF = TypeVar("T_DelegateRegressorDF", bound=RegressorDF)
-T_DelegateTransformerDF = TypeVar("T_DelegateTransformerDF", bound=TransformerDF)
-T_EstimatorNPDF = TypeVar("T_EstimatorNPDF", bound="EstimatorNPDF[EstimatorDF]")
-
 
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
-class EstimatorNPDF(
+class EstimatorNPDF[T_DelegateEstimatorDF: EstimatorDF](
     EstimatorDF,
-    Generic[T_DelegateEstimatorDF],
 ):
     """
     Adapter class that delegates to :class:`.EstimatorDF` and accepts numpy arrays.
@@ -169,8 +154,8 @@ class EstimatorNPDF(
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="LearnerDF", using=EstimatorNPDF)
-class LearnerNPDF(
-    EstimatorNPDF[T_DelegateLearnerDF], LearnerDF, Generic[T_DelegateLearnerDF]
+class LearnerNPDF[T_DelegateLearnerDF: LearnerDF](
+    EstimatorNPDF[T_DelegateLearnerDF], LearnerDF
 ):
     """See :class:`.EstimatorNPDF`."""
 
@@ -188,10 +173,9 @@ class LearnerNPDF(
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="SupervisedLearnerDF", using=EstimatorNPDF)
-class SupervisedLearnerNPDF(
+class SupervisedLearnerNPDF[T_DelegateSupervisedLearnerDF: SupervisedLearnerDF](
     LearnerNPDF[T_DelegateSupervisedLearnerDF],
     SupervisedLearnerDF,
-    Generic[T_DelegateSupervisedLearnerDF],
 ):
     """See :class:`.EstimatorNPDF`."""
 
@@ -216,10 +200,9 @@ class SupervisedLearnerNPDF(
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="ClassifierDF", using=EstimatorNPDF)
-class ClassifierNPDF(
+class ClassifierNPDF[T_DelegateClassifierDF: ClassifierDF](
     SupervisedLearnerNPDF[T_DelegateClassifierDF],
     ClassifierDF,
-    Generic[T_DelegateClassifierDF],
 ):
     """See :class:`.EstimatorNPDF`."""
 
@@ -256,10 +239,9 @@ class ClassifierNPDF(
 
 # noinspection PyPep8Naming
 @subsdoc(pattern="EstimatorDF", replacement="RegressorDF", using=EstimatorNPDF)
-class RegressorNPDF(
+class RegressorNPDF[T_DelegateRegressorDF: RegressorDF](
     SupervisedLearnerNPDF[T_DelegateRegressorDF],
     RegressorDF,
-    Generic[T_DelegateRegressorDF],
 ):
     """See :class:`.EstimatorNPDF`."""
 
@@ -271,10 +253,9 @@ class RegressorNPDF(
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="TransformerDF", using=EstimatorNPDF)
-class TransformerNPDF(
+class TransformerNPDF[T_DelegateTransformerDF: TransformerDF](
     EstimatorNPDF[T_DelegateTransformerDF],
     TransformerDF,
-    Generic[T_DelegateTransformerDF],
 ):
     """See superclass."""
 

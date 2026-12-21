@@ -6,7 +6,6 @@ Core implementation of :mod:`sklearndf.clustering.wrapper`.
 
 import logging
 from abc import ABCMeta
-from typing import Generic, TypeVar
 
 import pandas as pd
 from pytools.fit import fitted_only
@@ -23,20 +22,13 @@ __all__ = [
 ]
 
 #
-# Type variables
-#
-
-T_NativeKMeans = TypeVar("T_NativeKMeans", KMeans, MiniBatchKMeans)
-
-
-#
 # Wrapper classes
 #
 
 
 # noinspection PyPep8Naming
-class KMeansBaseWrapperDF(
-    ClusterWrapperDF[T_NativeKMeans], Generic[T_NativeKMeans], metaclass=ABCMeta
+class KMeansBaseWrapperDF[T_NativeKMeans: (KMeans, MiniBatchKMeans)](
+    ClusterWrapperDF[T_NativeKMeans], metaclass=ABCMeta
 ):
     """
     DF wrapper for KMeans-like algorithms, e.g., :class:`sklearn.cluster.KMeans`.

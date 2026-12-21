@@ -7,7 +7,7 @@ Core implementation of :mod:`sklearndf.classification.wrapper`.
 import logging
 from abc import ABCMeta
 from collections.abc import Sequence
-from typing import Any, Generic, Self, TypeVar, cast, override
+from typing import Any, Self, cast, override
 
 import numpy.typing as npt
 import pandas as pd
@@ -30,17 +30,6 @@ __all__ = [
 ]
 
 #
-# Type variables
-#
-
-T_PartialFitClassifierWrapperDF = TypeVar(
-    "T_PartialFitClassifierWrapperDF",
-    bound="PartialFitClassifierWrapperDF[ClassifierMixin]",
-)
-T_NativeClassifier = TypeVar("T_NativeClassifier", bound=ClassifierMixin)
-
-
-#
 # Wrapper classes
 #
 
@@ -57,10 +46,9 @@ class LinearDiscriminantAnalysisWrapperDF(
     """
 
 
-class MetaClassifierWrapperDF(
+class MetaClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     ClassifierWrapperDF[T_NativeClassifier],
     MetaEstimatorWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
@@ -70,9 +58,8 @@ class MetaClassifierWrapperDF(
     """
 
 
-class PartialFitClassifierWrapperDF(
+class PartialFitClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     ClassifierWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
@@ -203,9 +190,8 @@ class ClassifierChainWrapperDF(
         )
 
 
-class ThresholdClassifierWrapperDF(
+class ThresholdClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     MetaClassifierWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """

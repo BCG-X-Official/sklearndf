@@ -7,7 +7,6 @@ Core implementation of :mod:`sklearndf.transformation.extra.wrapper`.
 from __future__ import annotations
 
 import logging
-from typing import Generic, TypeVar
 
 import pandas as pd
 from sklearn.feature_selection import SelectorMixin
@@ -27,13 +26,6 @@ try:
     from boruta import BorutaPy
 except ImportError:
     BorutaPy = None
-
-
-#
-# Type variables
-#
-
-T_FeatureSelector = TypeVar("T_FeatureSelector", bound=SelectorMixin)
 
 
 #
@@ -58,9 +50,8 @@ class BorutaPyWrapperDF(
         return 0.0
 
 
-class ARFSWrapperDF(
+class ARFSWrapperDF[T_FeatureSelector: SelectorMixin](
     ColumnSubsetTransformerWrapperDF[T_FeatureSelector],
-    Generic[T_FeatureSelector],
 ):
     """
     DF wrapper for feature selectors of the *arfs* package.
@@ -78,10 +69,9 @@ class ARFSWrapperDF(
         return 0.0
 
 
-class ARFSMetaEstimatorWrapperDF(
+class ARFSMetaEstimatorWrapperDF[T_FeatureSelector: SelectorMixin](
     MetaEstimatorWrapperDF[T_FeatureSelector],
     ARFSWrapperDF[T_FeatureSelector],
-    Generic[T_FeatureSelector],
 ):
     """
     DF wrapper for *arfs* feature selectors that delegate to an embedded estimator.

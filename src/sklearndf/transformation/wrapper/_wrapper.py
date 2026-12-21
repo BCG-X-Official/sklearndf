@@ -8,7 +8,7 @@ import itertools
 import logging
 from abc import ABCMeta, abstractmethod
 from collections.abc import Iterable, Sequence
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -55,25 +55,12 @@ __all__ = [
 
 
 #
-# Type variables
-#
-
-
-# Once we drop support for sklearn 0.21, T_Imputer can be bound to _BaseImputer
-T_Imputer = TypeVar("T_Imputer", SimpleImputer, IterativeImputer)
-T_Polynomial = TypeVar("T_Polynomial", bound=TransformerMixin)
-T_Target = TypeVar("T_Target", bound=pd.Series | pd.DataFrame | None)
-T_Transformer = TypeVar("T_Transformer", bound=TransformerMixin)
-T_Vectorizer = TypeVar("T_Vectorizer", bound=TransformerMixin)
-
-
-#
 # wrapper classes for transformers
 #
 
 
-class NumpyTransformerWrapperDF(
-    TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
+class NumpyTransformerWrapperDF[T_Transformer: TransformerMixin](
+    TransformerWrapperDF[T_Transformer], metaclass=ABCMeta
 ):
     """
     Abstract base class of DF wrappers for transformers that only accept numpy arrays.
@@ -126,15 +113,15 @@ class NumpyTransformerWrapperDF(
         return 0.3
 
 
-class SingleColumnTransformerWrapperDF(
-    TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
+class SingleColumnTransformerWrapperDF[T_Transformer: TransformerMixin](
+    TransformerWrapperDF[T_Transformer], metaclass=ABCMeta
 ):
     """
     Abstract base class of DF wrappers for transformers of a single input column.
     """
 
     # noinspection PyPep8Naming
-    def _validate_parameter_types(
+    def _validate_parameter_types[T_Target: pd.Series | pd.DataFrame | None](
         self,
         X: pd.Series | pd.DataFrame,
         y: T_Target,
@@ -152,8 +139,8 @@ class SingleColumnTransformerWrapperDF(
         return X, y
 
 
-class ColumnSubsetTransformerWrapperDF(
-    TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
+class ColumnSubsetTransformerWrapperDF[T_Transformer: TransformerMixin](
+    TransformerWrapperDF[T_Transformer], metaclass=ABCMeta
 ):
     """
     Abstract base class of DF wrappers for transformers that select columns.
@@ -174,9 +161,8 @@ class ColumnSubsetTransformerWrapperDF(
         return pd.Series(index=features_out, data=features_out.values)
 
 
-class ColumnPreservingTransformerWrapperDF(
+class ColumnPreservingTransformerWrapperDF[T_Transformer: TransformerMixin](
     ColumnSubsetTransformerWrapperDF[T_Transformer],
-    Generic[T_Transformer],
 ):
     """
     DF wrapper for transformers whose output columns match the input columns.
@@ -189,8 +175,8 @@ class ColumnPreservingTransformerWrapperDF(
         return self.feature_names_in_
 
 
-class BaseMultipleInputsPerOutputTransformerWrapperDF(
-    TransformerWrapperDF[T_Transformer], Generic[T_Transformer], metaclass=ABCMeta
+class BaseMultipleInputsPerOutputTransformerWrapperDF[T_Transformer: TransformerMixin](
+    TransformerWrapperDF[T_Transformer], metaclass=ABCMeta
 ):
     """
     DF wrapper for transformers mapping each input column to one output column.
@@ -211,9 +197,8 @@ class BaseMultipleInputsPerOutputTransformerWrapperDF(
         raise TypeError(msg)
 
 
-class BaseMultiOutputWrapperDF(
+class BaseMultiOutputWrapperDF[T_Transformer: TransformerMixin](
     BaseMultipleInputsPerOutputTransformerWrapperDF[T_Transformer],
-    Generic[T_Transformer],
     metaclass=ABCMeta,
 ):
     """
@@ -231,9 +216,8 @@ class BaseMultiOutputWrapperDF(
         return pd.Index([f"x_{i}" for i in range(self._n_components_)])
 
 
-class NComponentsDimensionalityReductionWrapperDF(
+class NComponentsDimensionalityReductionWrapperDF[T_Transformer: TransformerMixin](
     BaseMultiOutputWrapperDF[T_Transformer],
-    Generic[T_Transformer],
     metaclass=ABCMeta,
 ):
     """
@@ -277,9 +261,8 @@ class PCAWrapperDF(NComponentsDimensionalityReductionWrapperDF[PCA]):
         return cast("int", self._native_estimator.n_components_)
 
 
-class ComponentsDimensionalityReductionWrapperDF(
+class ComponentsDimensionalityReductionWrapperDF[T_Transformer: TransformerMixin](
     BaseMultiOutputWrapperDF[T_Transformer],
-    Generic[T_Transformer],
     metaclass=ABCMeta,
 ):
     """
@@ -304,9 +287,8 @@ class ComponentsDimensionalityReductionWrapperDF(
         return len(getattr(self.native_estimator, self._ATTR_COMPONENTS))
 
 
-class FeatureSelectionWrapperDF(
+class FeatureSelectionWrapperDF[T_Transformer: TransformerMixin](
     ColumnSubsetTransformerWrapperDF[T_Transformer],
-    Generic[T_Transformer],
     metaclass=ABCMeta,
 ):
     """
@@ -502,8 +484,8 @@ class ColumnTransformerWrapperDF(
         )
 
 
-class ImputerWrapperDF(
-    TransformerWrapperDF[T_Imputer], Generic[T_Imputer], metaclass=ABCMeta
+class ImputerWrapperDF[T_Imputer: (SimpleImputer, IterativeImputer)](
+    TransformerWrapperDF[T_Imputer], metaclass=ABCMeta
 ):
     """
     DF wrapper for imputation transformers, e.g., :class:`sklearn.impute.SimpleImputer`.
@@ -601,9 +583,8 @@ class AdditiveChi2SamplerWrapperDF(
         )
 
 
-class PolynomialTransformerWrapperDF(
+class PolynomialTransformerWrapperDF[T_Polynomial: TransformerMixin](
     BaseMultipleInputsPerOutputTransformerWrapperDF[T_Polynomial],
-    Generic[T_Polynomial],
     metaclass=ABCMeta,
 ):
     """
@@ -741,9 +722,8 @@ class KBinsDiscretizerWrapperDF(
         raise ValueError(msg)
 
 
-class EmbeddingWrapperDF(
+class EmbeddingWrapperDF[T_Transformer: TransformerMixin](
     BaseMultiOutputWrapperDF[T_Transformer],
-    Generic[T_Transformer],
     metaclass=ABCMeta,
 ):
     """
@@ -765,8 +745,8 @@ class EmbeddingWrapperDF(
 #
 
 
-class VectorizerWrapperDF(
-    SingleColumnTransformerWrapperDF[T_Transformer], Generic[T_Transformer]
+class VectorizerWrapperDF[T_Transformer: TransformerMixin](
+    SingleColumnTransformerWrapperDF[T_Transformer]
 ):
     """
     DF wrapper for text vectorizers.

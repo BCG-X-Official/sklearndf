@@ -149,11 +149,6 @@ ignore = [
     # TEMPORARY: rules that later steps of the migration to the pytools 3.1 standard
     # (tracking issue BCG-X-Official/sklearndf#278) resolve; remove them from this list
     # in those steps
-    # UP040, UP046, UP047 (non-PEP 695 type alias, generic class, generic function):
-    # resolved in PR 4, the conversion to type parameter lists and type statements
-    "UP040",
-    "UP046",
-    "UP047",
     # TC001, TC002, TC003 (typing-only first-party, third-party and standard library
     # import): resolved in PR 5, which moves annotation-only imports into
     # "if TYPE_CHECKING:" blocks
