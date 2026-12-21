@@ -7,8 +7,8 @@ Core implementation of :mod:`sklearndf.transformation.extra.wrapper`.
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
-import pandas as pd
 from sklearn.feature_selection import SelectorMixin
 
 from sklearndf.transformation.wrapper import (
@@ -16,6 +16,9 @@ from sklearndf.transformation.wrapper import (
     NumpyTransformerWrapperDF,
 )
 from sklearndf.wrapper import MetaEstimatorWrapperDF
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 log = logging.getLogger(__name__)
 

@@ -8,8 +8,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABCMeta, abstractmethod
-from collections.abc import Callable, Sequence
-from typing import Any, Self, cast
+from typing import TYPE_CHECKING, Any, Self, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -29,6 +28,9 @@ from sklearndf.wrapper import (
     SupervisedLearnerWrapperDF,
 )
 from sklearndf.wrapper.numpy import ClassifierNPDF, RegressorNPDF, SupervisedLearnerNPDF
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 log = logging.getLogger(__name__)
 

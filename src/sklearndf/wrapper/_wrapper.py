@@ -52,7 +52,11 @@ from sklearndf import (
 )
 
 if __sklearn_version__ >= __sklearn_1_6__:
-    from sklearn.utils import Tags
+    # TC002: imported at runtime, not only under TYPE_CHECKING, because every DF
+    # estimator inherits __sklearn_tags__, so typing.get_type_hints() must resolve
+    # its annotation without pytools' import hook (e.g. for beartype, typeguard or
+    # pydantic); as in sklearndf.pipeline.wrapper
+    from sklearn.utils import Tags  # noqa: TC002
 
 log = logging.getLogger(__name__)
 
@@ -1607,6 +1611,13 @@ def _update_wrapper(
     update_wrapper(
         wrapper, wrapped, assigned=("__name__", "__annotations__"), updated=()
     )
+    if not hasattr(wrapped, "__annotations__"):
+        # The wrapped callable is not a Python function, e.g. the slot wrapper
+        # object.__init__ of a native estimator without an __init__ of its own, so the
+        # wrapper keeps its own annotations. get_type_hints would evaluate them in the
+        # global namespace of the wrapped callable (found via __wrapped__), which it
+        # does not have: drop them, as the wrapped callable has no annotations either.
+        wrapper.__annotations__ = {}
     wrapper.__module__ = wrapper_module
     if wrapper_parent:
         wrapper.__qualname__ = f"{wrapper_parent}.{wrapper.__name__}"
