@@ -7,11 +7,10 @@ Core implementation of :mod:`sklearndf.pipeline.wrapper`.
 import logging
 from abc import ABCMeta
 from collections.abc import Iterator, Sequence
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy.typing as npt
 import pandas as pd
-from pandas.core.arrays import ExtensionArray
 from scipy import sparse
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import FunctionTransformer
@@ -23,6 +22,9 @@ from sklearndf.wrapper import (
     RegressorWrapperDF,
     TransformerWrapperDF,
 )
+
+if TYPE_CHECKING:
+    from pandas.core.arrays import ExtensionArray
 
 if __sklearn_version__ >= __sklearn_1_6__:
     from sklearn.utils import Tags

@@ -11,9 +11,8 @@ from __future__ import annotations
 
 import shutil
 import time
-from collections.abc import Mapping
 from tempfile import mkdtemp
-from typing import Any, cast, override
+from typing import TYPE_CHECKING, Any, cast, override
 
 import joblib
 import numpy as np
@@ -31,6 +30,9 @@ from sklearndf.pipeline import FeatureUnionDF, PipelineDF
 from sklearndf.regression import DummyRegressorDF, LassoDF, LinearRegressionDF
 from sklearndf.transformation import OneHotEncoderDF, SelectKBestDF, SimpleImputerDF
 from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperDF
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 def test_set_params_nested_pipeline_df() -> None:

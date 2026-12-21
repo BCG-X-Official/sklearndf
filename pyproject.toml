@@ -145,16 +145,6 @@ ignore = [
     # D400: missing-trailing-period; redundant, as D415 (missing-terminal-punctuation)
     # reports every violation of D400, and accepts "?" and "!" in addition to "."
     "D400",
-
-    # TEMPORARY: rules that later steps of the migration to the pytools 3.1 standard
-    # (tracking issue BCG-X-Official/sklearndf#278) resolve; remove them from this list
-    # in those steps
-    # TC001, TC002, TC003 (typing-only first-party, third-party and standard library
-    # import): resolved in PR 5, which moves annotation-only imports into
-    # "if TYPE_CHECKING:" blocks
-    "TC001",
-    "TC002",
-    "TC003",
 ]
 
 # D205 (missing-blank-line-after-summary) is not disabled globally, but suppressed with
