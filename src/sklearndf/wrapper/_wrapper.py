@@ -21,7 +21,7 @@ import warnings
 from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import update_wrapper
-from typing import Any, Generic, Literal, Self, TypeAlias, TypeVar, Union, cast
+from typing import Any, Literal, Self, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -57,6 +57,7 @@ if __sklearn_version__ >= __sklearn_1_6__:
 log = logging.getLogger(__name__)
 
 __all__ = [
+    "BaseLearner",
     "ClassifierWrapperDF",
     "ClusterWrapperDF",
     "EstimatorWrapperDF",
@@ -70,40 +71,17 @@ __all__ = [
 
 
 #
-# type variables
-#
-
-T = TypeVar("T")
-T_Callable = TypeVar("T_Callable", bound=Callable[..., Any])
-T_Target = TypeVar("T_Target", bound=pd.Series | pd.DataFrame | None)
-
-T_NativeEstimator = TypeVar("T_NativeEstimator", bound=BaseEstimator)
-T_NativeTransformer = TypeVar("T_NativeTransformer", bound=TransformerMixin)
-T_NativeLearner = TypeVar(
-    "T_NativeLearner", bound=RegressorMixin | ClassifierMixin | ClusterMixin
-)
-T_NativeSupervisedLearner = TypeVar(
-    "T_NativeSupervisedLearner", bound=RegressorMixin | ClassifierMixin
-)
-T_NativeRegressor = TypeVar("T_NativeRegressor", bound=RegressorMixin)
-T_NativeClassifier = TypeVar("T_NativeClassifier", bound=ClassifierMixin)
-T_NativeCluster = TypeVar("T_NativeCluster", bound=ClusterMixin)
-
-T_EstimatorWrapperDF = TypeVar(
-    "T_EstimatorWrapperDF", bound="EstimatorWrapperDF[BaseEstimator]"
-)
-
-
-#
 # type aliases
 #
 
-BaseLearner: TypeAlias = Union[
-    RegressorMixin,
-    ClassifierMixin,
-    "EstimatorWrapperDF[RegressorMixin]",
-    "EstimatorWrapperDF[ClassifierMixin]",
-]
+#: A learner that a meta-estimator can delegate to: a native scikit-learn regressor or
+#: classifier, or a DF wrapper of one.
+type BaseLearner = (
+    RegressorMixin
+    | ClassifierMixin
+    | EstimatorWrapperDF[RegressorMixin]
+    | EstimatorWrapperDF[ClassifierMixin]
+)
 
 
 #
@@ -111,7 +89,7 @@ BaseLearner: TypeAlias = Union[
 #
 
 
-class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
+class EstimatorWrapperDFMeta[T_NativeEstimator: BaseEstimator](ABCMeta):
     """
     Metaclass of DF wrappers.
 
@@ -135,6 +113,14 @@ class EstimatorWrapperDFMeta(ABCMeta, Generic[T_NativeEstimator]):
                 f"{native.__name__} as a base class"
             )
             raise TypeError(msg)
+
+        # This metaclass is generic, so its own __dict__ holds its type parameters as
+        # __type_params__, which hides the __type_params__ descriptor of type for
+        # every class it creates: a class without type parameters of its own would
+        # report those of its nearest generic base class. A class declared with type
+        # parameters already has them in its namespace; give every other class an
+        # empty tuple, as type does.
+        namespace = {"__type_params__": (), **namespace}
 
         # noinspection PyArgumentList,PyTypeChecker
         cls: EstimatorWrapperDFMeta[T_NativeEstimator] = super().__new__(
@@ -203,8 +189,8 @@ def _make_init(cls: type) -> Callable[..., None]:
 
 
 @inheritdoc(match="See superclass.")
-class EstimatorWrapperDF(
-    EstimatorDF, Generic[T_NativeEstimator], metaclass=EstimatorWrapperDFMeta
+class EstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
+    EstimatorDF, metaclass=EstimatorWrapperDFMeta
 ):
     """
     Base class of DF wrappers for native estimators.
@@ -474,7 +460,7 @@ class EstimatorWrapperDF(
             self._outputs = y.columns.tolist()
 
     # noinspection PyPep8Naming
-    def _validate_parameter_types(
+    def _validate_parameter_types[T_Target: pd.Series | pd.DataFrame | None](
         self,
         X: pd.Series | pd.DataFrame,
         y: T_Target,
@@ -665,10 +651,9 @@ class EstimatorWrapperDF(
 
 
 @inheritdoc(match="See superclass.")
-class TransformerWrapperDF(
+class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
     TransformerDF,
     EstimatorWrapperDF[T_NativeTransformer],
-    Generic[T_NativeTransformer],
     metaclass=ABCMeta,
 ):
     """
@@ -857,10 +842,11 @@ class TransformerWrapperDF(
 
 
 @inheritdoc(match="See superclass.")
-class LearnerWrapperDF(
+class LearnerWrapperDF[
+    T_NativeLearner: RegressorMixin | ClassifierMixin | ClusterMixin
+](
     LearnerDF,
     EstimatorWrapperDF[T_NativeLearner],
-    Generic[T_NativeLearner],
 ):
     """
     Base class of DF wrappers for native learners.
@@ -961,10 +947,11 @@ class LearnerWrapperDF(
 
 
 @inheritdoc(match="See superclass.")
-class SupervisedLearnerWrapperDF(
+class SupervisedLearnerWrapperDF[
+    T_NativeSupervisedLearner: RegressorMixin | ClassifierMixin
+](
     SupervisedLearnerDF,
     LearnerWrapperDF[T_NativeSupervisedLearner],
-    Generic[T_NativeSupervisedLearner],
     metaclass=ABCMeta,
 ):
     """
@@ -1002,10 +989,9 @@ class SupervisedLearnerWrapperDF(
 
 
 @inheritdoc(match="See superclass.")
-class RegressorWrapperDF(
+class RegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     RegressorDF,
     SupervisedLearnerWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
@@ -1028,10 +1014,9 @@ class RegressorWrapperDF(
 
 
 @inheritdoc(match="See superclass.")
-class ClassifierWrapperDF(
+class ClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     ClassifierDF,
     SupervisedLearnerWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
@@ -1158,10 +1143,9 @@ class ClassifierWrapperDF(
 
 # noinspection PyPep8Naming
 @inheritdoc(match="See superclass.")
-class ClusterWrapperDF(
+class ClusterWrapperDF[T_NativeCluster: ClusterMixin](
     ClusterDF,
     LearnerWrapperDF[T_NativeCluster],
-    Generic[T_NativeCluster],
     metaclass=ABCMeta,
 ):
     """
@@ -1244,10 +1228,9 @@ class ClusterWrapperDF(
 
 
 @inheritdoc(match="See superclass.")
-class MetaEstimatorWrapperDF(
+class MetaEstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
     MetaEstimatorMixin,  # type: ignore[misc]
     EstimatorWrapperDF[T_NativeEstimator],
-    Generic[T_NativeEstimator],
     metaclass=ABCMeta,
 ):
     """
@@ -1516,7 +1499,7 @@ class MetaEstimatorWrapperDF(
 #
 
 
-def _mirror_attributes(
+def _mirror_attributes[T_NativeEstimator: BaseEstimator](
     wrapper_class: type[EstimatorWrapperDF[T_NativeEstimator]],
     native_estimator: type[T_NativeEstimator],
     wrapper_module: str,
@@ -1562,7 +1545,7 @@ def _make_alias(
     return None
 
 
-def _make_method_alias(
+def _make_method_alias[T_Callable: Callable[..., Any]](
     wrapper_module: str,
     wrapper_name: str,
     name: str,
@@ -1602,7 +1585,9 @@ def _make_descriptor_alias(
     )
 
 
-def _make_forwarder(delegate_method: T_Callable) -> T_Callable:
+def _make_forwarder[T_Callable: Callable[..., Any]](
+    delegate_method: T_Callable,
+) -> T_Callable:
     # noinspection PyShadowingNames
     # ANN401: returns the result of the native method, which can be of any type
     def _forwarder(
@@ -1629,7 +1614,7 @@ def _update_wrapper(
         wrapper.__qualname__ = wrapper.__name__
 
 
-def _update_class_docstring(
+def _update_class_docstring[T_NativeEstimator: BaseEstimator](
     df_estimator_type: type[EstimatorWrapperDF[T_NativeEstimator]],
     sklearn_native_estimator_type: type[T_NativeEstimator],
 ) -> None:

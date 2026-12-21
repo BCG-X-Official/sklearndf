@@ -7,7 +7,6 @@ Test that sklearndf wraps every scikit-learn estimator, except unsupported ones.
 import itertools
 from collections.abc import Iterable
 from types import ModuleType
-from typing import TypeVar
 
 import pytest
 import sklearn
@@ -33,9 +32,6 @@ from test.sklearndf import (
     iterate_classes,
     sklearn_delegate_classes,
 )
-
-T = TypeVar("T")
-
 
 GENERAL_COVERAGE_EXCLUSIONS = {
     # exclude all private classes:
@@ -94,7 +90,7 @@ UNSUPPORTED_SKLEARN_CLASSES = {
 }
 
 
-def _find_sklearn_classes_to_cover(
+def _find_sklearn_classes_to_cover[T](
     from_modules: ModuleType | Iterable[ModuleType],
     subclass_of: type[T],
     excluding: str | Iterable[str] | None = None,

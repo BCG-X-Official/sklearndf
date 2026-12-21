@@ -6,7 +6,7 @@ Two-step pipelines with an optional preprocessing step and a learner step.
 
 import logging
 from abc import ABCMeta, abstractmethod
-from typing import Any, Generic, Self, TypeVar
+from typing import Any, Self
 
 import numpy.typing as npt
 import pandas as pd
@@ -32,18 +32,6 @@ __all__ = [
     "SupervisedLearnerPipelineDF",
 ]
 
-T_EstimatorPipelineDF = TypeVar(
-    "T_EstimatorPipelineDF", bound="_EstimatorPipelineDF[EstimatorDF]"
-)
-T_FinalEstimatorDF = TypeVar("T_FinalEstimatorDF", bound=EstimatorDF)
-T_FinalLearnerDF = TypeVar("T_FinalLearnerDF", bound=LearnerDF)
-T_FinalSupervisedLearnerDF = TypeVar(
-    "T_FinalSupervisedLearnerDF", bound=SupervisedLearnerDF
-)
-T_FinalRegressorDF = TypeVar("T_FinalRegressorDF", bound=RegressorDF)
-T_FinalClassifierDF = TypeVar("T_FinalClassifierDF", bound=ClassifierDF)
-T_FinalClusterDF = TypeVar("T_FinalClusterDF", bound=ClusterDF)
-
 
 #
 # Class definitions
@@ -51,7 +39,9 @@ T_FinalClusterDF = TypeVar("T_FinalClusterDF", bound=ClusterDF)
 
 
 @inheritdoc(match="See superclass.")
-class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=ABCMeta):
+class _EstimatorPipelineDF[T_FinalEstimatorDF: EstimatorDF](
+    EstimatorDF, metaclass=ABCMeta
+):
     """
     A pipeline with an optional preprocessing step and a mandatory estimator step.
 
@@ -185,10 +175,9 @@ class _EstimatorPipelineDF(EstimatorDF, Generic[T_FinalEstimatorDF], metaclass=A
 
 
 @inheritdoc(match="See superclass.")
-class LearnerPipelineDF(
+class LearnerPipelineDF[T_FinalLearnerDF: LearnerDF](
     _EstimatorPipelineDF[T_FinalLearnerDF],
     LearnerDF,
-    Generic[T_FinalLearnerDF],
     metaclass=ABCMeta,
 ):
     """
@@ -206,10 +195,9 @@ class LearnerPipelineDF(
 
 
 @inheritdoc(match="See superclass.")
-class SupervisedLearnerPipelineDF(
+class SupervisedLearnerPipelineDF[T_FinalSupervisedLearnerDF: SupervisedLearnerDF](
     LearnerPipelineDF[T_FinalSupervisedLearnerDF],
     SupervisedLearnerDF,
-    Generic[T_FinalSupervisedLearnerDF],
     metaclass=ABCMeta,
 ):
     """
@@ -234,10 +222,9 @@ class SupervisedLearnerPipelineDF(
 
 
 @inheritdoc(match="See superclass.")
-class RegressorPipelineDF(
+class RegressorPipelineDF[T_FinalRegressorDF: RegressorDF](
     SupervisedLearnerPipelineDF[T_FinalRegressorDF],
     RegressorDF,
-    Generic[T_FinalRegressorDF],
 ):
     """
     A pipeline with an optional preprocessing step and a mandatory regression step.
@@ -279,10 +266,9 @@ class RegressorPipelineDF(
 
 
 @inheritdoc(match="See superclass.")
-class ClassifierPipelineDF(
+class ClassifierPipelineDF[T_FinalClassifierDF: ClassifierDF](
     SupervisedLearnerPipelineDF[T_FinalClassifierDF],
     ClassifierDF,
-    Generic[T_FinalClassifierDF],
 ):
     """
     A pipeline with an optional preprocessing step and a mandatory classification step.
@@ -348,10 +334,9 @@ class ClassifierPipelineDF(
 
 
 @inheritdoc(match="See superclass.")
-class ClusterPipelineDF(
+class ClusterPipelineDF[T_FinalClusterDF: ClusterDF](
     LearnerPipelineDF[T_FinalClusterDF],
     ClusterDF,
-    Generic[T_FinalClusterDF],
 ):
     """
     A pipeline with an optional preprocessing step and a mandatory clustering step.

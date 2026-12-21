@@ -6,7 +6,7 @@ Core implementation of :mod:`sklearndf.regression.wrapper`.
 
 import logging
 from abc import ABCMeta
-from typing import Any, Generic, Self, TypeVar, cast
+from typing import Any, Self, cast
 
 import numpy.typing as npt
 import pandas as pd
@@ -33,25 +33,13 @@ __all__ = [
 
 
 #
-# type variables
-#
-
-T_PartialFitRegressorWrapperDF = TypeVar(
-    "T_PartialFitRegressorWrapperDF",
-    bound="PartialFitRegressorWrapperDF[RegressorMixin]",
-)
-T_NativeRegressor = TypeVar("T_NativeRegressor", bound=RegressorMixin)
-
-
-#
 # Class definitions
 #
 
 
-class MetaRegressorWrapperDF(
+class MetaRegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     MetaEstimatorWrapperDF[T_NativeRegressor],
     RegressorWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
@@ -61,9 +49,8 @@ class MetaRegressorWrapperDF(
     """
 
 
-class PartialFitRegressorWrapperDF(
+class PartialFitRegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     RegressorWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
@@ -124,10 +111,9 @@ class MultiOutputRegressorWrapperDF(
     """
 
 
-class RegressorTransformerWrapperDF(
+class RegressorTransformerWrapperDF[T_NativeRegressor: RegressorMixin](
     RegressorWrapperDF[T_NativeRegressor],
     ColumnPreservingTransformerWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """

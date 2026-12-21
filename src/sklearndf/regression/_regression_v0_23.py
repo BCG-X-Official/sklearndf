@@ -19,11 +19,6 @@ __all__ = [
 ]
 
 #
-# type variables
-#
-
-
-#
 # Class definitions
 #
 

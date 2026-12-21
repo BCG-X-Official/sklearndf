@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from abc import ABCMeta, abstractmethod
 from collections.abc import Callable, Sequence
-from typing import Any, Generic, Self, TypeVar, cast
+from typing import Any, Self, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -40,42 +40,19 @@ __all__ = [
 
 
 #
-# Type variables
-#
-
-T_DelegateClassifierDF = TypeVar("T_DelegateClassifierDF", bound=ClassifierDF)
-T_DelegateRegressorDF = TypeVar("T_DelegateRegressorDF", bound=RegressorDF)
-
-T_NativeSupervisedLearner = TypeVar(
-    "T_NativeSupervisedLearner", bound=RegressorMixin | ClassifierMixin
-)
-T_NativeRegressor = TypeVar("T_NativeRegressor", bound=RegressorMixin)
-T_NativeClassifier = TypeVar("T_NativeClassifier", bound=ClassifierMixin)
-
-T_SupervisedLearnerDF = TypeVar("T_SupervisedLearnerDF", bound="SupervisedLearnerDF")
-T_StackableSupervisedLearnerDF = TypeVar(
-    "T_StackableSupervisedLearnerDF",
-    bound="_StackableSupervisedLearnerDF[SupervisedLearnerDF]",
-)
-T_StackingEstimatorWrapperDF = TypeVar(
-    "T_StackingEstimatorWrapperDF",
-    bound="StackingEstimatorWrapperDF[RegressorMixin | ClassifierMixin]",
-)
-
-
-#
 # Stacking Estimator wrappers
 #
 
 
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
-class StackingEstimatorWrapperDF(
+class StackingEstimatorWrapperDF[
+    T_NativeSupervisedLearner: RegressorMixin | ClassifierMixin
+](
     # note: MetaEstimatorMixin is the first public class in the mro of _BaseStacking
     # MetaEstimatorMixin <-- _BaseHeterogeneousEnsemble <-- _BaseStacking
     MetaEstimatorMixin,  # type: ignore[misc]
     SupervisedLearnerWrapperDF[T_NativeSupervisedLearner],
-    Generic[T_NativeSupervisedLearner],
     metaclass=ABCMeta,
 ):
     """
@@ -136,13 +113,13 @@ class StackingEstimatorWrapperDF(
             native.final_estimator = final_estimator
 
     @abstractmethod
-    def _make_stackable_learner_df(
+    def _make_stackable_learner_df[T_SupervisedLearnerDF: SupervisedLearnerDF](
         self, learner: T_SupervisedLearnerDF
     ) -> _StackableSupervisedLearnerDF[T_SupervisedLearnerDF]:
         pass
 
     @abstractmethod
-    def _make_learner_np_df(
+    def _make_learner_np_df[T_SupervisedLearnerDF: SupervisedLearnerDF](
         self, delegate: T_SupervisedLearnerDF, column_names: Callable[[], Sequence[str]]
     ) -> SupervisedLearnerNPDF[T_SupervisedLearnerDF]:
         pass
@@ -157,10 +134,9 @@ class StackingEstimatorWrapperDF(
         return names
 
 
-class StackingClassifierWrapperDF(
+class StackingClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     ClassifierWrapperDF[T_NativeClassifier],
     StackingEstimatorWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
@@ -188,7 +164,7 @@ class StackingClassifierWrapperDF(
     ) -> _StackableClassifierDF:
         return _StackableClassifierDF(learner)
 
-    def _make_learner_np_df(
+    def _make_learner_np_df[T_DelegateClassifierDF: ClassifierDF](
         self,
         delegate: T_DelegateClassifierDF,
         column_names: Callable[[], Sequence[str]],
@@ -196,10 +172,9 @@ class StackingClassifierWrapperDF(
         return ClassifierNPDF(delegate, column_names)
 
 
-class StackingRegressorWrapperDF(
+class StackingRegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     StackingEstimatorWrapperDF[T_NativeRegressor],
     RegressorWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
@@ -217,7 +192,7 @@ class StackingRegressorWrapperDF(
     def _make_stackable_learner_df(self, learner: RegressorDF) -> _StackableRegressorDF:
         return _StackableRegressorDF(learner)
 
-    def _make_learner_np_df(
+    def _make_learner_np_df[T_DelegateRegressorDF: RegressorDF](
         self, delegate: T_DelegateRegressorDF, column_names: Callable[[], Sequence[str]]
     ) -> RegressorNPDF[T_DelegateRegressorDF]:
         return RegressorNPDF(delegate, column_names)
@@ -228,9 +203,8 @@ class StackingRegressorWrapperDF(
 #
 
 
-class _StackableSupervisedLearnerDF(
+class _StackableSupervisedLearnerDF[T_SupervisedLearnerDF: SupervisedLearnerDF](
     BaseEstimator,  # type: ignore[misc]
-    Generic[T_SupervisedLearnerDF],
 ):
     """
     A learner that returns numpy arrays from all prediction functions.

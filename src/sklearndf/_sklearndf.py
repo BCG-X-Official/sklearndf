@@ -8,7 +8,7 @@ import inspect
 import logging
 from abc import ABCMeta, abstractmethod
 from collections.abc import Callable, Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import Any, Self, cast
 
 import numpy.typing as npt
 import pandas as pd
@@ -38,13 +38,6 @@ __all__ = [
     "SupervisedLearnerDF",
     "TransformerDF",
 ]
-
-#
-# type variables
-#
-
-T_EstimatorDF = TypeVar("T_EstimatorDF")
-
 
 #
 # Constants
@@ -90,11 +83,11 @@ class EstimatorDF(
     # noinspection PyPep8Naming
     @abstractmethod
     def fit(
-        self: T_EstimatorDF,
+        self,
         X: pd.DataFrame | pd.Series,
         y: pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
-    ) -> T_EstimatorDF:
+    ) -> Self:
         """
         Fit this estimator using the given inputs.
 
