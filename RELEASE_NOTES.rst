@@ -104,6 +104,19 @@ no longer released as a conda package.
   uniform form, which does not change the generated documentation. Sequences that are
   combined element by element are now required to have equal lengths
   (``zip(..., strict=True)``)
+- API: generic classes and functions are declared with type parameter lists
+  (PEP |nbsp| 695), e.g.,
+  ``class RegressorWrapperDF[T_NativeRegressor: RegressorMixin](...)``, and type
+  aliases with the ``type`` statement. The module-level type variables, such as
+  ``T_NativeEstimator`` and ``T_FinalRegressorDF``, are removed; none of them was
+  exported, and the type parameters keep their names and bounds. Generic classes are
+  parameterized as before, e.g., ``RegressorPipelineDF[RidgeDF]``. Type checkers now
+  infer the variance of the type parameters, instead of treating them as invariant.
+  The metaclass :class:`.EstimatorWrapperDFMeta` remains generic; classes without type
+  parameters of their own, such as :class:`.RidgeDF`, still have an empty
+  ``__type_params__``. :meth:`.EstimatorDF.fit` is now annotated to return
+  :data:`~typing.Self`, like its implementations. The private type alias
+  ``BaseLearner`` is renamed to ``_BaseLearner``
 - FIX: :meth:`~.EstimatorDF.set_params` of meta-estimators such as
   :class:`.VotingRegressorDF` and :class:`.MultiOutputRegressorDF` now updates the DF
   delegate estimators returned by the ``estimator``, ``base_estimator`` and
