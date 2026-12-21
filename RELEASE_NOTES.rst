@@ -141,7 +141,11 @@ no longer released as a conda package.
   ``if TYPE_CHECKING:``. A unit test imports all modules with the hook installed, and
   resolves the annotations of all functions and methods; another one checks that the
   bounds and constraints of all type parameters and the values of all type aliases
-  resolve without the hook
+  resolve without the hook. A few annotations of non-public helpers, e.g.
+  ``_get_features_out`` of the *boruta* and *arfs* wrappers and
+  ``_make_learner_np_df`` of the stacking wrappers, resolve with
+  :func:`typing.get_type_hints` only when the type-checking import hook of
+  *gamma-pytools* is installed, as for the documentation build
 - FIX: :func:`typing.get_type_hints` no longer fails with a :class:`NameError` for the
   ``__init__`` method of DF classes whose native class has no ``__init__`` of its own,
   such as :class:`.LabelEncoderDF`

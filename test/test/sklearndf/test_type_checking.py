@@ -18,6 +18,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import TypeAliasType
 
+from pytools._type_checking import _TypeCheckingLoader, _TypeCheckingSourceFileLoader
+
 import sklearndf
 
 # the scenario runs in a fresh interpreter, as the hook only affects modules imported
@@ -57,7 +59,11 @@ def test_lazy_type_parameters_without_hook() -> None:
         )
     ]
     # this test only works without the hook, which runs in a separate interpreter
-    assert "Sequence" not in vars(sys.modules["sklearndf.wrapper.stacking._stacking"])
+    hooked = [module.__name__ for module in modules if _is_loaded_by_hook(module)]
+    assert not hooked, (
+        "the type-checking hook of pytools is installed in the test process and "
+        f"loaded these sklearndf modules: {', '.join(hooked)}"
+    )
 
     owners = _lazy_owners(modules)
 
@@ -107,3 +113,12 @@ def _unwrap(attribute: object) -> list[object]:
     if isinstance(attribute, property):
         return [attribute.fget, attribute.fset, attribute.fdel]
     return [attribute]
+
+
+def _is_loaded_by_hook(module: ModuleType) -> bool:
+    # whether the module was loaded by a loader of pytools' type-checking hook, which
+    # replaces the loader of every module of a hooked package
+    spec = module.__spec__
+    return spec is not None and isinstance(
+        spec.loader, (_TypeCheckingSourceFileLoader, _TypeCheckingLoader)
+    )

@@ -21,7 +21,7 @@ import warnings
 from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import update_wrapper
-from typing import TYPE_CHECKING, Any, Literal, Self, cast
+from typing import Any, Literal, Self, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -51,11 +51,12 @@ from sklearndf import (
     __sklearn_version__,
 )
 
-if TYPE_CHECKING:
-    # Tags only exists in scikit-learn 1.6 and later; the import hook of the
-    # documentation build executes this block with every supported version
-    if __sklearn_version__ >= __sklearn_1_6__:
-        from sklearn.utils import Tags
+if __sklearn_version__ >= __sklearn_1_6__:
+    # TC002: imported at runtime, not only under TYPE_CHECKING, because every DF
+    # estimator inherits __sklearn_tags__, so typing.get_type_hints() must resolve
+    # its annotation without pytools' import hook (e.g. for beartype, typeguard or
+    # pydantic); as in sklearndf.pipeline.wrapper
+    from sklearn.utils import Tags  # noqa: TC002
 
 log = logging.getLogger(__name__)
 

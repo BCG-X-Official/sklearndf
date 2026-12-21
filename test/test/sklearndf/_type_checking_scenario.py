@@ -18,7 +18,6 @@ module level: all such imports are inside :func:`main`, after the hook is instal
 import importlib
 import inspect
 import pkgutil
-import sys
 from types import FunctionType, ModuleType
 from typing import Any, TypeGuard, get_type_hints
 
@@ -47,10 +46,15 @@ def main() -> None:
         )
     ]
 
-    # the TYPE_CHECKING blocks of sklearndf modules were executed
-    stacking = sys.modules["sklearndf.wrapper.stacking._stacking"]
-    if "Sequence" not in vars(stacking):
-        msg = "the TYPE_CHECKING blocks of sklearndf were not executed"
+    # the hook loaded every sklearndf module, i.e. executed its TYPE_CHECKING blocks
+    not_hooked = [
+        module.__name__ for module in modules if not _is_loaded_by_hook(module)
+    ]
+    if not_hooked:
+        msg = (
+            "the type-checking hook of pytools did not load these sklearndf modules, "
+            "so their TYPE_CHECKING blocks were not executed: " + ", ".join(not_hooked)
+        )
         raise RuntimeError(msg)
 
     errors = [
@@ -91,6 +95,20 @@ def _unwrap(attribute: object) -> list[object]:
     return [attribute]
 
 
+def _is_loaded_by_hook(module: ModuleType) -> bool:
+    # whether the module was loaded by a loader of pytools' type-checking hook, which
+    # replaces the loader of every module of a hooked package
+    from pytools._type_checking import (  # noqa: PLC0415
+        _TypeCheckingLoader,
+        _TypeCheckingSourceFileLoader,
+    )
+
+    spec = module.__spec__
+    return spec is not None and isinstance(
+        spec.loader, (_TypeCheckingSourceFileLoader, _TypeCheckingLoader)
+    )
+
+
 def _is_sklearndf_function(value: object) -> TypeGuard[FunctionType]:
     return inspect.isfunction(value) and value.__module__.startswith("sklearndf")
 
@@ -111,6 +129,9 @@ def _resolve(function: FunctionType, defining_class: type[Any] | None) -> str | 
     try:
         get_type_hints(function, localns=localns)
     except Exception as error:  # noqa: BLE001 (any error is reported)
+        wrapped = getattr(function, "__wrapped__", None)
+        if wrapped is not None:
+            return f"{error!r} (annotations copied from {wrapped.__module__})"
         return repr(error)
     return None
 
