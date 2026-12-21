@@ -133,7 +133,9 @@ no longer released as a conda package.
   the documentation build installs to resolve these annotations: ``TYPE_CHECKING`` is
   only imported as ``from typing import TYPE_CHECKING``, and only used as
   ``if TYPE_CHECKING:``. A unit test imports all modules with the hook installed, and
-  resolves the annotations of all functions and methods
+  resolves the annotations of all functions and methods; another one checks that the
+  bounds and constraints of all type parameters and the values of all type aliases
+  resolve without the hook
 - FIX: :func:`typing.get_type_hints` no longer fails with a :class:`NameError` for the
   ``__init__`` method of DF classes whose native class has no ``__init__`` of its own,
   such as :class:`.LabelEncoderDF`
