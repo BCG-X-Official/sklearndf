@@ -111,6 +111,14 @@ class EstimatorWrapperDFMeta[T_NativeEstimator: BaseEstimator](ABCMeta):
             )
             raise TypeError(msg)
 
+        # This metaclass is generic, so its own __dict__ holds its type parameters as
+        # __type_params__, which hides the __type_params__ descriptor of type for
+        # every class it creates: a class without type parameters of its own would
+        # report those of its nearest generic base class. A class declared with type
+        # parameters already has them in its namespace; give every other class an
+        # empty tuple, as type does.
+        namespace = {"__type_params__": (), **namespace}
+
         # noinspection PyArgumentList,PyTypeChecker
         cls: EstimatorWrapperDFMeta[T_NativeEstimator] = super().__new__(
             mcs, name, bases, namespace, **kwargs
