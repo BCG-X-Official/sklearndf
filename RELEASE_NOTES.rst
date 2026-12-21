@@ -115,8 +115,14 @@ no longer released as a conda package.
   The metaclass :class:`.EstimatorWrapperDFMeta` remains generic; classes without type
   parameters of their own, such as :class:`.RidgeDF`, still have an empty
   ``__type_params__``. :meth:`.EstimatorDF.fit` is now annotated to return
-  :data:`~typing.Self`, like its implementations. The private type alias
-  ``BaseLearner`` is renamed to ``_BaseLearner``
+  :data:`~typing.Self`, like its implementations. The type alias ``BaseLearner``,
+  which annotates the ``estimator`` and ``estimators`` properties of
+  :class:`.MetaEstimatorWrapperDF`, is now declared with the ``type`` statement and
+  exported from :mod:`sklearndf.wrapper`. With ``from __future__ import annotations``,
+  :func:`typing.get_type_hints` resolves annotations that use type parameters of a
+  class, such as those of :attr:`.EstimatorWrapperDF.native_estimator` and
+  :meth:`.EstimatorWrapperDF.from_fitted`, only if the class's ``__type_params__`` are
+  passed in the local namespace; the Sphinx extensions of *gamma-pytools* do this
 - FIX: :meth:`~.EstimatorDF.set_params` of meta-estimators such as
   :class:`.VotingRegressorDF` and :class:`.MultiOutputRegressorDF` now updates the DF
   delegate estimators returned by the ``estimator``, ``base_estimator`` and
