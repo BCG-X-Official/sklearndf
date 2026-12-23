@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.classification`
+Core implementation of :mod:`sklearndf.classification`.
 """
 
 import logging
@@ -45,9 +47,6 @@ from sklearn.semi_supervised import LabelPropagation, LabelSpreading
 from sklearn.svm import SVC, LinearSVC, NuSVC
 from sklearn.tree import DecisionTreeClassifier, ExtraTreeClassifier
 
-from pytools.api import AllTracker
-
-from ..wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 from .wrapper import (
     ClassifierChainWrapperDF,
     LinearDiscriminantAnalysisWrapperDF,
@@ -55,10 +54,12 @@ from .wrapper import (
     MultiOutputClassifierWrapperDF,
     PartialFitClassifierWrapperDF,
 )
+from sklearndf.wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 
 __all__ = [
+    "SVCDF",
     "AdaBoostClassifierDF",
     "BaggingClassifierDF",
     "BernoulliNBDF",
@@ -80,8 +81,8 @@ __all__ = [
     "LogisticRegressionCVDF",
     "LogisticRegressionDF",
     "MLPClassifierDF",
-    "MultinomialNBDF",
     "MultiOutputClassifierDF",
+    "MultinomialNBDF",
     "NearestCentroidDF",
     "NuSVCDF",
     "OneVsOneClassifierDF",
@@ -95,18 +96,8 @@ __all__ = [
     "RidgeClassifierCVDF",
     "RidgeClassifierDF",
     "SGDClassifierDF",
-    "SVCDF",
     "VotingClassifierDF",
 ]
-
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -120,7 +111,9 @@ __tracker = AllTracker(globals())
 
 
 class DummyClassifierDF(ClassifierWrapperDF[DummyClassifier], native=DummyClassifier):
-    """Stub for DF wrapper of class ``DummyClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.dummy.DummyClassifier`.
+    """
 
 
 #
@@ -129,19 +122,25 @@ class DummyClassifierDF(ClassifierWrapperDF[DummyClassifier], native=DummyClassi
 
 
 class NearestCentroidDF(ClassifierWrapperDF[NearestCentroid], native=NearestCentroid):
-    """Stub for DF wrapper of class ``NearestCentroid``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neighbors.NearestCentroid`.
+    """
 
 
 class KNeighborsClassifierDF(
     ClassifierWrapperDF[KNeighborsClassifier], native=KNeighborsClassifier
 ):
-    """Stub for DF wrapper of class ``KNeighborsClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neighbors.KNeighborsClassifier`.
+    """
 
 
 class RadiusNeighborsClassifierDF(
     ClassifierWrapperDF[RadiusNeighborsClassifier], native=RadiusNeighborsClassifier
 ):
-    """Stub for DF wrapper of class ``RadiusNeighborsClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neighbors.RadiusNeighborsClassifier`.
+    """
 
 
 #
@@ -152,7 +151,9 @@ class RadiusNeighborsClassifierDF(
 class VotingClassifierDF(
     MetaClassifierWrapperDF[VotingClassifier], native=VotingClassifier
 ):
-    """Stub for DF wrapper of class ``VotingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.VotingClassifier`.
+    """
 
 
 #
@@ -163,32 +164,42 @@ class VotingClassifierDF(
 class RandomForestClassifierDF(
     ClassifierWrapperDF[RandomForestClassifier], native=RandomForestClassifier
 ):
-    """Stub for DF wrapper of class ``RandomForestClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.RandomForestClassifier`.
+    """
 
 
 class ExtraTreesClassifierDF(
     ClassifierWrapperDF[ExtraTreesClassifier], native=ExtraTreesClassifier
 ):
-    """Stub for DF wrapper of class ``ExtraTreesClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.ExtraTreesClassifier`.
+    """
 
 
 # noinspection PyAbstractClass
 class GradientBoostingClassifierDF(
     ClassifierWrapperDF[GradientBoostingClassifier], native=GradientBoostingClassifier
 ):
-    """Stub for DF wrapper of class ``GradientBoostingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.GradientBoostingClassifier`.
+    """
 
 
 class AdaBoostClassifierDF(
     ClassifierWrapperDF[AdaBoostClassifier], native=AdaBoostClassifier
 ):
-    """Stub for DF wrapper of class ``AdaBoostClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.AdaBoostClassifier`.
+    """
 
 
 class BaggingClassifierDF(
     ClassifierWrapperDF[BaggingClassifier], native=BaggingClassifier
 ):
-    """Stub for DF wrapper of class ``BaggingClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.BaggingClassifier`.
+    """
 
 
 #
@@ -199,13 +210,17 @@ class BaggingClassifierDF(
 class DecisionTreeClassifierDF(
     ClassifierWrapperDF[DecisionTreeClassifier], native=DecisionTreeClassifier
 ):
-    """Stub for DF wrapper of class ``DecisionTreeClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.tree.DecisionTreeClassifier`.
+    """
 
 
 class ExtraTreeClassifierDF(
     ClassifierWrapperDF[ExtraTreeClassifier], native=ExtraTreeClassifier
 ):
-    """Stub for DF wrapper of class ``ExtraTreeClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.tree.ExtraTreeClassifier`.
+    """
 
 
 #
@@ -216,14 +231,18 @@ class ExtraTreeClassifierDF(
 class LinearDiscriminantAnalysisDF(
     LinearDiscriminantAnalysisWrapperDF, native=LinearDiscriminantAnalysis
 ):
-    """Stub for DF wrapper of class ``LinearDiscriminantAnalysis``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
+    """  # noqa: E501 (a cross-reference cannot be wrapped)
 
 
 class QuadraticDiscriminantAnalysisDF(
     ClassifierWrapperDF[QuadraticDiscriminantAnalysis],
     native=QuadraticDiscriminantAnalysis,
 ):
-    """Stub for DF wrapper of class ``QuadraticDiscriminantAnalysis``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.discriminant_analysis.QuadraticDiscriminantAnalysis`.
+    """  # noqa: E501 (a cross-reference cannot be wrapped)
 
 
 #
@@ -232,21 +251,29 @@ class QuadraticDiscriminantAnalysisDF(
 
 
 class GaussianNBDF(PartialFitClassifierWrapperDF[GaussianNB], native=GaussianNB):
-    """Stub for DF wrapper of class ``GaussianNB``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.naive_bayes.GaussianNB`.
+    """
 
 
 class MultinomialNBDF(
     PartialFitClassifierWrapperDF[MultinomialNB], native=MultinomialNB
 ):
-    """Stub for DF wrapper of class ``MultinomialNB``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.naive_bayes.MultinomialNB`.
+    """
 
 
 class ComplementNBDF(PartialFitClassifierWrapperDF[ComplementNB], native=ComplementNB):
-    """Stub for DF wrapper of class ``ComplementNB``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.naive_bayes.ComplementNB`.
+    """
 
 
 class BernoulliNBDF(PartialFitClassifierWrapperDF[BernoulliNB], native=BernoulliNB):
-    """Stub for DF wrapper of class ``BernoulliNB``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.naive_bayes.BernoulliNB`.
+    """
 
 
 #
@@ -257,7 +284,9 @@ class BernoulliNBDF(PartialFitClassifierWrapperDF[BernoulliNB], native=Bernoulli
 class CalibratedClassifierCVDF(
     MetaClassifierWrapperDF[CalibratedClassifierCV], native=CalibratedClassifierCV
 ):
-    """Stub for DF wrapper of class ``CalibratedClassifierCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.calibration.CalibratedClassifierCV`.
+    """
 
 
 #
@@ -266,15 +295,21 @@ class CalibratedClassifierCVDF(
 
 
 class SVCDF(ClassifierWrapperDF[SVC], native=SVC):
-    """Stub for DF wrapper of class ``SVC``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.svm.SVC`.
+    """
 
 
 class NuSVCDF(ClassifierWrapperDF[NuSVC], native=NuSVC):
-    """Stub for DF wrapper of class ``NuSVC``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.svm.NuSVC`.
+    """
 
 
 class LinearSVCDF(ClassifierWrapperDF[LinearSVC], native=LinearSVC):
-    """Stub for DF wrapper of class ``LinearSVC``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.svm.LinearSVC`.
+    """
 
 
 #
@@ -285,7 +320,9 @@ class LinearSVCDF(ClassifierWrapperDF[LinearSVC], native=LinearSVC):
 class GaussianProcessClassifierDF(
     ClassifierWrapperDF[GaussianProcessClassifier], native=GaussianProcessClassifier
 ):
-    """Stub for DF wrapper of class ``GaussianProcessClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.gaussian_process.GaussianProcessClassifier`.
+    """
 
 
 #
@@ -296,40 +333,54 @@ class GaussianProcessClassifierDF(
 class LogisticRegressionDF(
     ClassifierWrapperDF[LogisticRegression], native=LogisticRegression
 ):
-    """Stub for DF wrapper of class ``LogisticRegression``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LogisticRegression`.
+    """
 
 
 class LogisticRegressionCVDF(
     ClassifierWrapperDF[LogisticRegressionCV], native=LogisticRegressionCV
 ):
-    """Stub for DF wrapper of class ``LogisticRegressionCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LogisticRegressionCV`.
+    """
 
 
 class PassiveAggressiveClassifierDF(
     PartialFitClassifierWrapperDF[PassiveAggressiveClassifier],
     native=PassiveAggressiveClassifier,
 ):
-    """Stub for DF wrapper of class ``PassiveAggressiveClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.PassiveAggressiveClassifier`.
+    """
 
 
 class PerceptronDF(PartialFitClassifierWrapperDF[Perceptron], native=Perceptron):
-    """Stub for DF wrapper of class ``Perceptron``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.Perceptron`.
+    """
 
 
 class SGDClassifierDF(
     PartialFitClassifierWrapperDF[SGDClassifier], native=SGDClassifier
 ):
-    """Stub for DF wrapper of class ``SGDClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.SGDClassifier`.
+    """
 
 
 class RidgeClassifierDF(ClassifierWrapperDF[RidgeClassifier], native=RidgeClassifier):
-    """Stub for DF wrapper of class ``RidgeClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.RidgeClassifier`.
+    """
 
 
 class RidgeClassifierCVDF(
     ClassifierWrapperDF[RidgeClassifierCV], native=RidgeClassifierCV
 ):
-    """Stub for DF wrapper of class ``RidgeClassifierCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.RidgeClassifierCV`.
+    """
 
 
 #
@@ -340,11 +391,15 @@ class RidgeClassifierCVDF(
 class LabelPropagationDF(
     ClassifierWrapperDF[LabelPropagation], native=LabelPropagation
 ):
-    """Stub for DF wrapper of class ``LabelPropagation``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.semi_supervised.LabelPropagation`.
+    """
 
 
 class LabelSpreadingDF(ClassifierWrapperDF[LabelSpreading], native=LabelSpreading):
-    """Stub for DF wrapper of class ``LabelSpreading``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.semi_supervised.LabelSpreading`.
+    """
 
 
 #
@@ -355,7 +410,9 @@ class LabelSpreadingDF(ClassifierWrapperDF[LabelSpreading], native=LabelSpreadin
 class OneVsRestClassifierDF(
     MetaClassifierWrapperDF[OneVsRestClassifier], native=OneVsRestClassifier
 ):
-    """Stub for DF wrapper of class ``OneVsRestClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multiclass.OneVsRestClassifier`.
+    """
 
 
 class OneVsOneClassifierDF(
@@ -363,7 +420,9 @@ class OneVsOneClassifierDF(
     MetaEstimatorWrapperDF[OneVsOneClassifier],
     native=OneVsOneClassifier,
 ):
-    """Stub for DF wrapper of class ``OneVsOneClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multiclass.OneVsOneClassifier`.
+    """
 
 
 class OutputCodeClassifierDF(
@@ -371,7 +430,9 @@ class OutputCodeClassifierDF(
     MetaEstimatorWrapperDF[OutputCodeClassifier],
     native=OutputCodeClassifier,
 ):
-    """Stub for DF wrapper of class ``OutputCodeClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multiclass.OutputCodeClassifier`.
+    """
 
 
 #
@@ -382,7 +443,9 @@ class OutputCodeClassifierDF(
 class MultiOutputClassifierDF(
     MultiOutputClassifierWrapperDF, native=MultiOutputClassifier
 ):
-    """Stub for DF wrapper of class ``MultiOutputClassifier``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multioutput.MultiOutputClassifier`.
+    """
 
 
 #
@@ -391,7 +454,9 @@ class MultiOutputClassifierDF(
 
 
 class ClassifierChainDF(ClassifierChainWrapperDF, native=ClassifierChain):
-    """Stub for DF wrapper of class ``ClassifierChain``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multioutput.ClassifierChain`.
+    """
 
 
 #
@@ -402,29 +467,6 @@ class ClassifierChainDF(ClassifierChainWrapperDF, native=ClassifierChain):
 class MLPClassifierDF(
     PartialFitClassifierWrapperDF[MLPClassifier], native=MLPClassifier
 ):
-    """Stub for DF wrapper of class ``MLPClassifier``"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
-
-
-#
-# validate that __all__ comprises all symbols ending in "DF", and no others
-#
-
-__estimators = {
-    sym
-    for sym in dir()
-    if sym.endswith("DF")
-    and sym not in __imported_estimators
-    and not sym.startswith("_")
-}
-if __estimators != set(__all__):
-    raise RuntimeError(
-        "__all__ does not contain exactly all DF estimators; expected value is:\n"
-        f"{__estimators}"
-    )
+    """
+    DataFrame wrapper of :class:`~sklearn.neural_network.MLPClassifier`.
+    """

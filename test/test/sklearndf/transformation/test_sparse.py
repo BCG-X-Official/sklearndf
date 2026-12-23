@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of sklearndf transformers that produce sparse data frames.
+"""
+
 import pandas as pd
 import pytest
 from pandas.testing import assert_index_equal, assert_series_equal
@@ -8,18 +14,50 @@ from sklearndf.transformation import CountVectorizerDF, TfidfTransformerDF
 
 
 def test_tfidf() -> None:
+    """
+    Test word counting and tf-idf transformation with sparse data frames.
+
+    Covers the vectorizers on their own and combined in a pipeline with a feature
+    union.
+    """
     # expected results
 
     word_feature_names = (
-        ["and", "document", "first", "here", "is", "it"]
-        + ["last", "one", "or", "second", "the", "third", "this"]
+        [
+            "and",
+            "document",
+            "first",
+            "here",
+            "is",
+            "it",
+            "last",
+            "one",
+            "or",
+            "second",
+            "the",
+            "third",
+            "this",
+        ]
         # single-word features
     )
-    bigram_feature_names = (
-        ["and the", "first document", "here is", "is it", "is the", "is this", "it the"]
-        + ["last document", "or is", "second document", "the first", "the last"]
-        + ["the second", "the third", "third one", "this the"]
-    )
+    bigram_feature_names = [
+        "and the",
+        "first document",
+        "here is",
+        "is it",
+        "is the",
+        "is this",
+        "it the",
+        "last document",
+        "or is",
+        "second document",
+        "the first",
+        "the last",
+        "the second",
+        "the third",
+        "third one",
+        "this the",
+    ]
 
     # create a simple toy corpus, inspired by scikit-learn's documentation
 
@@ -40,7 +78,7 @@ def test_tfidf() -> None:
     word_counter = CountVectorizerDF()
 
     with pytest.raises(
-        ValueError, match="the name of the series passed as arg X must not be None$"
+        ValueError, match=r"the name of the series passed as arg X must not be None$"
     ):
         word_counter.fit_transform(corpus)
 
@@ -84,8 +122,8 @@ def test_tfidf() -> None:
         ]
     )
 
-    tfidf = pipeline.fit_transform(corpus_named)
-    assert all(isinstance(dtype, pd.SparseDtype) for dtype in tfidf.dtypes)
+    transformed = pipeline.fit_transform(corpus_named)
+    assert all(isinstance(dtype, pd.SparseDtype) for dtype in transformed.dtypes)
     assert_series_equal(
         pipeline.feature_names_original_,
         pd.Series(

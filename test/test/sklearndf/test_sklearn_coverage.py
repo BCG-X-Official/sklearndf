@@ -1,7 +1,12 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Test that sklearndf wraps every scikit-learn estimator, except unsupported ones.
+"""
+
 import itertools
 from collections.abc import Iterable
 from types import ModuleType
-from typing import Optional, TypeVar, Union
 
 import pytest
 import sklearn
@@ -20,12 +25,13 @@ import sklearndf.clustering
 import sklearndf.pipeline
 import sklearndf.regression
 import sklearndf.transformation
-from ..conftest import UNSUPPORTED_SKLEARN_PACKAGES
-from . import find_all_submodules, iterate_classes, sklearn_delegate_classes
 from sklearndf import EstimatorDF
-
-T = TypeVar("T")
-
+from test.conftest import UNSUPPORTED_SKLEARN_PACKAGES
+from test.sklearndf import (
+    find_all_submodules,
+    iterate_classes,
+    sklearn_delegate_classes,
+)
 
 GENERAL_COVERAGE_EXCLUSIONS = {
     # exclude all private classes:
@@ -84,10 +90,10 @@ UNSUPPORTED_SKLEARN_CLASSES = {
 }
 
 
-def _find_sklearn_classes_to_cover(
-    from_modules: Union[ModuleType, Iterable[ModuleType]],
+def _find_sklearn_classes_to_cover[T](
+    from_modules: ModuleType | Iterable[ModuleType],
     subclass_of: type[T],
-    excluding: Optional[Union[str, Iterable[str]]] = None,
+    excluding: str | Iterable[str] | None = None,
 ) -> list[type[T]]:
     return [
         cls
@@ -99,6 +105,9 @@ def _find_sklearn_classes_to_cover(
 
 
 def sklearn_classifier_classes() -> list[type]:
+    """
+    Return all scikit-learn classifiers that sklearndf is expected to wrap.
+    """
     return _find_sklearn_classes_to_cover(
         from_modules=find_all_submodules(sklearn),
         subclass_of=ClassifierMixin,
@@ -107,6 +116,9 @@ def sklearn_classifier_classes() -> list[type]:
 
 
 def sklearn_regressor_classes() -> list[type]:
+    """
+    Return all scikit-learn regressors that sklearndf is expected to wrap.
+    """
     return _find_sklearn_classes_to_cover(
         from_modules=find_all_submodules(sklearn),
         subclass_of=RegressorMixin,
@@ -115,6 +127,9 @@ def sklearn_regressor_classes() -> list[type]:
 
 
 def sklearn_pipeline_classes() -> list[type]:
+    """
+    Return all scikit-learn pipeline classes that sklearndf is expected to wrap.
+    """
     pipeline_modules = find_all_submodules(sklearn.pipeline)
     pipeline_modules.add(sklearn.pipeline)
 
@@ -137,7 +152,7 @@ def sklearn_transformer_classes() -> list[type]:
         if issubclass(cls, TransformerMixin)
     ]
 
-    transformer_classes = list(
+    return list(
         set(transformer_mixin_classes)
         .difference(sklearn_classifier_classes())
         .difference(sklearn_regressor_classes())
@@ -145,10 +160,11 @@ def sklearn_transformer_classes() -> list[type]:
         .difference(sklearn_clusterer_classes())
     )
 
-    return transformer_classes
-
 
 def sklearn_clusterer_classes() -> list[type]:
+    """
+    Return all scikit-learn clusterers that sklearndf is expected to wrap.
+    """
     return _find_sklearn_classes_to_cover(
         from_modules=find_all_submodules(sklearn),
         subclass_of=ClusterMixin,
@@ -161,10 +177,11 @@ def _check_unexpected_sklearn_class(cls: type) -> None:
     if cls.__name__ in UNSUPPORTED_SKLEARN_CLASSES:
         pytest.skip(f"Class {f_cls_name} is not wrapped but marked as unsupported")
     else:
-        raise ValueError(f"Class {f_cls_name} is not wrapped")
+        msg = f"Class {f_cls_name} is not wrapped"
+        raise ValueError(msg)
 
 
-@pytest.mark.parametrize(  # type: ignore
+@pytest.mark.parametrize(
     argnames="sklearn_classifier_cls", argvalues=sklearn_classifier_classes()
 )
 def test_classifier_coverage(sklearn_classifier_cls: type[ClassifierMixin]) -> None:
@@ -177,7 +194,7 @@ def test_classifier_coverage(sklearn_classifier_cls: type[ClassifierMixin]) -> N
         _check_unexpected_sklearn_class(sklearn_classifier_cls)
 
 
-@pytest.mark.parametrize(  # type: ignore
+@pytest.mark.parametrize(
     argnames="sklearn_regressor_cls", argvalues=sklearn_regressor_classes()
 )
 def test_regressor_coverage(sklearn_regressor_cls: type[RegressorMixin]) -> None:
@@ -190,12 +207,11 @@ def test_regressor_coverage(sklearn_regressor_cls: type[RegressorMixin]) -> None
         _check_unexpected_sklearn_class(sklearn_regressor_cls)
 
 
-@pytest.mark.parametrize(  # type: ignore
+@pytest.mark.parametrize(
     argnames="sklearn_transformer_cls", argvalues=sklearn_transformer_classes()
 )
 def test_transformer_coverage(sklearn_transformer_cls: type[TransformerMixin]) -> None:
     """Check if each sklearn transformer has a wrapped sklearndf counterpart."""
-
     sklearn_classes: dict[type[BaseEstimator], type[EstimatorDF]] = (
         sklearn_delegate_classes(sklearndf.transformation)
     )
@@ -204,13 +220,13 @@ def test_transformer_coverage(sklearn_transformer_cls: type[TransformerMixin]) -
         _check_unexpected_sklearn_class(sklearn_transformer_cls)
 
 
-@pytest.mark.parametrize(  # type: ignore
+@pytest.mark.parametrize(
     argnames="sklearn_pipeline_cls", argvalues=sklearn_pipeline_classes()
 )
 def test_pipeline_coverage(sklearn_pipeline_cls: type[Pipeline]) -> None:
-    """Check if each sklearn pipeline estimator has
-    a wrapped sklearndf counterpart."""
-
+    """
+    Check if each sklearn pipeline class has a wrapped sklearndf counterpart.
+    """
     # noinspection PyTypeChecker
     sklearn_classes = sklearn_delegate_classes(sklearndf.pipeline)
 
@@ -218,7 +234,7 @@ def test_pipeline_coverage(sklearn_pipeline_cls: type[Pipeline]) -> None:
         _check_unexpected_sklearn_class(sklearn_pipeline_cls)
 
 
-@pytest.mark.parametrize(  # type: ignore
+@pytest.mark.parametrize(
     argnames="sklearn_clusterer_cls", argvalues=sklearn_clusterer_classes()
 )
 def test_clusterer_coverage(sklearn_clusterer_cls: type[ClusterMixin]) -> None:

@@ -1,12 +1,12 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.clustering`
+Classes of :mod:`sklearndf.clustering` introduced in scikit-learn 1.1.
 """
 
 import logging
 
 from sklearn.cluster import BisectingKMeans
-
-from pytools.api import AllTracker
 
 from .wrapper import KMeansBaseWrapperDF
 
@@ -16,15 +16,6 @@ __all__ = [
     "BisectingKMeansDF",
 ]
 
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
-
 
 #
 # Class definitions
@@ -32,11 +23,6 @@ __tracker = AllTracker(globals())
 
 
 class BisectingKMeansDF(KMeansBaseWrapperDF[BisectingKMeans], native=BisectingKMeans):
-    """Stub for DF wrapper of class ``MiniBatchKMeans``"""
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.BisectingKMeans`.
+    """

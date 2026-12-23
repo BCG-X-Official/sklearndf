@@ -1,0 +1,18 @@
+# keeps the GitHub Actions in .github/workflows up to date that are pinned to commit
+# SHAs or versions; today there are none, as ci.yml only calls pytools' reusable
+# workflow facet-ci.yml by its branch (@3.1.x), which Dependabot leaves unchanged, and
+# the actions used by facet-ci.yml are updated in pytools. This configuration takes
+# effect if the reference is changed to a pinned SHA, or actions are added here.
+# Dependabot reads this file from the default branch only.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: 2.5.x
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: BUILD

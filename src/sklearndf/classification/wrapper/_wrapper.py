@@ -1,11 +1,13 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.classification.wrapper`
+Core implementation of :mod:`sklearndf.classification.wrapper`.
 """
 
 import logging
 from abc import ABCMeta
 from collections.abc import Sequence
-from typing import Any, Generic, Optional, TypeVar, Union, cast
+from typing import Any, Self, cast, override
 
 import numpy.typing as npt
 import pandas as pd
@@ -13,10 +15,8 @@ from sklearn.base import ClassifierMixin
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.multioutput import ClassifierChain, MultiOutputClassifier
 
-from pytools.api import AllTracker
-
-from ...transformation.wrapper import NComponentsDimensionalityReductionWrapperDF
-from ...wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
+from sklearndf.transformation.wrapper import NComponentsDimensionalityReductionWrapperDF
+from sklearndf.wrapper import ClassifierWrapperDF, MetaEstimatorWrapperDF
 
 log = logging.getLogger(__name__)
 
@@ -30,24 +30,6 @@ __all__ = [
 ]
 
 #
-# Type variables
-#
-
-T_PartialFitClassifierWrapperDF = TypeVar(
-    "T_PartialFitClassifierWrapperDF",
-    bound="PartialFitClassifierWrapperDF[ClassifierMixin]",
-)
-T_NativeClassifier = TypeVar("T_NativeClassifier", bound=ClassifierMixin)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
-
-
-#
 # Wrapper classes
 #
 
@@ -58,45 +40,40 @@ class LinearDiscriminantAnalysisWrapperDF(
     metaclass=ABCMeta,
 ):
     """
-    DF wrapper for
-    :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
+    DF wrapper for linear discriminant analysis.
+
+    Wraps :class:`sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
     """
 
-    pass
 
-
-class MetaClassifierWrapperDF(
+class MetaClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     ClassifierWrapperDF[T_NativeClassifier],
     MetaEstimatorWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for classifiers implementing
-    :class:`sklearn.base.MetaEstimatorMixin`.
+    Abstract base class of DF wrappers for meta-estimator classifiers.
+
+    The native classifier implements :class:`sklearn.base.MetaEstimatorMixin`.
     """
 
-    pass
 
-
-class PartialFitClassifierWrapperDF(
+class PartialFitClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     ClassifierWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for classifiers implementing
-    method ``partial_fit()``.
+    Abstract base class of DF wrappers for classifiers implementing ``partial_fit()``.
     """
 
     # noinspection PyPep8Naming
     def partial_fit(
-        self: T_PartialFitClassifierWrapperDF,
-        X: Union[pd.Series, pd.DataFrame],
-        y: Union[pd.Series, pd.DataFrame],
-        classes: Optional[Sequence[Any]] = None,
-        sample_weight: Optional[pd.Series] = None,
-    ) -> T_PartialFitClassifierWrapperDF:
+        self,
+        X: pd.Series | pd.DataFrame,
+        y: pd.Series | pd.DataFrame,
+        classes: Sequence[Any] | None = None,
+        sample_weight: pd.Series | None = None,
+    ) -> Self:
         """
         Perform incremental fit on a batch of samples.
 
@@ -118,13 +95,13 @@ class PartialFitClassifierWrapperDF(
 
     # noinspection PyPep8Naming
     def _partial_fit(
-        self: T_PartialFitClassifierWrapperDF,
+        self,
         X: pd.DataFrame,
-        y: Union[pd.Series, pd.DataFrame],
-        **partial_fit_params: Optional[Any],
-    ) -> T_PartialFitClassifierWrapperDF:
+        y: pd.Series | pd.DataFrame,
+        **partial_fit_params: Any | None,
+    ) -> Self:
         return cast(
-            T_PartialFitClassifierWrapperDF,
+            "Self",
             self._native_estimator.partial_fit(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -147,26 +124,30 @@ class MultiOutputClassifierWrapperDF(
     """
 
     # noinspection PyPep8Naming
+    @override
     def _prediction_with_class_labels(
         self,
         X: pd.DataFrame,
-        prediction: Union[
-            pd.Series, pd.DataFrame, list[npt.NDArray[Any]], npt.NDArray[Any]
-        ],
-        classes: Optional[Sequence[Any]] = None,
-    ) -> Union[pd.Series, pd.DataFrame, list[pd.DataFrame]]:
+        prediction: (
+            pd.Series | pd.DataFrame | list[npt.NDArray[Any]] | npt.NDArray[Any]
+        ),
+        classes: pd.Index | npt.NDArray[Any] | range | None = None,
+    ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
         # if we have a multi-output classifier, prediction of probabilities
         # yields a list of NumPy arrays
         if not isinstance(prediction, list):
-            raise ValueError(
+            msg = (
                 "prediction of multi-output classifier expected to be a list of NumPy "
                 f"arrays, but got type {type(prediction)}"
             )
+            raise TypeError(msg)
 
         delegate_estimator = self.native_estimator
 
-        # store the super() object as this is not available within a generator
-        _super = cast(ClassifierWrapperDF[MultiOutputClassifier], super())
+        # get the method of the superclass, as super() is not available within a
+        # generator (SLF001: _super is super(), cast for the type checker)
+        _super = cast("ClassifierWrapperDF[MultiOutputClassifier]", super())
+        with_class_labels = _super._prediction_with_class_labels  # noqa: SLF001
 
         # estimators attribute of abstract class MultiOutputEstimator
         # usually the delegate estimator will provide a list of estimators used
@@ -174,18 +155,23 @@ class MultiOutputClassifierWrapperDF(
         # individual class labels for each output; otherwise we cannot assign class
         # labels
         estimators = getattr(delegate_estimator, "estimators_", None)
+        # the prediction for each output is a 2-d array, which yields a data frame
         if estimators is None:
             return [
-                _super._prediction_with_class_labels(X=X, prediction=output)
+                cast("pd.DataFrame", with_class_labels(X=X, prediction=output))
                 for output in prediction
             ]
-        else:
-            return [
-                _super._prediction_with_class_labels(
-                    X=X, prediction=output, classes=getattr(estimator, "classes_", None)
-                )
-                for estimator, output in zip(estimators, prediction)
-            ]
+        return [
+            cast(
+                "pd.DataFrame",
+                with_class_labels(
+                    X=X,
+                    prediction=output,
+                    classes=getattr(estimator, "classes_", None),
+                ),
+            )
+            for estimator, output in zip(estimators, prediction, strict=True)
+        ]
 
 
 class ClassifierChainWrapperDF(
@@ -198,32 +184,25 @@ class ClassifierChainWrapperDF(
     """
 
     # noinspection PyPep8Naming
+    @override
     def _prediction_with_class_labels(
         self,
         X: pd.DataFrame,
-        prediction: Union[
-            pd.Series, pd.DataFrame, list[npt.NDArray[Any]], npt.NDArray[Any]
-        ],
-        classes: Optional[Sequence[Any]] = None,
-    ) -> Union[pd.Series, pd.DataFrame, list[pd.DataFrame]]:
-        # todo: infer actual class names
+        prediction: (
+            pd.Series | pd.DataFrame | list[npt.NDArray[Any]] | npt.NDArray[Any]
+        ),
+        classes: pd.Index | npt.NDArray[Any] | range | None = None,
+    ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
+        # the class names of the chained outputs are not known, so we number them
         return super()._prediction_with_class_labels(
             X, prediction, classes=range(self.n_outputs_)
         )
 
 
-class ThresholdClassifierWrapperDF(
+class ThresholdClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     MetaClassifierWrapperDF[T_NativeClassifier],
-    Generic[T_NativeClassifier],
     metaclass=ABCMeta,
 ):
     """
     DF wrapper for meta-classifiers that manage decision thresholds.
     """
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Extended versions of `scikit-learn` clusterers with enhanced support for data
-frames.
+Extended versions of `scikit-learn` clusterers, with support for data frames.
 """
 
 from ._clustering import *

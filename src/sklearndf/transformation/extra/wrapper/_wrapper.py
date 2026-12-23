@@ -1,43 +1,36 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation.extra.wrapper`
+Core implementation of :mod:`sklearndf.transformation.extra.wrapper`.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Generic, TypeVar
+from typing import TYPE_CHECKING
 
-import pandas as pd
 from sklearn.feature_selection import SelectorMixin
 
-from pytools.api import AllTracker
+from sklearndf.transformation.wrapper import (
+    ColumnSubsetTransformerWrapperDF,
+    NumpyTransformerWrapperDF,
+)
+from sklearndf.wrapper import MetaEstimatorWrapperDF
 
-from ....wrapper import MetaEstimatorWrapperDF
-from ...wrapper import ColumnSubsetTransformerWrapperDF, NumpyTransformerWrapperDF
+if TYPE_CHECKING:
+    import numpy as np
+    import numpy.typing as npt
+    import pandas as pd
 
 log = logging.getLogger(__name__)
 
-__all__ = ["BorutaPyWrapperDF", "ARFSWrapperDF"]
+__all__ = ["ARFSMetaEstimatorWrapperDF", "ARFSWrapperDF", "BorutaPyWrapperDF"]
 
 try:
     # import boruta classes only if installed
     from boruta import BorutaPy
 except ImportError:
     BorutaPy = None
-
-
-#
-# Type variables
-#
-
-T_FeatureSelector = TypeVar("T_FeatureSelector", bound=SelectorMixin)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -51,32 +44,45 @@ class BorutaPyWrapperDF(
     ColumnSubsetTransformerWrapperDF[BorutaPy],
 ):
     """
-    DF wrapper for :class:`~boruta.BorutaPy`.
+    DF wrapper for ``boruta.BorutaPy``.
     """
 
     def _get_features_out(self) -> pd.Index:
-        return self.feature_names_in_[self.native_estimator.support_]
+        support: npt.NDArray[np.bool_] = self.native_estimator.support_
+        return self.feature_names_in_[support]
 
     def _get_sparse_threshold(self) -> float:
         # don't allow sparse input
         return 0.0
 
 
-class ARFSWrapperDF(
-    MetaEstimatorWrapperDF[T_FeatureSelector],
+class ARFSWrapperDF[T_FeatureSelector: SelectorMixin](
     ColumnSubsetTransformerWrapperDF[T_FeatureSelector],
-    Generic[T_FeatureSelector],
 ):
     """
-    DF wrapper for :class:`~boruta.BorutaPy`.
+    DF wrapper for feature selectors of the *arfs* package.
+
+    Use this class for selectors that do not delegate to an embedded estimator, such
+    as :class:`~arfs.feature_selection.allrelevant.GrootCV`; for selectors that do,
+    use :class:`.ARFSMetaEstimatorWrapperDF`.
     """
 
     def _get_features_out(self) -> pd.Index:
-        return self.feature_names_in_[self.native_estimator.support_]
+        support: npt.NDArray[np.bool_] = self.native_estimator.support_
+        return self.feature_names_in_[support]
 
     def _get_sparse_threshold(self) -> float:
         # don't allow sparse input
         return 0.0
 
 
-__tracker.validate()
+class ARFSMetaEstimatorWrapperDF[T_FeatureSelector: SelectorMixin](
+    MetaEstimatorWrapperDF[T_FeatureSelector],
+    ARFSWrapperDF[T_FeatureSelector],
+):
+    """
+    DF wrapper for *arfs* feature selectors that delegate to an embedded estimator.
+
+    Examples are :class:`~arfs.feature_selection.allrelevant.Leshy`
+    and :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
+    """

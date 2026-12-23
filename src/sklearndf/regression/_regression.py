@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.regression`
+Core implementation of :mod:`sklearndf.regression`.
 """
 
 import logging
@@ -51,9 +53,6 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.svm import SVR, LinearSVR, NuSVR
 from sklearn.tree import DecisionTreeRegressor, ExtraTreeRegressor
 
-from pytools.api import AllTracker
-
-from ..wrapper import RegressorWrapperDF
 from .wrapper import (
     IsotonicRegressionWrapperDF,
     MetaRegressorWrapperDF,
@@ -61,17 +60,19 @@ from .wrapper import (
     PartialFitRegressorWrapperDF,
     RegressorTransformerWrapperDF,
 )
+from sklearndf.wrapper import RegressorWrapperDF
 
 # noinspection PyProtectedMember
 
 log = logging.getLogger(__name__)
 
 __all__ = [
-    "AdaBoostRegressorDF",
+    "CCADF",
+    "SVRDF",
     "ARDRegressionDF",
+    "AdaBoostRegressorDF",
     "BaggingRegressorDF",
     "BayesianRidgeDF",
-    "CCADF",
     "DecisionTreeRegressorDF",
     "DummyRegressorDF",
     "ElasticNetCVDF",
@@ -82,8 +83,8 @@ __all__ = [
     "GradientBoostingRegressorDF",
     "HuberRegressorDF",
     "IsotonicRegressionDF",
-    "KernelRidgeDF",
     "KNeighborsRegressorDF",
+    "KernelRidgeDF",
     "LarsCVDF",
     "LarsDF",
     "LassoCVDF",
@@ -102,30 +103,20 @@ __all__ = [
     "NuSVRDF",
     "OrthogonalMatchingPursuitCVDF",
     "OrthogonalMatchingPursuitDF",
-    "PassiveAggressiveRegressorDF",
     "PLSCanonicalDF",
     "PLSRegressionDF",
+    "PassiveAggressiveRegressorDF",
+    "RANSACRegressorDF",
     "RadiusNeighborsRegressorDF",
     "RandomForestRegressorDF",
-    "RANSACRegressorDF",
     "RegressorChainDF",
     "RidgeCVDF",
     "RidgeDF",
     "SGDRegressorDF",
-    "SVRDF",
     "TheilSenRegressorDF",
     "TransformedTargetRegressorDF",
     "VotingRegressorDF",
 ]
-
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -139,7 +130,9 @@ __tracker = AllTracker(globals())
 
 
 class DummyRegressorDF(RegressorWrapperDF[DummyRegressor], native=DummyRegressor):
-    """Stub for DF wrapper of class ``DummyRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.dummy.DummyRegressor`.
+    """
 
 
 #
@@ -148,15 +141,21 @@ class DummyRegressorDF(RegressorWrapperDF[DummyRegressor], native=DummyRegressor
 
 
 class LinearSVRDF(RegressorWrapperDF[LinearSVR], native=LinearSVR):
-    """Stub for DF wrapper of class ``LinearSVR``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.svm.LinearSVR`.
+    """
 
 
 class SVRDF(RegressorWrapperDF[SVR], native=SVR):
-    """Stub for DF wrapper of class ``SVR``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.svm.SVR`.
+    """
 
 
 class NuSVRDF(RegressorWrapperDF[NuSVR], native=NuSVR):
-    """Stub for DF wrapper of class ``NuSVR``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.svm.NuSVR`.
+    """
 
 
 #
@@ -167,11 +166,15 @@ class NuSVRDF(RegressorWrapperDF[NuSVR], native=NuSVR):
 class MultiOutputRegressorDF(
     MultiOutputRegressorWrapperDF, native=MultiOutputRegressor
 ):
-    """Stub for DF wrapper of class ``MultiOutputRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multioutput.MultiOutputRegressor`.
+    """
 
 
 class RegressorChainDF(MetaRegressorWrapperDF[RegressorChain], native=RegressorChain):
-    """Stub for DF wrapper of class ``RegressorChain``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.multioutput.RegressorChain`.
+    """
 
 
 #
@@ -182,13 +185,17 @@ class RegressorChainDF(MetaRegressorWrapperDF[RegressorChain], native=RegressorC
 class KNeighborsRegressorDF(
     RegressorWrapperDF[KNeighborsRegressor], native=KNeighborsRegressor
 ):
-    """Stub for DF wrapper of class ``KNeighborsRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neighbors.KNeighborsRegressor`.
+    """
 
 
 class RadiusNeighborsRegressorDF(
     RegressorWrapperDF[RadiusNeighborsRegressor], native=RadiusNeighborsRegressor
 ):
-    """Stub for DF wrapper of class ``RadiusNeighborsRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neighbors.RadiusNeighborsRegressor`.
+    """
 
 
 #
@@ -197,7 +204,9 @@ class RadiusNeighborsRegressorDF(
 
 
 class MLPRegressorDF(PartialFitRegressorWrapperDF[MLPRegressor], native=MLPRegressor):
-    """Stub for DF wrapper of class ``MLPRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neural_network.MLPRegressor`.
+    """
 
 
 #
@@ -206,116 +215,166 @@ class MLPRegressorDF(PartialFitRegressorWrapperDF[MLPRegressor], native=MLPRegre
 
 
 class LinearRegressionDF(RegressorWrapperDF[LinearRegression], native=LinearRegression):
-    """Stub for DF wrapper of class ``LinearRegression``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LinearRegression`.
+    """
 
 
 class RidgeDF(RegressorWrapperDF[Ridge], native=Ridge):
-    """Stub for DF wrapper of class ``Ridge``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.Ridge`.
+    """
 
 
 class RidgeCVDF(RegressorWrapperDF[RidgeCV], native=RidgeCV):
-    """Stub for DF wrapper of class ``RidgeCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.RidgeCV`.
+    """
 
 
 class SGDRegressorDF(PartialFitRegressorWrapperDF[SGDRegressor], native=SGDRegressor):
-    """Stub for DF wrapper of class ``SGDRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.SGDRegressor`.
+    """
 
 
 class HuberRegressorDF(RegressorWrapperDF[HuberRegressor], native=HuberRegressor):
-    """Stub for DF wrapper of class ``HuberRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.HuberRegressor`.
+    """
 
 
 class TheilSenRegressorDF(
     RegressorWrapperDF[TheilSenRegressor], native=TheilSenRegressor
 ):
-    """Stub for DF wrapper of class ``TheilSenRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.TheilSenRegressor`.
+    """
 
 
 class BayesianRidgeDF(RegressorWrapperDF[BayesianRidge], native=BayesianRidge):
-    """Stub for DF wrapper of class ``BayesianRidge``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.BayesianRidge`.
+    """
 
 
 class ARDRegressionDF(RegressorWrapperDF[ARDRegression], native=ARDRegression):
-    """Stub for DF wrapper of class ``ARDRegression``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.ARDRegression`.
+    """
 
 
 class OrthogonalMatchingPursuitDF(
     RegressorWrapperDF[OrthogonalMatchingPursuit], native=OrthogonalMatchingPursuit
 ):
-    """Stub for DF wrapper of class ``OrthogonalMatchingPursuit``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.OrthogonalMatchingPursuit`.
+    """
 
 
 class OrthogonalMatchingPursuitCVDF(
     RegressorWrapperDF[OrthogonalMatchingPursuitCV], native=OrthogonalMatchingPursuitCV
 ):
-    """Stub for DF wrapper of class ``OrthogonalMatchingPursuitCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.OrthogonalMatchingPursuitCV`.
+    """
 
 
 class RANSACRegressorDF(RegressorWrapperDF[RANSACRegressor], native=RANSACRegressor):
-    """Stub for DF wrapper of class ``RANSACRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.RANSACRegressor`.
+    """
 
 
 class ElasticNetDF(RegressorWrapperDF[ElasticNet], native=ElasticNet):
-    """Stub for DF wrapper of class ``ElasticNet``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.ElasticNet`.
+    """
 
 
 class LassoCVDF(RegressorWrapperDF[LassoCV], native=LassoCV):
-    """Stub for DF wrapper of class ``LassoCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LassoCV`.
+    """
 
 
 class ElasticNetCVDF(RegressorWrapperDF[ElasticNetCV], native=ElasticNetCV):
-    """Stub for DF wrapper of class ``ElasticNetCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.ElasticNetCV`.
+    """
 
 
 class MultiTaskElasticNetCVDF(
     RegressorWrapperDF[MultiTaskElasticNetCV], native=MultiTaskElasticNetCV
 ):
-    """Stub for DF wrapper of class ``MultiTaskElasticNetCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.MultiTaskElasticNetCV`.
+    """
 
 
 class MultiTaskLassoCVDF(RegressorWrapperDF[MultiTaskLassoCV], native=MultiTaskLassoCV):
-    """Stub for DF wrapper of class ``MultiTaskLassoCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.MultiTaskLassoCV`.
+    """
 
 
 class MultiTaskElasticNetDF(
     RegressorWrapperDF[MultiTaskElasticNet], native=MultiTaskElasticNet
 ):
-    """Stub for DF wrapper of class ``MultiTaskElasticNet``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.MultiTaskElasticNet`.
+    """
 
 
 class MultiTaskLassoDF(RegressorWrapperDF[MultiTaskLasso], native=MultiTaskLasso):
-    """Stub for DF wrapper of class ``MultiTaskLasso``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.MultiTaskLasso`.
+    """
 
 
 class LassoDF(RegressorWrapperDF[Lasso], native=Lasso):
-    """Stub for DF wrapper of class ``Lasso``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.Lasso`.
+    """
 
 
 class PassiveAggressiveRegressorDF(
     PartialFitRegressorWrapperDF[PassiveAggressiveRegressor],
     native=PassiveAggressiveRegressor,
 ):
-    """Stub for DF wrapper of class ``PassiveAggressiveRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.PassiveAggressiveRegressor`.
+    """
 
 
 class LarsDF(RegressorWrapperDF[Lars], native=Lars):
-    """Stub for DF wrapper of class ``Lars``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.Lars`.
+    """
 
 
 class LassoLarsDF(RegressorWrapperDF[LassoLars], native=LassoLars):
-    """Stub for DF wrapper of class ``LassoLars``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LassoLars`.
+    """
 
 
 class LassoLarsICDF(RegressorWrapperDF[LassoLarsIC], native=LassoLarsIC):
-    """Stub for DF wrapper of class ``LassoLarsIC``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LassoLarsIC`.
+    """
 
 
 class LarsCVDF(RegressorWrapperDF[LarsCV], native=LarsCV):
-    """Stub for DF wrapper of class ``LarsCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LarsCV`.
+    """
 
 
 class LassoLarsCVDF(RegressorWrapperDF[LassoLarsCV], native=LassoLarsCV):
-    """Stub for DF wrapper of class ``LassoLarsCV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.linear_model.LassoLarsCV`.
+    """
 
 
 #
@@ -324,38 +383,50 @@ class LassoLarsCVDF(RegressorWrapperDF[LassoLarsCV], native=LassoLarsCV):
 
 
 class BaggingRegressorDF(RegressorWrapperDF[BaggingRegressor], native=BaggingRegressor):
-    """Stub for DF wrapper of class ``BaggingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.BaggingRegressor`.
+    """
 
 
 # noinspection PyAbstractClass
 class GradientBoostingRegressorDF(
     RegressorWrapperDF[GradientBoostingRegressor], native=GradientBoostingRegressor
 ):
-    """Stub for DF wrapper of class ``GradientBoostingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.GradientBoostingRegressor`.
+    """
 
 
 class AdaBoostRegressorDF(
     RegressorWrapperDF[AdaBoostRegressor], native=AdaBoostRegressor
 ):
-    """Stub for DF wrapper of class ``AdaBoostRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.AdaBoostRegressor`.
+    """
 
 
 class RandomForestRegressorDF(
     RegressorWrapperDF[RandomForestRegressor], native=RandomForestRegressor
 ):
-    """Stub for DF wrapper of class ``RandomForestRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.RandomForestRegressor`.
+    """
 
 
 class ExtraTreesRegressorDF(
     RegressorWrapperDF[ExtraTreesRegressor], native=ExtraTreesRegressor
 ):
-    """Stub for DF wrapper of class ``ExtraTreesRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.ExtraTreesRegressor`.
+    """
 
 
 class VotingRegressorDF(
     MetaRegressorWrapperDF[VotingRegressor], native=VotingRegressor
 ):
-    """Stub for DF wrapper of class ``VotingRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.ensemble.VotingRegressor`.
+    """
 
 
 #
@@ -366,7 +437,9 @@ class VotingRegressorDF(
 class GaussianProcessRegressorDF(
     RegressorWrapperDF[GaussianProcessRegressor], native=GaussianProcessRegressor
 ):
-    """Stub for DF wrapper of class ``GaussianProcessRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.gaussian_process.GaussianProcessRegressor`.
+    """
 
 
 #
@@ -375,7 +448,9 @@ class GaussianProcessRegressorDF(
 
 
 class IsotonicRegressionDF(IsotonicRegressionWrapperDF, native=IsotonicRegression):
-    """Stub for DF wrapper of class ``IsotonicRegression``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.isotonic.IsotonicRegression`.
+    """
 
 
 #
@@ -386,7 +461,9 @@ class IsotonicRegressionDF(IsotonicRegressionWrapperDF, native=IsotonicRegressio
 class TransformedTargetRegressorDF(
     RegressorWrapperDF[TransformedTargetRegressor], native=TransformedTargetRegressor
 ):
-    """Stub for DF wrapper of class ``TransformedTargetRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.compose.TransformedTargetRegressor`.
+    """
 
 
 #
@@ -395,7 +472,9 @@ class TransformedTargetRegressorDF(
 
 
 class KernelRidgeDF(RegressorWrapperDF[KernelRidge], native=KernelRidge):
-    """Stub for DF wrapper of class ``KernelRidge``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_ridge.KernelRidge`.
+    """
 
 
 #
@@ -406,13 +485,17 @@ class KernelRidgeDF(RegressorWrapperDF[KernelRidge], native=KernelRidge):
 class DecisionTreeRegressorDF(
     RegressorWrapperDF[DecisionTreeRegressor], native=DecisionTreeRegressor
 ):
-    """Stub for DF wrapper of class ``DecisionTreeRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.tree.DecisionTreeRegressor`.
+    """
 
 
 class ExtraTreeRegressorDF(
     RegressorWrapperDF[ExtraTreeRegressor], native=ExtraTreeRegressor
 ):
-    """Stub for DF wrapper of class ``ExtraTreeRegressor``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.tree.ExtraTreeRegressor`.
+    """
 
 
 #
@@ -421,39 +504,20 @@ class ExtraTreeRegressorDF(
 
 
 class CCADF(RegressorTransformerWrapperDF[CCA], native=CCA):
-    """Stub for DF wrapper of class ``CCA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cross_decomposition.CCA`.
+    """
 
 
 class PLSRegressionDF(
     RegressorTransformerWrapperDF[PLSRegression], native=PLSRegression
 ):
-    """Stub for DF wrapper of class ``PLSRegression``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cross_decomposition.PLSRegression`.
+    """
 
 
 class PLSCanonicalDF(RegressorTransformerWrapperDF[PLSCanonical], native=PLSCanonical):
-    """Stub for DF wrapper of class ``PLSCanonical``"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
-
-
-#
-# validate that __all__ comprises all symbols ending in "DF", and no others
-#
-
-__estimators = {
-    sym
-    for sym in dir()
-    if sym.endswith("DF")
-    and sym not in __imported_estimators
-    and not sym.startswith("_")
-}
-if __estimators != set(__all__):
-    raise RuntimeError(
-        "__all__ does not contain exactly all DF estimators; expected value is:\n"
-        f"{__estimators}"
-    )
+    """
+    DataFrame wrapper of :class:`~sklearn.cross_decomposition.PLSCanonical`.
+    """

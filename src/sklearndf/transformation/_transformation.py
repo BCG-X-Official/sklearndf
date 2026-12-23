@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation`
+Core implementation of :mod:`sklearndf.transformation`.
 """
 
 import logging
@@ -74,8 +76,6 @@ from sklearn.preprocessing import (
 )
 from sklearn.random_projection import GaussianRandomProjection, SparseRandomProjection
 
-from pytools.api import AllTracker
-
 from .wrapper import (
     AdditiveChi2SamplerWrapperDF,
     ColumnPreservingTransformerWrapperDF,
@@ -99,6 +99,11 @@ from .wrapper._wrapper import PCAWrapperDF
 log = logging.getLogger(__name__)
 
 __all__ = [
+    "NMFDF",
+    "PCADF",
+    "PLSSVDDF",
+    "RFECVDF",
+    "RFEDF",
     "AdditiveChi2SamplerDF",
     "BernoulliRBMDF",
     "BinarizerDF",
@@ -130,20 +135,15 @@ __all__ = [
     "MiniBatchSparsePCADF",
     "MissingIndicatorDF",
     "MultiLabelBinarizerDF",
-    "NMFDF",
     "NeighborhoodComponentsAnalysisDF",
     "NormalizerDF",
     "NystroemDF",
     "OneHotEncoderDF",
     "OrdinalEncoderDF",
-    "PCADF",
-    "PLSSVDDF",
     "PolynomialFeaturesDF",
     "PowerTransformerDF",
     "QuantileTransformerDF",
     "RBFSamplerDF",
-    "RFECVDF",
-    "RFEDF",
     "RobustScalerDF",
     "SelectFdrDF",
     "SelectFprDF",
@@ -165,16 +165,6 @@ __all__ = [
 ]
 
 
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
-
-
 #
 # Class definitions
 #
@@ -187,7 +177,9 @@ __tracker = AllTracker(globals())
 class ColumnTransformerDF(
     ColumnTransformerWrapperDF, native=ColumnTransformerSparseFrames
 ):
-    """Stub for DF wrapper of class ``ColumnTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.compose.ColumnTransformer`.
+    """
 
 
 #
@@ -196,7 +188,9 @@ class ColumnTransformerDF(
 
 
 class PLSSVDDF(ColumnPreservingTransformerWrapperDF[PLSSVD], native=PLSSVD):
-    """Stub for DF wrapper of class ``PLSSVD``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cross_decomposition.PLSSVD`.
+    """
 
 
 #
@@ -207,22 +201,28 @@ class PLSSVDDF(ColumnPreservingTransformerWrapperDF[PLSSVD], native=PLSSVD):
 class FeatureHasherDF(
     ColumnPreservingTransformerWrapperDF[FeatureHasher], native=FeatureHasher
 ):
-    """Stub for DF wrapper of class ``FeatureHasher``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_extraction.FeatureHasher`.
+    """
 
 
 class DictVectorizerDF(VectorizerWrapperDF[DictVectorizer], native=DictVectorizer):
-    """Stub for DF wrapper of class ``DictVectorizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_extraction.DictVectorizer`.
+    """
 
 
 class HashingVectorizerDF(
     VectorizerWrapperDF[HashingVectorizer], native=HashingVectorizer
 ):
-    """Stub for DF wrapper of class ``HashingVectorizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_extraction.text.HashingVectorizer`.
+    """
 
 
 class CountVectorizerTx(
-    CountVectorizer,  # type: ignore
-    TransformerMixin,  # type: ignore
+    CountVectorizer,  # type: ignore[misc]
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
     Subclass of ``CountVectorizer`` that makes it a transformer.
@@ -232,12 +232,14 @@ class CountVectorizerTx(
 class CountVectorizerDF(
     VectorizerWrapperDF[CountVectorizerTx], native=CountVectorizerTx
 ):
-    """Stub for DF wrapper of class ``CountVectorizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_extraction.text.CountVectorizer`.
+    """
 
 
 class TfidfVectorizerTx(
-    TfidfVectorizer,  # type: ignore
-    TransformerMixin,  # type: ignore
+    TfidfVectorizer,  # type: ignore[misc]
+    TransformerMixin,  # type: ignore[misc]
 ):
     """
     Subclass of ``CountVectorizer`` that makes it a transformer.
@@ -247,13 +249,17 @@ class TfidfVectorizerTx(
 class TfidfVectorizerDF(
     VectorizerWrapperDF[TfidfVectorizerTx], native=TfidfVectorizerTx
 ):
-    """Stub for DF wrapper of class ``TfidfVectorizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_extraction.text.TfidfVectorizer`.
+    """
 
 
 class TfidfTransformerDF(
     ColumnPreservingTransformerWrapperDF[TfidfTransformer], native=TfidfTransformer
 ):
-    """Stub for DF wrapper of class ``TfidfTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_extraction.text.TfidfTransformer`.
+    """
 
 
 #
@@ -264,23 +270,33 @@ class TfidfTransformerDF(
 
 
 class SimpleImputerDF(ImputerWrapperDF[SimpleImputer], native=SimpleImputer):
-    """Stub for DF wrapper of class ``SimpleImputer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.impute.SimpleImputer`.
+    """
 
 
 class MissingIndicatorDF(MissingIndicatorWrapperDF, native=MissingIndicator):
-    """Stub for DF wrapper of class ``MissingIndicator``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.impute.MissingIndicator`.
+    """
 
 
 class IterativeImputerDF(ImputerWrapperDF[IterativeImputer], native=IterativeImputer):
-    """Stub for DF wrapper of class ``IterativeImputer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.impute.IterativeImputer`.
+    """
 
 
 class IsomapDF(IsomapWrapperDF, native=Isomap):
-    """Stub for DF wrapper of class ``Isomap``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.manifold.Isomap`.
+    """
 
 
 class AdditiveChi2SamplerDF(AdditiveChi2SamplerWrapperDF, native=AdditiveChi2Sampler):
-    """Stub for DF wrapper of class ``AdditiveChi2Sampler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_approximation.AdditiveChi2Sampler`.
+    """
 
 
 #
@@ -292,7 +308,9 @@ class NeighborhoodComponentsAnalysisDF(
     ColumnPreservingTransformerWrapperDF[NeighborhoodComponentsAnalysis],
     native=NeighborhoodComponentsAnalysis,
 ):
-    """Stub for DF wrapper of class ``NeighborhoodComponentsAnalysis``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neighbors.NeighborhoodComponentsAnalysis`.
+    """
 
 
 #
@@ -303,98 +321,132 @@ class NeighborhoodComponentsAnalysisDF(
 class MinMaxScalerDF(
     ColumnPreservingTransformerWrapperDF[MinMaxScaler], native=MinMaxScaler
 ):
-    """Stub for DF wrapper of class ``MinMaxScaler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.MinMaxScaler`.
+    """
 
 
 class StandardScalerDF(
     ColumnPreservingTransformerWrapperDF[StandardScaler], native=StandardScaler
 ):
-    """Stub for DF wrapper of class ``StandardScaler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.StandardScaler`.
+    """
 
 
 class MaxAbsScalerDF(
     ColumnPreservingTransformerWrapperDF[MaxAbsScaler], native=MaxAbsScaler
 ):
-    """Stub for DF wrapper of class ``MaxAbsScaler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.MaxAbsScaler`.
+    """
 
 
 class RobustScalerDF(
     ColumnPreservingTransformerWrapperDF[RobustScaler], native=RobustScaler
 ):
-    """Stub for DF wrapper of class ``RobustScaler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.RobustScaler`.
+    """
 
 
 class PolynomialFeaturesDF(
     PolynomialTransformerWrapperDF[PolynomialFeatures], native=PolynomialFeatures
 ):
-    """Stub for DF wrapper of class ``PolynomialFeatures``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.PolynomialFeatures`.
+    """
 
 
 class NormalizerDF(ColumnPreservingTransformerWrapperDF[Normalizer], native=Normalizer):
-    """Stub for DF wrapper of class ``Normalizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.Normalizer`.
+    """
 
 
 class BinarizerDF(ColumnPreservingTransformerWrapperDF[Binarizer], native=Binarizer):
-    """Stub for DF wrapper of class ``Binarizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.Binarizer`.
+    """
 
 
 class KernelCentererDF(
     ColumnPreservingTransformerWrapperDF[KernelCenterer], native=KernelCenterer
 ):
-    """Stub for DF wrapper of class ``KernelCenterer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.KernelCenterer`.
+    """
 
 
 class QuantileTransformerDF(
     ColumnPreservingTransformerWrapperDF[QuantileTransformer],
     native=QuantileTransformer,
 ):
-    """Stub for DF wrapper of class ``QuantileTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.QuantileTransformer`.
+    """
 
 
 class PowerTransformerDF(
     ColumnPreservingTransformerWrapperDF[PowerTransformer], native=PowerTransformer
 ):
-    """Stub for DF wrapper of class ``PowerTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.PowerTransformer`.
+    """
 
 
 class FunctionTransformerDF(
     ColumnPreservingTransformerWrapperDF[FunctionTransformer],
     native=FunctionTransformer,
 ):
-    """Stub for DF wrapper of class ``FunctionTransformer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.FunctionTransformer`.
+    """
 
 
 class LabelEncoderDF(
     ColumnPreservingTransformerWrapperDF[LabelEncoder], native=LabelEncoder
 ):
-    """Stub for DF wrapper of class ``LabelEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.LabelEncoder`.
+    """
 
 
 class LabelBinarizerDF(
     ColumnPreservingTransformerWrapperDF[LabelBinarizer], native=LabelBinarizer
 ):
-    """Stub for DF wrapper of class ``LabelBinarizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.LabelBinarizer`.
+    """
 
 
 class MultiLabelBinarizerDF(
     ColumnPreservingTransformerWrapperDF[MultiLabelBinarizer],
     native=MultiLabelBinarizer,
 ):
-    """Stub for DF wrapper of class ``MultiLabelBinarizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.MultiLabelBinarizer`.
+    """
 
 
 class OneHotEncoderDF(OneHotEncoderWrapperDF, native=OneHotEncoder):
-    """Stub for DF wrapper of class ``OneHotEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.OneHotEncoder`.
+    """
 
 
 class OrdinalEncoderDF(
     ColumnPreservingTransformerWrapperDF[OrdinalEncoder], native=OrdinalEncoder
 ):
-    """Stub for DF wrapper of class ``OrdinalEncoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.OrdinalEncoder`.
+    """
 
 
 class KBinsDiscretizerDF(KBinsDiscretizerWrapperDF, native=KBinsDiscretizer):
-    """Stub for DF wrapper of class ``KBinsDiscretizer``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.preprocessing.KBinsDiscretizer`.
+    """
 
 
 #
@@ -406,91 +458,121 @@ class KBinsDiscretizerDF(KBinsDiscretizerWrapperDF, native=KBinsDiscretizer):
 class BernoulliRBMDF(
     ComponentsDimensionalityReductionWrapperDF[BernoulliRBM], native=BernoulliRBM
 ):
-    """Stub for DF wrapper of class ``BernoulliRBM``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.neural_network.BernoulliRBM`.
+    """
 
 
 class DictionaryLearningDF(
     ComponentsDimensionalityReductionWrapperDF[DictionaryLearning],
     native=DictionaryLearning,
 ):
-    """Stub for DF wrapper of class ``DictionaryLearning``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.DictionaryLearning`.
+    """
 
 
 class FactorAnalysisDF(
     ComponentsDimensionalityReductionWrapperDF[FactorAnalysis], native=FactorAnalysis
 ):
-    """Stub for DF wrapper of class ``FactorAnalysis``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.FactorAnalysis`.
+    """
 
 
 class FastICADF(ComponentsDimensionalityReductionWrapperDF[FastICA], native=FastICA):
-    """Stub for DF wrapper of class ``FastICA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.FastICA`.
+    """
 
 
 class GaussianRandomProjectionDF(
     ComponentsDimensionalityReductionWrapperDF[GaussianRandomProjection],
     native=GaussianRandomProjection,
 ):
-    """Stub for DF wrapper of class ``GaussianRandomProjection``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.random_projection.GaussianRandomProjection`.
+    """
 
 
 class IncrementalPCADF(
     ComponentsDimensionalityReductionWrapperDF[IncrementalPCA], native=IncrementalPCA
 ):
-    """Stub for DF wrapper of class ``IncrementalPCA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.IncrementalPCA`.
+    """
 
 
 class LatentDirichletAllocationDF(
     ComponentsDimensionalityReductionWrapperDF[LatentDirichletAllocation],
     native=LatentDirichletAllocation,
 ):
-    """Stub for DF wrapper of class ``LatentDirichletAllocation``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.LatentDirichletAllocation`.
+    """
 
 
 class MiniBatchDictionaryLearningDF(
     ComponentsDimensionalityReductionWrapperDF[MiniBatchDictionaryLearning],
     native=MiniBatchDictionaryLearning,
 ):
-    """Stub for DF wrapper of class ``MiniBatchDictionaryLearning``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.MiniBatchDictionaryLearning`.
+    """
 
 
 class MiniBatchSparsePCADF(
     ComponentsDimensionalityReductionWrapperDF[MiniBatchSparsePCA],
     native=MiniBatchSparsePCA,
 ):
-    """Stub for DF wrapper of class ``MiniBatchSparsePCA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.MiniBatchSparsePCA`.
+    """
 
 
 class NMFDF(ComponentsDimensionalityReductionWrapperDF[NMF], native=NMF):
-    """Stub for DF wrapper of class ``NMF``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.NMF`.
+    """
 
 
 class PCADF(PCAWrapperDF, native=PCA):
-    """Stub for DF wrapper of class ``PCA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.PCA`.
+    """
 
 
 class SparseCoderDF(
     ComponentsDimensionalityReductionWrapperDF[SparseCoder], native=SparseCoder
 ):
-    """Stub for DF wrapper of class ``SparseCoder``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.SparseCoder`.
+    """
 
 
 class SparsePCADF(
     ComponentsDimensionalityReductionWrapperDF[SparsePCA], native=SparsePCA
 ):
-    """Stub for DF wrapper of class ``SparsePCA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.SparsePCA`.
+    """
 
 
 class SparseRandomProjectionDF(
     ComponentsDimensionalityReductionWrapperDF[SparseRandomProjection],
     native=SparseRandomProjection,
 ):
-    """Stub for DF wrapper of class ``SparseRandomProjection``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.random_projection.SparseRandomProjection`.
+    """
 
 
 class TruncatedSVDDF(
     ComponentsDimensionalityReductionWrapperDF[TruncatedSVD], native=TruncatedSVD
 ):
-    """Stub for DF wrapper of class ``TruncatedSVD``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.TruncatedSVD`.
+    """
 
 
 #
@@ -502,33 +584,43 @@ class TruncatedSVDDF(
 class KernelPCADF(
     NComponentsDimensionalityReductionWrapperDF[KernelPCA], native=KernelPCA
 ):
-    """Stub for DF wrapper of class ``KernelPCA``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.decomposition.KernelPCA`.
+    """
 
 
 class LocallyLinearEmbeddingDF(
     NComponentsDimensionalityReductionWrapperDF[LocallyLinearEmbedding],
     native=LocallyLinearEmbedding,
 ):
-    """Stub for DF wrapper of class ``LocallyLinearEmbedding``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.manifold.LocallyLinearEmbedding`.
+    """
 
 
 class NystroemDF(
     NComponentsDimensionalityReductionWrapperDF[Nystroem], native=Nystroem
 ):
-    """Stub for DF wrapper of class ``Nystroem``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_approximation.Nystroem`.
+    """
 
 
 class RBFSamplerDF(
     NComponentsDimensionalityReductionWrapperDF[RBFSampler], native=RBFSampler
 ):
-    """Stub for DF wrapper of class ``RBFSampler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_approximation.RBFSampler`.
+    """
 
 
 class SkewedChi2SamplerDF(
     NComponentsDimensionalityReductionWrapperDF[SkewedChi2Sampler],
     native=SkewedChi2Sampler,
 ):
-    """Stub for DF wrapper of class ``SkewedChi2Sampler``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_approximation.SkewedChi2Sampler`.
+    """
 
 
 #
@@ -541,72 +633,66 @@ class SkewedChi2SamplerDF(
 class VarianceThresholdDF(
     FeatureSelectionWrapperDF[VarianceThreshold], native=VarianceThreshold
 ):
-    """Stub for DF wrapper of class ``VarianceThreshold``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.VarianceThreshold`.
+    """
 
 
 class RFEDF(FeatureSelectionWrapperDF[RFE], native=RFE):
-    """Stub for DF wrapper of class ``RFE``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.RFE`.
+    """
 
 
 class RFECVDF(FeatureSelectionWrapperDF[RFECV], native=RFECV):
-    """Stub for DF wrapper of class ``RFECV``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.RFECV`.
+    """
 
 
 class SelectFromModelDF(
     FeatureSelectionWrapperDF[SelectFromModel], native=SelectFromModel
 ):
-    """Stub for DF wrapper of class ``SelectFromModel``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SelectFromModel`.
+    """
 
 
 class SelectPercentileDF(
     FeatureSelectionWrapperDF[SelectPercentile], native=SelectPercentile
 ):
-    """Stub for DF wrapper of class ``SelectPercentile``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SelectPercentile`.
+    """
 
 
 class SelectKBestDF(FeatureSelectionWrapperDF[SelectKBest], native=SelectKBest):
-    """Stub for DF wrapper of class ``SelectKBest``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SelectKBest`.
+    """
 
 
 class SelectFprDF(FeatureSelectionWrapperDF[SelectFpr], native=SelectFpr):
-    """Stub for DF wrapper of class ``SelectFpr``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SelectFpr`.
+    """
 
 
 class SelectFdrDF(FeatureSelectionWrapperDF[SelectFdr], native=SelectFdr):
-    """Stub for DF wrapper of class ``SelectFdr``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SelectFdr`.
+    """
 
 
 class SelectFweDF(FeatureSelectionWrapperDF[SelectFwe], native=SelectFwe):
-    """Stub for DF wrapper of class ``SelectFwe``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SelectFwe`.
+    """
 
 
 class GenericUnivariateSelectDF(
     FeatureSelectionWrapperDF[GenericUnivariateSelect], native=GenericUnivariateSelect
 ):
-    """Stub for DF wrapper of class ``GenericUnivariateSelect``"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
-
-
-#
-# validate that __all__ comprises all symbols ending in "DF", and no others
-#
-
-__estimators = {
-    sym
-    for sym in dir()
-    if sym.endswith("DF")
-    and sym not in __imported_estimators
-    and not sym.startswith("_")
-} | {CountVectorizerTx.__name__, TfidfVectorizerTx.__name__}
-
-if __estimators != set(__all__):
-    raise RuntimeError(
-        "__all__ does not contain exactly all DF estimators; expected value is:\n"
-        f"{__estimators}"
-    )
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.GenericUnivariateSelect`.
+    """

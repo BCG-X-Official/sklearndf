@@ -1,53 +1,36 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.regression.wrapper`
+Core implementation of :mod:`sklearndf.regression.wrapper`.
 """
 
 import logging
 from abc import ABCMeta
-from typing import Any, Generic, Optional, TypeVar, Union, cast
+from typing import Any, Self, cast
 
 import numpy.typing as npt
 import pandas as pd
+from scipy import sparse
 from sklearn.base import RegressorMixin
 from sklearn.isotonic import IsotonicRegression
 from sklearn.multioutput import MultiOutputRegressor
 
-from pytools.api import AllTracker
-
-from ...transformation.wrapper import (
+from sklearndf.transformation.wrapper import (
     ColumnPreservingTransformerWrapperDF,
     NumpyTransformerWrapperDF,
     SingleColumnTransformerWrapperDF,
 )
-from ...wrapper import MetaEstimatorWrapperDF, RegressorWrapperDF
+from sklearndf.wrapper import MetaEstimatorWrapperDF, RegressorWrapperDF
 
 log = logging.getLogger(__name__)
 
 __all__ = [
     "IsotonicRegressionWrapperDF",
     "MetaRegressorWrapperDF",
-    "RegressorTransformerWrapperDF",
-    "PartialFitRegressorWrapperDF",
     "MultiOutputRegressorWrapperDF",
+    "PartialFitRegressorWrapperDF",
+    "RegressorTransformerWrapperDF",
 ]
-
-
-#
-# type variables
-#
-
-T_PartialFitRegressorWrapperDF = TypeVar(
-    "T_PartialFitRegressorWrapperDF",
-    bound="PartialFitRegressorWrapperDF[RegressorMixin]",
-)
-T_NativeRegressor = TypeVar("T_NativeRegressor", bound=RegressorMixin)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -55,37 +38,33 @@ __tracker = AllTracker(globals())
 #
 
 
-class MetaRegressorWrapperDF(
+class MetaRegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     MetaEstimatorWrapperDF[T_NativeRegressor],
     RegressorWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for regressors implementing
-    :class:`sklearn.base.MetaEstimatorMixin`.
+    Abstract base class of DF wrappers for meta-estimator regressors.
+
+    The native regressor implements :class:`sklearn.base.MetaEstimatorMixin`.
     """
 
-    pass
 
-
-class PartialFitRegressorWrapperDF(
+class PartialFitRegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     RegressorWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
-    Abstract base class of DF wrappers for regressors implementing
-    method ``partial_fit()``.
+    Abstract base class of DF wrappers for regressors implementing ``partial_fit()``.
     """
 
     # noinspection PyPep8Naming
     def partial_fit(
-        self: T_PartialFitRegressorWrapperDF,
-        X: Union[pd.Series, pd.DataFrame],
-        y: Union[pd.Series, pd.DataFrame],
-        sample_weight: Optional[pd.Series] = None,
-    ) -> T_PartialFitRegressorWrapperDF:
+        self,
+        X: pd.Series | pd.DataFrame,
+        y: pd.Series | pd.DataFrame,
+        sample_weight: pd.Series | None = None,
+    ) -> Self:
         """
         Perform incremental fit on a batch of samples.
 
@@ -105,13 +84,13 @@ class PartialFitRegressorWrapperDF(
 
     # noinspection PyPep8Naming
     def _partial_fit(
-        self: T_PartialFitRegressorWrapperDF,
+        self,
         X: pd.DataFrame,
-        y: Union[pd.Series, pd.DataFrame],
-        **partial_fit_params: Optional[Any],
-    ) -> T_PartialFitRegressorWrapperDF:
+        y: pd.Series | pd.DataFrame,
+        **partial_fit_params: Any | None,
+    ) -> Self:
         return cast(
-            T_PartialFitRegressorWrapperDF,
+            "Self",
             self._native_estimator.partial_fit(
                 self._prepare_X_for_delegate(X),
                 self._prepare_y_for_delegate(y),
@@ -132,20 +111,15 @@ class MultiOutputRegressorWrapperDF(
     Abstract base class of DF wrappers for multi-output regressors.
     """
 
-    pass
 
-
-class RegressorTransformerWrapperDF(
+class RegressorTransformerWrapperDF[T_NativeRegressor: RegressorMixin](
     RegressorWrapperDF[T_NativeRegressor],
     ColumnPreservingTransformerWrapperDF[T_NativeRegressor],
-    Generic[T_NativeRegressor],
     metaclass=ABCMeta,
 ):
     """
     DF wrapper for combined regressors and column preserving transformers.
     """
-
-    pass
 
 
 class IsotonicRegressionWrapperDF(
@@ -161,11 +135,8 @@ class IsotonicRegressionWrapperDF(
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:
         arr = super()._adjust_X_type_for_delegate(X)
+        if isinstance(arr, sparse.spmatrix):
+            # IsotonicRegression does not accept sparse input; a single sparse column
+            # is converted to a dense array
+            arr = arr.toarray()
         return arr.ravel()
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

@@ -1,24 +1,14 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Additional implementation of :mod:`sklearndf.classification` loaded
-from sklearn 0.23 onwards
+Classes of :mod:`sklearndf.classification` introduced in scikit-learn 0.23.
 """
 
 import logging
 
-from pytools.api import AllTracker
-
 log = logging.getLogger(__name__)
 
 __all__: list[str] = []
-
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -26,24 +16,5 @@ __tracker = AllTracker(globals())
 #
 
 
-# todo: add classification implementations for sklearn 0.23
-
-
-__tracker.validate()
-
-#
-# validate that __all__ comprises all symbols ending in "DF", and no others
-#
-
-__estimators = {
-    sym
-    for sym in dir()
-    if sym.endswith("DF")
-    and sym not in __imported_estimators
-    and not sym.startswith("_")
-}
-if __estimators != set(__all__):
-    raise RuntimeError(
-        "__all__ does not contain exactly all DF estimators; expected value is:\n"
-        f"{__estimators}"
-    )
+# all classifiers of scikit-learn 0.23 are declared in the other modules, as checked by
+# test_sklearn_coverage.py

@@ -1,15 +1,16 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.regression.extra`
+Core implementation of :mod:`sklearndf.regression.extra`.
 """
 
 import logging
 
 from sklearn.base import RegressorMixin
 
-from pytools.api import AllTracker
-
-from ..._util import remove_invalid_lgbm_type_hint
-from ...wrapper import MissingEstimator, RegressorWrapperDF
+from sklearndf._util import remove_invalid_lgbm_type_hint
+from sklearndf.wrapper import RegressorWrapperDF
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 
@@ -23,33 +24,30 @@ try:
 
     remove_invalid_lgbm_type_hint(lgbm_type)
 
-except ImportError:
-
-    class LGBMRegressor(  # type: ignore
-        MissingEstimator,
-        RegressorMixin,  # type: ignore
-    ):
-        """Mock-up for missing estimator."""
+except ImportError as import_error:
+    # misc: mypy sees the class imported above; this mock-up takes its place only
+    # if the import fails
+    LGBMRegressor = _make_missing_estimator(  # type: ignore[misc]
+        "LGBMRegressor",
+        RegressorMixin,
+        module=__name__,
+        import_error=import_error,
+    )
 
 
 try:
     # import xgboost classes only if installed
-    from xgboost import XGBRegressor
+    from xgboost.sklearn import XGBRegressor
 
-except ImportError:
-
-    class XGBRegressor(  # type: ignore
-        MissingEstimator,
-        RegressorMixin,  # type: ignore
-    ):
-        """Mock-up for missing estimator."""
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
+except ImportError as import_error:
+    # misc: mypy sees the class imported above; this mock-up takes its place only
+    # if the import fails
+    XGBRegressor = _make_missing_estimator(  # type: ignore[misc]
+        "XGBRegressor",
+        RegressorMixin,
+        module=__name__,
+        import_error=import_error,
+    )
 
 
 #
@@ -58,15 +56,12 @@ __tracker = AllTracker(globals())
 
 
 class LGBMRegressorDF(RegressorWrapperDF[LGBMRegressor], native=LGBMRegressor):
-    """Stub for DF wrapper of class ``LGBMRegressorDF``"""
+    """
+    DataFrame wrapper of :class:`~lightgbm.LGBMRegressor`.
+    """
 
 
 class XGBRegressorDF(RegressorWrapperDF[XGBRegressor], native=XGBRegressor):
-    """Stub for DF wrapper of class ``XGBRegressorDF``"""
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
+    """
+    DataFrame wrapper of :class:`~xgboost.XGBRegressor`.
+    """

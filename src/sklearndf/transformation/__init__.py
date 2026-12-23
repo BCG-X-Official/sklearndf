@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Extended versions of all `scikit-learn` transformers with enhanced support for data
-frames.
+Extended versions of all `scikit-learn` transformers, with support for data frames.
 """
 
 from ._transformation import *

@@ -1,16 +1,15 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.clustering.wrapper`
+Core implementation of :mod:`sklearndf.clustering.wrapper`.
 """
 
 import logging
 from abc import ABCMeta
-from typing import Generic, TypeVar
 
 import pandas as pd
-from sklearn.cluster import FeatureAgglomeration, KMeans, MiniBatchKMeans
-
-from pytools.api import AllTracker
 from pytools.fit import fitted_only
+from sklearn.cluster import FeatureAgglomeration, KMeans, MiniBatchKMeans
 
 from sklearndf.transformation.wrapper import ColumnPreservingTransformerWrapperDF
 from sklearndf.wrapper import ClusterWrapperDF
@@ -18,23 +17,9 @@ from sklearndf.wrapper import ClusterWrapperDF
 log = logging.getLogger(__name__)
 
 __all__ = [
-    "KMeansBaseWrapperDF",
     "FeatureAgglomerationWrapperDF",
+    "KMeansBaseWrapperDF",
 ]
-
-#
-# Type variables
-#
-
-T_NativeKMeans = TypeVar("T_NativeKMeans", KMeans, MiniBatchKMeans)
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
-
 
 #
 # Wrapper classes
@@ -42,8 +27,8 @@ __tracker = AllTracker(globals())
 
 
 # noinspection PyPep8Naming
-class KMeansBaseWrapperDF(
-    ClusterWrapperDF[T_NativeKMeans], Generic[T_NativeKMeans], metaclass=ABCMeta
+class KMeansBaseWrapperDF[T_NativeKMeans: (KMeans, MiniBatchKMeans)](
+    ClusterWrapperDF[T_NativeKMeans], metaclass=ABCMeta
 ):
     """
     DF wrapper for KMeans-like algorithms, e.g., :class:`sklearn.cluster.KMeans`.
@@ -56,12 +41,12 @@ class KMeansBaseWrapperDF(
     @fitted_only(not_fitted_error=AttributeError)
     def cluster_centers_(self) -> pd.DataFrame:
         """
-        The cluster centers as a data frame, with clusters as rows and feature values
-        as columns.
+        The cluster centers as a data frame.
+
+        The data frame has the clusters as rows and the feature values as columns.
 
         :raises AttributeError: the clusterer is not fitted
         """
-
         raw_cluster_centers = self._native_estimator.cluster_centers_
         return pd.DataFrame(
             raw_cluster_centers,
@@ -80,12 +65,3 @@ class FeatureAgglomerationWrapperDF(
     """
     DF wrapper for FeatureAgglomeration that combines clusterer and transformer.
     """
-
-    pass
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()

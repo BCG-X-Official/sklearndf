@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of the regressor wrappers in :mod:`sklearndf.regression`.
+"""
+
 from typing import Any
 
 import pandas as pd
@@ -30,9 +36,11 @@ REGRESSORS_TO_TEST: list[type[EstimatorWrapperDF[BaseEstimator]]] = iterate_clas
 
 
 def test_regressor_count() -> None:
+    """
+    Test the number of regressor wrappers for the installed scikit-learn version.
+    """
     n = len(REGRESSORS_TO_TEST)
 
-    print(f"Testing {n} regressors.")
     if __sklearn_version__ < __sklearn_1_8__:
         assert n == 55
     else:
@@ -40,25 +48,25 @@ def test_regressor_count() -> None:
 
 
 DEFAULT_REGRESSOR_PARAMETERS: dict[str, dict[str, Any]] = {
-    "MultiOutputRegressorDF": dict(estimator=RandomForestRegressorDF()),
-    "MultiOutputRegressorDF_partial_fit": dict(estimator=SGDRegressorDF()),
-    "RegressorChainDF": dict(base_estimator=RandomForestRegressorDF()),
-    "VotingRegressorDF": dict(
-        estimators=[("rfr", RandomForestRegressorDF()), ("svr", SVRDF())]
-    ),
-    "StackingRegressorDF": dict(
-        estimators=(
+    "MultiOutputRegressorDF": {"estimator": RandomForestRegressorDF()},
+    "MultiOutputRegressorDF_partial_fit": {"estimator": SGDRegressorDF()},
+    "RegressorChainDF": {"base_estimator": RandomForestRegressorDF()},
+    "VotingRegressorDF": {
+        "estimators": [("rfr", RandomForestRegressorDF()), ("svr", SVRDF())]
+    },
+    "StackingRegressorDF": {
+        "estimators": (
             ("Forest", RandomForestRegressorDF()),
             ("SVR", SVRDF()),
             ("Linear", LinearRegressionDF()),
         )
-    ),
+    },
     # the rank of Y is 1, so n_components needs to be 1
-    "CCADF": dict(n_components=1),
+    "CCADF": {"n_components": 1},
     # the rank of Y is 1, so n_components needs to be 1
-    "PLSCanonicalDF": dict(n_components=1),
+    "PLSCanonicalDF": {"n_components": 1},
     # use a solver that is still supported with scipy 1.11
-    "QuantileRegressorDF": dict(solver="highs"),
+    "QuantileRegressorDF": {"solver": "highs"},
 }
 
 REGRESSORS_PARTIAL_FIT = [
@@ -69,16 +77,16 @@ REGRESSORS_PARTIAL_FIT = [
 ]
 
 
-@pytest.mark.parametrize(  # type: ignore
-    argnames="sklearndf_cls", argvalues=REGRESSORS_TO_TEST
-)
+@pytest.mark.parametrize(argnames="sklearndf_cls", argvalues=REGRESSORS_TO_TEST)
 def test_wrapped_fit_predict(
     sklearndf_cls: type[RegressorDF],
     diabetes_features: pd.DataFrame,
     diabetes_target_sr: pd.Series,
     diabetes_target_df: pd.DataFrame,
 ) -> None:
-    """Test fit & predict of wrapped sklearn regressors"""
+    """
+    Test ``fit`` and ``predict`` of the regressor wrappers.
+    """
     parameters: dict[str, Any] = DEFAULT_REGRESSOR_PARAMETERS.get(
         sklearndf_cls.__name__, {}
     )
@@ -90,39 +98,43 @@ def test_wrapped_fit_predict(
 
     check_expected_not_fitted_error(estimator=regressor)
 
-    if (
-        type(regressor).__name__.startswith("Multi")
-        or isinstance(regressor.native_estimator, MultiOutputRegressor)
-        or isinstance(regressor.native_estimator, RegressorChain)
+    # the isotonic regressor is tested with a single feature, passed as a series
+    features: pd.Series | pd.DataFrame = diabetes_features
+
+    if type(regressor).__name__.startswith("Multi") or isinstance(
+        regressor.native_estimator, (MultiOutputRegressor, RegressorChain)
     ):
-        regressor.fit(X=diabetes_features, y=diabetes_target_df)
+        regressor.fit(X=features, y=diabetes_target_df)
 
     else:
         if isinstance(regressor, IsotonicRegressionDF):
             # fit will fail when we have more than one feature
-            with pytest.raises(ValueError):
-                regressor.fit(X=diabetes_features, y=diabetes_target_sr)
+            with pytest.raises(
+                ValueError, match=r"arg X expected to have exactly 1 column but has"
+            ):
+                regressor.fit(X=features, y=diabetes_target_sr)
             # eliminate all features except one then continue testing
-            diabetes_features = diabetes_features.loc[:, "bmi"]
+            features = diabetes_features.loc[:, "bmi"]
 
-        regressor.fit(X=diabetes_features, y=diabetes_target_sr)
+        regressor.fit(X=features, y=diabetes_target_sr)
 
-    predictions = regressor.predict(X=diabetes_features)
+    predictions = regressor.predict(X=features)
 
     # test predictions data-type, length and values
     assert isinstance(predictions, (pd.Series, pd.DataFrame))
     assert len(predictions) == len(diabetes_target_sr)
 
 
-@pytest.mark.parametrize(  # type: ignore
-    argnames="sklearndf_cls", argvalues=REGRESSORS_PARTIAL_FIT
-)
+@pytest.mark.parametrize(argnames="sklearndf_cls", argvalues=REGRESSORS_PARTIAL_FIT)
 def test_wrapped_partial_fit(
     sklearndf_cls: type[RegressorDF],
     diabetes_features: pd.DataFrame,
     diabetes_target_sr: pd.Series,
     diabetes_target_df: pd.DataFrame,
 ) -> None:
+    """
+    Test ``partial_fit`` of the regressor wrappers that support it.
+    """
     # noinspection PyArgumentList
     regressor = sklearndf_cls(
         **DEFAULT_REGRESSOR_PARAMETERS.get(f"{sklearndf_cls.__name__}_partial_fit", {})

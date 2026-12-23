@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.clustering`
+Core implementation of :mod:`sklearndf.clustering`.
 """
 
 import logging
@@ -17,34 +19,23 @@ from sklearn.cluster import (
     SpectralClustering,
 )
 
-from pytools.api import AllTracker
-
-from ..wrapper import ClusterWrapperDF
 from .wrapper import FeatureAgglomerationWrapperDF, KMeansBaseWrapperDF
+from sklearndf.wrapper import ClusterWrapperDF
 
 log = logging.getLogger(__name__)
 
 __all__ = [
+    "DBSCANDF",
+    "OPTICSDF",
     "AffinityPropagationDF",
     "AgglomerativeClusteringDF",
     "BirchDF",
-    "DBSCANDF",
     "FeatureAgglomerationDF",
     "KMeansDF",
     "MeanShiftDF",
     "MiniBatchKMeansDF",
-    "OPTICSDF",
     "SpectralClusteringDF",
 ]
-
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
 
 
 #
@@ -55,53 +46,66 @@ __tracker = AllTracker(globals())
 class AffinityPropagationDF(
     ClusterWrapperDF[AffinityPropagation], native=AffinityPropagation
 ):
-    """Stub for DF wrapper of class ``AffinityPropagation``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.AffinityPropagation`.
+    """
 
 
 class AgglomerativeClusteringDF(
     ClusterWrapperDF[AgglomerativeClustering], native=AgglomerativeClustering
 ):
-    """Stub for DF wrapper of class ``AgglomerativeClustering``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.AgglomerativeClustering`.
+    """
 
 
 class BirchDF(ClusterWrapperDF[Birch], native=Birch):
-    """Stub for DF wrapper of class ``Birch``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.Birch`.
+    """
 
 
 class DBSCANDF(ClusterWrapperDF[DBSCAN], native=DBSCAN):
-    """Stub for DF wrapper of class ``DBSCAN``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.DBSCAN`.
+    """
 
 
 class KMeansDF(KMeansBaseWrapperDF[KMeans], native=KMeans):
-    """Stub for DF wrapper of class ``KMeans``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.KMeans`.
+    """
 
 
 class MiniBatchKMeansDF(KMeansBaseWrapperDF[MiniBatchKMeans], native=MiniBatchKMeans):
-    """Stub for DF wrapper of class ``MiniBatchKMeans``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.MiniBatchKMeans`.
+    """
 
 
 class MeanShiftDF(ClusterWrapperDF[MeanShift], native=MeanShift):
-    """Stub for DF wrapper of class ``MeanShift``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.MeanShift`.
+    """
 
 
 class OPTICSDF(ClusterWrapperDF[OPTICS], native=OPTICS):
-    """Stub for DF wrapper of class ``OPTICS``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.OPTICS`.
+    """
 
 
 class SpectralClusteringDF(
     ClusterWrapperDF[SpectralClustering], native=SpectralClustering
 ):
-    """Stub for DF wrapper of class ``SpectralClustering``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.SpectralClustering`.
+    """
 
 
 class FeatureAgglomerationDF(
     FeatureAgglomerationWrapperDF, native=FeatureAgglomeration
 ):
-    """Stub for DF wrapper of class ``FeatureAgglomeration``"""
-
-
-#
-# Validate __all__
-#
-
-__tracker.validate()
+    """
+    DataFrame wrapper of :class:`~sklearn.cluster.FeatureAgglomeration`.
+    """

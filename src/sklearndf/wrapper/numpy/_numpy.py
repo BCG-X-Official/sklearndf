@@ -1,17 +1,18 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
 Estimator adapter classes to handle numpy arrays in meta-estimators.
 """
 
 import logging
-from collections.abc import Sequence
-from typing import Any, Callable, Generic, Optional, TypeVar, Union
+from collections.abc import Callable, Sequence
+from typing import Any, Self, overload
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from pytools.api import inheritdoc, subsdoc
 from scipy import sparse
-
-from pytools.api import AllTracker, inheritdoc, subsdoc
 
 from sklearndf import (
     ClassifierDF,
@@ -21,6 +22,7 @@ from sklearndf import (
     SupervisedLearnerDF,
     TransformerDF,
 )
+from sklearndf._util import sparse_frame_from_spmatrix
 
 log = logging.getLogger(__name__)
 
@@ -28,41 +30,21 @@ __all__ = [
     "ClassifierNPDF",
     "EstimatorNPDF",
     "LearnerNPDF",
-    "SupervisedLearnerNPDF",
     "RegressorNPDF",
+    "SupervisedLearnerNPDF",
     "TransformerNPDF",
 ]
 
-#
-# type variables
-#
-
-T_DelegateEstimatorDF = TypeVar("T_DelegateEstimatorDF", bound=EstimatorDF)
-T_DelegateLearnerDF = TypeVar("T_DelegateLearnerDF", bound=LearnerDF)
-T_DelegateSupervisedLearnerDF = TypeVar(
-    "T_DelegateSupervisedLearnerDF", bound=SupervisedLearnerDF
-)
-T_DelegateClassifierDF = TypeVar("T_DelegateClassifierDF", bound=ClassifierDF)
-T_DelegateRegressorDF = TypeVar("T_DelegateRegressorDF", bound=RegressorDF)
-T_DelegateTransformerDF = TypeVar("T_DelegateTransformerDF", bound=TransformerDF)
-T_EstimatorNPDF = TypeVar("T_EstimatorNPDF", bound="EstimatorNPDF[EstimatorDF]")
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
-
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
-class EstimatorNPDF(
+@inheritdoc(match="""See superclass.""")
+class EstimatorNPDF[T_DelegateEstimatorDF: EstimatorDF](
     EstimatorDF,
-    Generic[T_DelegateEstimatorDF],
 ):
     """
-    Adapter class that delegates to :class:`.EstimatorDF` and accepts numpy arrays
-    in addition to :mod:`pandas` data frames and series.
+    Adapter class that delegates to :class:`.EstimatorDF` and accepts numpy arrays.
+
+    Accepts numpy arrays in addition to :mod:`pandas` data frames and series.
 
     Converts all numpy arrays to pandas series or data frames before deferring to the
     delegate estimator, and passes through pandas objects unchanged.
@@ -76,14 +58,12 @@ class EstimatorNPDF(
 
     #: Column names to use for the pandas data frame derived from the features numpy
     #: array.
-    column_names: Optional[Union[Sequence[str], Callable[[], Sequence[str]]]]
+    column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
     def __init__(
         self,
         delegate: T_DelegateEstimatorDF,
-        column_names: Optional[
-            Union[Sequence[str], Callable[[], Sequence[str]]]
-        ] = None,
+        column_names: Sequence[str] | Callable[[], Sequence[str]] | None = None,
     ) -> None:
         """
         :param delegate: the sklearndf estimator to invoke after transforming the
@@ -91,139 +71,145 @@ class EstimatorNPDF(
         :param column_names: optional column names to use for the pandas data frame
             derived from the features numpy array; passed either as a sequence of
             strings, or as a function that dynamically provides the column names
-        """
+        """  # noqa: D205
         super().__init__()
         self.delegate = delegate
         self.column_names = column_names
 
     @property
     def is_fitted(self) -> bool:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.is_fitted
 
     def fit(
-        self: T_EstimatorNPDF,
-        X: Union[npt.NDArray[Any], sparse.spmatrix, pd.Series, pd.DataFrame],
-        y: Optional[Union[npt.NDArray[Any], pd.Series, pd.DataFrame]] = None,
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
-    ) -> T_EstimatorNPDF:
-        """[see superclass]"""
+    ) -> Self:
+        """See superclass."""
         self.delegate.fit(
             self._ensure_X_frame(X), self._ensure_y_series_or_frame(y), **fit_params
         )
         return self
 
     def _get_features_in(self) -> pd.Index:
-        return self.delegate._get_features_in()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_features_in()  # noqa: SLF001
 
     def _get_n_features_in(self) -> int:
-        return self.delegate._get_n_features_in()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_n_features_in()  # noqa: SLF001
 
-    def _get_outputs(self) -> Optional[list[str]]:
-        return self.delegate._get_outputs()
+    def _get_outputs(self) -> list[str] | None:
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_outputs()  # noqa: SLF001
 
     def _get_n_outputs(self) -> int:
-        return self.delegate._get_n_outputs()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_n_outputs()  # noqa: SLF001
 
     def _ensure_X_frame(
-        self, X: Union[npt.NDArray[Any], sparse.spmatrix, pd.Series, pd.DataFrame]
+        self, X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame
     ) -> pd.DataFrame:
         column_names = self.column_names
         if callable(column_names):
             column_names = column_names()
 
-        if isinstance(X, pd.Series):
-            if column_names and (len(column_names) != 1 or column_names[0] != X.name):
-                raise ValueError(
-                    f"expected column name {column_names[0]} but got {X.name}"
-                )
-            return X.to_frame()
-        elif isinstance(X, pd.DataFrame):
-            if column_names and X.columns.to_list() != column_names:
-                raise ValueError(
-                    f"expected column names {column_names} "
-                    f"but got {X.columns.to_list()}"
-                )
-            return X
+        if isinstance(X, (pd.Series, pd.DataFrame)):
+            return _pandas_X_to_frame(X, column_names=column_names)
+        try:
+            shape = X.shape
+        except AttributeError:
+            msg = (
+                f"expected numpy array, sparse matrix, pandas series or data frame "
+                f"but got a {type(X).__name__}"
+            )
+            raise TypeError(msg) from None
+        ndim = len(shape)
+        # PLR2004: the features are a two-dimensional array
+        if ndim != 2:  # noqa: PLR2004
+            msg = f"expected 2-dimensional array but got {ndim} dimensions"
+            raise TypeError(msg)
+        if column_names is None:
+            columns = None
         else:
-            try:
-                ndim = X.ndim
-            except AttributeError:
-                raise TypeError(
-                    f"expected numpy array, sparse matrix, pandas series or data frame "
-                    f"but got a {type(X).__name__}"
-                )
-            if ndim != 2:
-                raise TypeError(
-                    f"expected 2-dimensional array but got {ndim} dimensions"
-                )
-            if column_names is not None:
-                if X.shape[1] != len(column_names):
-                    raise ValueError(
-                        f"expected {len(column_names)} columns but got {X.shape[1]}"
-                    )
-            if isinstance(X, sparse.spmatrix):
-                return pd.DataFrame.sparse.from_spmatrix(X, columns=column_names)
-            else:
-                return pd.DataFrame(X, columns=column_names)
+            if shape[1] != len(column_names):
+                msg = f"expected {len(column_names)} columns but got {shape[1]}"
+                raise ValueError(msg)
+            columns = list(column_names)
+        if isinstance(X, sparse.spmatrix):
+            return sparse_frame_from_spmatrix(X, columns=columns)
+        return pd.DataFrame(X, columns=columns)
+
+    @overload
+    @staticmethod
+    def _ensure_y_series_or_frame(
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame,
+    ) -> pd.Series | pd.DataFrame: ...
+
+    @overload
+    @staticmethod
+    def _ensure_y_series_or_frame(
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None,
+    ) -> pd.Series | pd.DataFrame | None: ...
 
     @staticmethod
     def _ensure_y_series_or_frame(
-        y: Optional[Union[npt.NDArray[Any], pd.Series, pd.DataFrame]],
-    ) -> Optional[Union[pd.Series, pd.DataFrame]]:
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None,
+    ) -> pd.Series | pd.DataFrame | None:
         if isinstance(y, np.ndarray):
             if y.ndim == 1:
                 return pd.Series(y)
-            elif y.ndim == 2:
+            # PLR2004: a two-dimensional target has one column per output
+            if y.ndim == 2:  # noqa: PLR2004
                 return pd.DataFrame(y)
-            else:
-                raise TypeError(
-                    f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
-                )
-        else:
-            return y
+            msg = f"expected 1- or 2-dimensional array but got {y.ndim} dimensions"
+            raise TypeError(msg)
+        return y
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="LearnerDF", using=EstimatorNPDF)
-class LearnerNPDF(
-    EstimatorNPDF[T_DelegateLearnerDF], LearnerDF, Generic[T_DelegateLearnerDF]
+class LearnerNPDF[T_DelegateLearnerDF: LearnerDF](
+    EstimatorNPDF[T_DelegateLearnerDF], LearnerDF
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateLearnerDF
-    column_names: Optional[Union[Sequence[str], Callable[[], Sequence[str]]]]
+    column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
     def predict(
-        self, X: Union[npt.NDArray[Any], pd.DataFrame], **predict_params: Any
-    ) -> Union[pd.Series, pd.DataFrame]:
-        """[see superclass]"""
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
+    ) -> pd.Series | pd.DataFrame:
+        """See superclass."""
         return self.delegate.predict(self._ensure_X_frame(X), **predict_params)
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="SupervisedLearnerDF", using=EstimatorNPDF)
-class SupervisedLearnerNPDF(
+class SupervisedLearnerNPDF[T_DelegateSupervisedLearnerDF: SupervisedLearnerDF](
     LearnerNPDF[T_DelegateSupervisedLearnerDF],
     SupervisedLearnerDF,
-    Generic[T_DelegateSupervisedLearnerDF],
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateSupervisedLearnerDF
-    column_names: Optional[Union[Sequence[str], Callable[[], Sequence[str]]]]
+    column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
     def score(
         self,
-        X: Union[npt.NDArray[Any], pd.DataFrame],
-        y: Union[npt.NDArray[Any], pd.Series],
-        sample_weight: Optional[pd.Series] = None,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame,
+        sample_weight: pd.Series | None = None,
     ) -> float:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.score(
             self._ensure_X_frame(X),
             self._ensure_y_series_or_frame(y),
@@ -232,40 +218,46 @@ class SupervisedLearnerNPDF(
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="ClassifierDF", using=EstimatorNPDF)
-class ClassifierNPDF(
+class ClassifierNPDF[T_DelegateClassifierDF: ClassifierDF](
     SupervisedLearnerNPDF[T_DelegateClassifierDF],
     ClassifierDF,
-    Generic[T_DelegateClassifierDF],
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateClassifierDF
-    column_names: Optional[Union[Sequence[str], Callable[[], Sequence[str]]]]
+    column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
-    def _get_classes(self) -> Union[npt.NDArray[Any], list[npt.NDArray[Any]]]:
-        return self.delegate._get_classes()
+    def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_classes()  # noqa: SLF001
 
     def predict_proba(
-        self, X: Union[npt.NDArray[Any], pd.DataFrame], **predict_params: Any
-    ) -> Union[pd.DataFrame, list[pd.DataFrame]]:
-        """[see superclass]"""
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
+    ) -> pd.DataFrame | list[pd.DataFrame]:
+        """See superclass."""
         return self.delegate.predict_proba(self._ensure_X_frame(X), **predict_params)
 
     def predict_log_proba(
-        self, X: Union[npt.NDArray[Any], pd.DataFrame], **predict_params: Any
-    ) -> Union[pd.DataFrame, list[pd.DataFrame]]:
-        """[see superclass]"""
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
+    ) -> pd.DataFrame | list[pd.DataFrame]:
+        """See superclass."""
         return self.delegate.predict_log_proba(
             self._ensure_X_frame(X), **predict_params
         )
 
     def decision_function(
-        self, X: Union[npt.NDArray[Any], pd.DataFrame], **predict_params: Any
-    ) -> Union[pd.Series, pd.DataFrame]:
-        """[see superclass]"""
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
+    ) -> pd.Series | pd.DataFrame:
+        """See superclass."""
         return self.delegate.decision_function(
             self._ensure_X_frame(X), **predict_params
         )
@@ -273,60 +265,74 @@ class ClassifierNPDF(
 
 # noinspection PyPep8Naming
 @subsdoc(pattern="EstimatorDF", replacement="RegressorDF", using=EstimatorNPDF)
-class RegressorNPDF(
+class RegressorNPDF[T_DelegateRegressorDF: RegressorDF](
     SupervisedLearnerNPDF[T_DelegateRegressorDF],
     RegressorDF,
-    Generic[T_DelegateRegressorDF],
 ):
-    """[see EstimatorNPDF]"""
+    """See :class:`.EstimatorNPDF`."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateRegressorDF
-    column_names: Optional[Union[Sequence[str], Callable[[], Sequence[str]]]]
+    column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
 
 # noinspection PyPep8Naming
-@inheritdoc(match="""[see superclass]""")
+@inheritdoc(match="""See superclass.""")
 @subsdoc(pattern="EstimatorDF", replacement="TransformerDF", using=EstimatorNPDF)
-class TransformerNPDF(
+class TransformerNPDF[T_DelegateTransformerDF: TransformerDF](
     EstimatorNPDF[T_DelegateTransformerDF],
     TransformerDF,
-    Generic[T_DelegateTransformerDF],
 ):
-    """[see superclass]"""
+    """See superclass."""
 
     # repeating attribute declarations of base classes for Sphinx documentation
     delegate: T_DelegateTransformerDF
-    column_names: Optional[Union[Sequence[str], Callable[[], Sequence[str]]]]
+    column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
-    def transform(self, X: Union[npt.NDArray[Any], pd.DataFrame]) -> pd.DataFrame:
-        """[see superclass]"""
-        return self.delegate.predict(self._ensure_X_frame(X))
+    def transform(
+        self, X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame
+    ) -> pd.DataFrame:
+        """See superclass."""
+        return self.delegate.transform(self._ensure_X_frame(X))
 
     def inverse_transform(
-        self, X: Union[npt.NDArray[Any], pd.DataFrame]
+        self, X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame
     ) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.inverse_transform(self._ensure_X_frame(X))
 
     def fit_transform(
         self,
-        X: Union[npt.NDArray[Any], pd.DataFrame],
-        y: Optional[Union[npt.NDArray[Any], pd.Series, pd.DataFrame]] = None,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> pd.DataFrame:
-        """[see superclass]"""
+        """See superclass."""
         return self.delegate.fit_transform(
             self._ensure_X_frame(X), self._ensure_y_series_or_frame(y), **fit_params
         )
 
     def _get_features_original(self) -> pd.Series:
-        # noinspection PyProtectedMember
-        return self.delegate._get_features_original()
+        # SLF001: forward to the private implementation of the delegate (a DF estimator)
+        return self.delegate._get_features_original()  # noqa: SLF001
 
 
 #
-# validate __all__
+# Auxiliary functions
 #
 
-__tracker.validate()
+
+# noinspection PyPep8Naming
+def _pandas_X_to_frame(
+    X: pd.Series | pd.DataFrame, *, column_names: Sequence[str] | None
+) -> pd.DataFrame:
+    # convert a series to a data frame, and validate the column names
+    if isinstance(X, pd.Series):
+        if column_names and (len(column_names) != 1 or column_names[0] != X.name):
+            msg = f"expected column name {column_names[0]} but got {X.name}"
+            raise ValueError(msg)
+        return X.to_frame()
+    if column_names and X.columns.to_list() != column_names:
+        msg = f"expected column names {column_names} but got {X.columns.to_list()}"
+        raise ValueError(msg)
+    return X

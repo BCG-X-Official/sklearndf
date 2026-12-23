@@ -1,6 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation` loaded
-from sklearn 0.24 onwards
+Classes of :mod:`sklearndf.transformation` introduced in scikit-learn 0.24.
 """
 
 import logging
@@ -17,8 +18,6 @@ log = logging.getLogger(__name__)
 
 __all__ = ["PolynomialCountSketchDF", "SequentialFeatureSelectorDF"]
 
-__imported_estimators = {name for name in globals().keys() if name.endswith("DF")}
-
 #
 # Transformers which have an n_components attribute
 # Implemented through NComponentsDimensionalityReductionWrapperDF
@@ -29,7 +28,9 @@ class PolynomialCountSketchDF(
     NComponentsDimensionalityReductionWrapperDF[PolynomialCountSketch],
     native=PolynomialCountSketch,
 ):
-    """Stub for DF wrapper of class ``PolynomialCountSketch``"""
+    """
+    DataFrame wrapper of :class:`~sklearn.kernel_approximation.PolynomialCountSketch`.
+    """
 
 
 #
@@ -43,22 +44,6 @@ class SequentialFeatureSelectorDF(
     FeatureSelectionWrapperDF[SequentialFeatureSelector],
     native=SequentialFeatureSelector,
 ):
-    """Stub for DF wrapper of class ``SequentialFeatureSelector``"""
-
-
-#
-# validate that __all__ comprises all symbols ending in "DF", and no others
-#
-
-__estimators = [
-    sym
-    for sym in dir()
-    if sym.endswith("DF")
-    and sym not in __imported_estimators
-    and not sym.startswith("_")
-]
-if set(__estimators) != set(__all__):
-    raise RuntimeError(
-        "__all__ does not contain exactly all DF estimators; expected value is:\n"
-        f"{__estimators}"
-    )
+    """
+    DataFrame wrapper of :class:`~sklearn.feature_selection.SequentialFeatureSelector`.
+    """

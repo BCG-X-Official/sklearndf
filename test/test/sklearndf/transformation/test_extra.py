@@ -1,4 +1,12 @@
-from typing import Any, Callable, Optional
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of the feature selectors in :mod:`sklearndf.transformation.extra`.
+"""
+
+import contextlib
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -12,10 +20,10 @@ from sklearndf.regression import RandomForestRegressorDF
 from sklearndf.regression.extra import LGBMRegressorDF
 from sklearndf.transformation import SimpleImputerDF
 from sklearndf.transformation.extra import BoostAGrootaDF, BorutaDF, GrootCVDF, LeshyDF
-from sklearndf.wrapper import MissingEstimator
+from sklearndf.wrapper import MetaEstimatorWrapperDF, MissingEstimator
 
 # get the version of the arfs package
-__arfs_version__: Optional[Version]
+__arfs_version__: Version | None
 try:
     import arfs
 
@@ -28,7 +36,12 @@ __arfs_1_1__ = Version("1.1")
 
 # set up a regressors for use in the feature selection tests
 
-regressor_params = dict(max_depth=5, n_jobs=-3, random_state=42, n_estimators=100)
+regressor_params: dict[str, Any] = {
+    "max_depth": 5,
+    "n_jobs": -3,
+    "random_state": 42,
+    "n_estimators": 100,
+}
 lgbm_regressor = LGBMRegressor(**regressor_params)
 lgbm_regressor_df = LGBMRegressorDF(**regressor_params)
 
@@ -36,31 +49,31 @@ parametrize_feature_selector_cls: Callable[
     [Callable[..., None]], Callable[..., None]
 ] = pytest.mark.parametrize(
     # the class/parameter combinations to test for feature selection
-    argnames=["feature_selector_cls", "feature_selector_params"],
+    argnames=("feature_selector_cls", "feature_selector_params"),
     argvalues=[
         (cls, params)
         for cls, params in [
             # Boruta selector
             (
                 BorutaDF,
-                dict(
-                    estimator=RandomForestRegressorDF(
+                {
+                    "estimator": RandomForestRegressorDF(
                         max_depth=5, n_jobs=-3, random_state=42, n_estimators=100
                     )
-                ),
+                },
             ),
             # Various ARFS selectors
-            (LeshyDF, dict(estimator=lgbm_regressor, random_state=42, perc=90)),
-            (LeshyDF, dict(estimator=lgbm_regressor_df, random_state=42, perc=90)),
+            (LeshyDF, {"estimator": lgbm_regressor, "random_state": 42, "perc": 90}),
+            (LeshyDF, {"estimator": lgbm_regressor_df, "random_state": 42, "perc": 90}),
             (
                 BoostAGrootaDF,
                 (
-                    dict(est=lgbm_regressor, cutoff=1.1)
+                    {"est": lgbm_regressor, "cutoff": 1.1}
                     if __arfs_version__ is None or __arfs_version__ < __arfs_1_1__
-                    else dict(estimator=lgbm_regressor, cutoff=1.1)
+                    else {"estimator": lgbm_regressor, "cutoff": 1.1}
                 ),
             ),
-            (GrootCVDF, dict()),
+            (GrootCVDF, {}),
         ]
         if not issubclass(cls.__wrapped__, MissingEstimator)
     ],
@@ -72,19 +85,28 @@ parametrize_feature_selector_cls: Callable[
 #
 
 
+def test_arfs_meta_estimators() -> None:
+    """
+    Test that only the ARFS selectors with a delegate estimator are meta-estimators.
+    """
+    assert issubclass(LeshyDF, MetaEstimatorWrapperDF)
+    assert issubclass(BoostAGrootaDF, MetaEstimatorWrapperDF)
+    # GrootCV has no delegate estimator
+    assert not issubclass(GrootCVDF, MetaEstimatorWrapperDF)
+
+
 @parametrize_feature_selector_cls
 def test_feature_selection_df(
     feature_selector_cls: type[TransformerDF], feature_selector_params: dict[str, Any]
 ) -> None:
     """
-    Test feature selection using the Boruta or ARFS package using a simple synthetic
-    dataset.
+    Test feature selection with Boruta or ARFS on a synthetic dataset.
 
     :param feature_selector_cls: The feature selector class to test.
     :param feature_selector_params: The parameters to use for the feature selector.
     """
-
-    df = pd.DataFrame(data=np.random.randn(100, 5), columns=list("abcde"))
+    rng = np.random.default_rng(seed=42)
+    df = pd.DataFrame(data=rng.standard_normal((100, 5)), columns=list("abcde"))
     x = df.iloc[:, :-1]
     y = df.iloc[:, -1]
 
@@ -101,15 +123,16 @@ def test_feature_selection_pipeline_df(
     diabetes_target: str,
 ) -> None:
     """
-    Test feature selection using the Boruta or ARFS package using the diabetes
-    dataset.
+    Test feature selection with Boruta or ARFS in a pipeline, on the diabetes dataset.
+
+    The key features ``bmi``, ``bp`` and ``s5`` must be selected, and at most two
+    other features.
 
     :param feature_selector_cls: The feature selector class to test.
     :param feature_selector_params: The parameters to use for the feature selector.
     :param diabetes_df: The diabetes dataset.
     :param diabetes_target: The diabetes target column.
     """
-
     feature_selector = feature_selector_cls(**feature_selector_params)
 
     diabetes_df = diabetes_df.sample(frac=0.5, random_state=42)
@@ -134,14 +157,13 @@ def test_feature_selection_pipeline_df(
     feature_selection_pipeline.fit(x, y)
 
     selected_features = set(feature_selection_pipeline.feature_names_out_)
-    try:
+    # not all feature selectors have attribute selected_features_
+    with contextlib.suppress(AttributeError):
         assert selected_features == set(feature_selector.selected_features_)
-    except AttributeError:
-        pass
 
-    assert {"bmi", "bp", "s5"}.issubset(
-        selected_features
-    ), "key features have been selected"
+    assert {"bmi", "bp", "s5"}.issubset(selected_features), (
+        "key features have been selected"
+    )
 
     assert len(selected_features) <= 5, "no more than 5 features were selected"
 

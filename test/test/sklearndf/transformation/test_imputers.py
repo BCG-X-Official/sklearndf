@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
+"""
+Tests of the imputer wrappers in :mod:`sklearndf.transformation`.
+"""
+
 import itertools
 import logging
 
@@ -17,21 +23,23 @@ IMPUTERS_TO_TEST = iterate_classes(
 )
 
 
-@pytest.mark.parametrize(  # type: ignore
-    argnames=["imputer_cls", "add_indicator"],
+@pytest.mark.parametrize(
+    argnames=("imputer_cls", "add_indicator"),
     argvalues=itertools.product(IMPUTERS_TO_TEST, [True, False]),
 )
 def test_imputer(
     imputer_cls: type[TransformerDF],
+    *,
     add_indicator: bool,
 ) -> None:
     """
-    Test imputer classes using the combinations of arguments from
-    ``@pytest.mark.parametrize``
+    Test that the imputer wrappers impute like their native counterparts.
+
+    Tests with and without indicator columns, and with training data where a column
+    and a row contain only missing values.
 
     :param imputer_cls: the imputer class to test
     :param add_indicator: whether to add an indicator column
-    :return:
     """
     imputer_df = imputer_cls(add_indicator=add_indicator)
     imputer_cls_orig = type(imputer_df.native_estimator)
@@ -62,7 +70,7 @@ def test_imputer(
     ), (
         f"Different imputation results! "
         f"sklearn:{y_transformed} "
-        f"sklearndf: {y_transformed_df.values}"
+        f"sklearndf: {y_transformed_df.to_numpy()}"
     )
 
     # test correct imputation (and returned column labels)
@@ -80,5 +88,5 @@ def test_imputer(
     ), (
         f"Different imputation results! "
         f"sklearn:{y_transformed} "
-        f"sklearndf: {y_transformed_df.values}"
+        f"sklearndf: {y_transformed_df.to_numpy()}"
     )

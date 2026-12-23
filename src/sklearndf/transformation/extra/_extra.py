@@ -1,5 +1,7 @@
+# Copyright (C) 2019-2026 Boston Consulting Group
+
 """
-Core implementation of :mod:`sklearndf.transformation.extra`
+Core implementation of :mod:`sklearndf.transformation.extra`.
 """
 
 from __future__ import annotations
@@ -8,9 +10,10 @@ import logging
 
 from sklearn.base import BaseEstimator, TransformerMixin
 
-from pytools.api import AllTracker
-
-from ...wrapper import MissingEstimator
+from .wrapper import ARFSMetaEstimatorWrapperDF as _ARFSMetaEstimatorWrapperDF
+from .wrapper import ARFSWrapperDF as _ARFSWrapperDF
+from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 log = logging.getLogger(__name__)
 
@@ -20,45 +23,40 @@ try:
     # import boruta classes only if installed
     from boruta import BorutaPy
 
-except ImportError:
-
-    class BorutaPy(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
-    ):
-        """Mock-up for missing estimator."""
+except ImportError as import_error:
+    BorutaPy = _make_missing_estimator(
+        "BorutaPy",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
+    )
 
 
 try:
     # import boruta classes only if installed
     from arfs.feature_selection.allrelevant import BoostAGroota, GrootCV, Leshy
 
-except ImportError:
+except ImportError as import_error:
+    BoostAGroota = _make_missing_estimator(
+        "BoostAGroota",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
+    )
 
-    class BoostAGroota(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
-    ):
-        """Mock-up for missing estimator."""
+    GrootCV = _make_missing_estimator(
+        "GrootCV",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
+    )
 
-    class GrootCV(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
-    ):
-        """Mock-up for missing estimator."""
-
-    class Leshy(  # type: ignore
-        MissingEstimator,
-        TransformerMixin,  # type: ignore
-    ):
-        """Mock-up for missing estimator."""
-
-
-#
-# Ensure all symbols introduced below are included in __all__
-#
-
-__tracker = AllTracker(globals())
+    Leshy = _make_missing_estimator(
+        "Leshy",
+        TransformerMixin,
+        module=__name__,
+        import_error=import_error,
+    )
 
 
 #
@@ -66,64 +64,56 @@ __tracker = AllTracker(globals())
 #
 
 
-from .wrapper import ARFSWrapperDF as _ARFSWrapperDF
-from .wrapper import BorutaPyWrapperDF as _BorutaPyWrapperDF
-
-
 class BorutaDF(_BorutaPyWrapperDF, native=BorutaPy):
     """
-    DF version of :class:`~boruta.BorutaPy`.
+    DataFrame wrapper of ``boruta.BorutaPy``.
     """
 
 
-class LeshyDF(_ARFSWrapperDF[Leshy], native=Leshy):
+class LeshyDF(_ARFSMetaEstimatorWrapperDF[Leshy], native=Leshy):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.Leshy`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.Leshy`.
     """
 
 
-class BoostAGrootaDF(_ARFSWrapperDF[BoostAGroota], native=BoostAGroota):
+class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGroota):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.BoostAGroota`.
     """
 
     @property
     def estimator(self) -> BaseEstimator:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Alias for the native estimator's ``est`` attribute.
 
-        :return: the value of the native estimator's :attr:`.est` attribute
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+
+        :return: the value of the native estimator's ``est`` attribute
         """
         return self.native_estimator.est
 
     @estimator.setter
     def estimator(self, est: BaseEstimator) -> None:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Set the native estimator's ``est`` attribute.
 
-        :param est: the new value for the native estimator's :attr:`.est` attribute
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+
+        :param est: the new value for the native estimator's ``est`` attribute
         """
         self.native_estimator.est = est
 
     @estimator.deleter
     def estimator(self) -> None:
         """
-        Alias for the native estimator's :attr:`.est` attribute, to conform with
-        the :class:`~sklearn.base.MetaEstimatorMixin` interface.
+        Delete the native estimator's ``est`` attribute.
+
+        Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
         """
         del self.native_estimator.est
 
 
 class GrootCVDF(_ARFSWrapperDF[GrootCV], native=GrootCV):
     """
-    DF version of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
+    DataFrame wrapper of :class:`~arfs.feature_selection.allrelevant.GrootCV`.
     """
-
-
-#
-# validate __all__
-#
-
-__tracker.validate()
