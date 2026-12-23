@@ -4,8 +4,8 @@
 
 .. Begin-Badges
 
-|pypi| |conda| |azure_build| |azure_code_cov|
-|python_versions| |code_style| |made_with_sphinx_doc| |License_badge|
+|pypi| |ci_build|
+|python_versions| |code_style| |uv| |made_with_sphinx_doc| |License_badge|
 
 .. End-Badges
 
@@ -39,39 +39,32 @@ Changes and additions to new versions are summarized in the
 Installation
 ------------
 
-*sklearndf* supports both PyPI and Anaconda.
-We recommend to install *sklearndf* into a dedicated environment.
+*sklearndf* requires Python 3.12 or later and is published on PyPI. Starting with
+version 2.5, it is no longer published to Anaconda. We recommend to install it with
+`uv <https://docs.astral.sh/uv/>`__ into a dedicated environment.
 
-
-Anaconda
-~~~~~~~~
-
-.. code-block:: sh
-
-    conda create -n sklearndf
-    conda activate sklearndf
-    conda install -c bcg_gamma -c conda-forge sklearndf
-
-
-Pip
-~~~
-
-macOS and Linux:
-^^^^^^^^^^^^^^^^
+In a uv project, add *sklearndf* as a dependency:
 
 .. code-block:: sh
 
-    python -m venv sklearndf
-    source sklearndf/bin/activate
-    pip install sklearndf
+    uv add sklearndf
 
-Windows:
-^^^^^^^^
+To install it into a standalone virtual environment (macOS, Linux and Windows):
 
-.. code-block:: dosbatch
+.. code-block:: sh
 
-    python -m venv sklearndf
-    sklearndf\Scripts\activate.bat
+    uv venv sklearndf
+    uv pip install --python sklearndf sklearndf
+
+To upgrade an existing installation, use ``uv add --upgrade-package sklearndf`` in a
+project or ``uv pip install --upgrade --python sklearndf sklearndf`` in a standalone
+environment.
+
+*sklearndf* can also be installed with pip, e.g., into a virtual environment created
+with ``python -m venv``:
+
+.. code-block:: sh
+
     pip install sklearndf
 
 
@@ -99,7 +92,6 @@ this after using ``fit_transform`` on our preprocessing pipeline.
 
 .. code-block:: Python
 
-    import numpy as np
     from sklearn.datasets import fetch_openml
     from sklearn.model_selection import train_test_split
 
@@ -115,9 +107,10 @@ this after using ``fit_transform`` on our preprocessing pipeline.
     )
     from sklearndf.classification import RandomForestClassifierDF
 
-    # load titanic data
+    # load titanic data (the default parser of scikit-learn 1.7 and earlier fails with
+    # pandas 3 on this data set, so we use the liac-arff parser)
     titanic_X, titanic_y = fetch_openml(
-        "titanic", version=1, as_frame=True, return_X_y=True
+        "titanic", version=1, as_frame=True, return_X_y=True, parser="liac-arff"
     )
 
     # select features
@@ -130,11 +123,13 @@ this after using ``fit_transform`` on our preprocessing pipeline.
     preprocessing_categorical_df = PipelineDF(
         steps=[
             ('imputer', SimpleImputerDF(strategy='constant', fill_value='Unknown')),
-            ('one-hot', OneHotEncoderDF(sparse=False, handle_unknown="ignore")),
+            ('one-hot', OneHotEncoderDF(sparse_output=False, handle_unknown="ignore")),
         ]
     )
 
     preprocessing_df = ColumnTransformerDF(
+        # name the output features without the prefixes of the transformers
+        verbose_feature_names_out=False,
         transformers=[
             ('categorical', preprocessing_categorical_df, categorical_features),
             ('numeric', preprocessing_numeric_df, numerical_features),
@@ -146,22 +141,22 @@ this after using ``fit_transform`` on our preprocessing pipeline.
     transformed_df.head()
 
 
-+-------------+------------+------------+---+------------+--------+--------+
-| feature_out | embarked_C | embarked_Q | … | pclass_3.0 | age    | fare   |
-+=============+============+============+===+============+========+========+
-| **0**       | 0          | 0          | … | 0          | 29     | 211.34 |
-+-------------+------------+------------+---+------------+--------+--------+
-| **1**       | 0          | 0          | … | 0          | 0.9167 | 151.55 |
-+-------------+------------+------------+---+------------+--------+--------+
-| **2**       | 0          | 0          | … | 0          | 2      | 151.55 |
-+-------------+------------+------------+---+------------+--------+--------+
-| **3**       | 0          | 0          | … | 0          | 30     | 151.55 |
-+-------------+------------+------------+---+------------+--------+--------+
-| **4**       | 0          | 0          | … | 0          | 25     | 151.55 |
-+-------------+------------+------------+---+------------+--------+--------+
++---------+------------+------------+---+------------+--------+----------+
+| feature | embarked_C | embarked_Q | … | pclass_3.0 | age    | fare     |
++=========+============+============+===+============+========+==========+
+| **0**   | 0.0        | 0.0        | … | 0.0        | 29.0   | 211.3375 |
++---------+------------+------------+---+------------+--------+----------+
+| **1**   | 0.0        | 0.0        | … | 0.0        | 0.9167 | 151.55   |
++---------+------------+------------+---+------------+--------+----------+
+| **2**   | 0.0        | 0.0        | … | 0.0        | 2.0    | 151.55   |
++---------+------------+------------+---+------------+--------+----------+
+| **3**   | 0.0        | 0.0        | … | 0.0        | 30.0   | 151.55   |
++---------+------------+------------+---+------------+--------+----------+
+| **4**   | 0.0        | 0.0        | … | 0.0        | 25.0   | 151.55   |
++---------+------------+------------+---+------------+--------+----------+
 
 
-Tracing features from post-transform to original 
+Tracing features from post-transform to original
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The *sklearndf* pipeline has a ``feature_names_original_`` attribute
@@ -176,19 +171,19 @@ such as in this case for embarked.
     transformed_df.loc[:, embarked_type_derivatives].head()
 
 
-+-------------+------------+------------+------------+------------------+
-| feature_out | embarked_C | embarked_Q | embarked_S | embarked_Unknown |
-+=============+============+============+============+==================+
-| **0**       | 0.0        | 0.0        | 1.0        | 0.0              |
-+-------------+------------+------------+------------+------------------+
-| **1**       | 0.0        | 0.0        | 1.0        | 0.0              |
-+-------------+------------+------------+------------+------------------+
-| **2**       | 0.0        | 0.0        | 1.0        | 0.0              |
-+-------------+------------+------------+------------+------------------+
-| **3**       | 0.0        | 0.0        | 1.0        | 0.0              |
-+-------------+------------+------------+------------+------------------+
-| **4**       | 0.0        | 0.0        | 1.0        | 0.0              |
-+-------------+------------+------------+------------+------------------+
++---------+------------+------------+------------+------------------+
+| feature | embarked_C | embarked_Q | embarked_S | embarked_Unknown |
++=========+============+============+============+==================+
+| **0**   | 0.0        | 0.0        | 1.0        | 0.0              |
++---------+------------+------------+------------+------------------+
+| **1**   | 0.0        | 0.0        | 1.0        | 0.0              |
++---------+------------+------------+------------+------------------+
+| **2**   | 0.0        | 0.0        | 1.0        | 0.0              |
++---------+------------+------------+------------+------------------+
+| **3**   | 0.0        | 0.0        | 1.0        | 0.0              |
++---------+------------+------------+------------+------------------+
+| **4**   | 0.0        | 0.0        | 1.0        | 0.0              |
++---------+------------+------------+------------+------------------+
 
 
 Completing the pipeline with a classifier
@@ -228,7 +223,7 @@ on a test set.
         titanic_X, titanic_y, random_state=42
     )
     pipeline_df.fit(df_train, y_train)
-    print(f"model score: {pipeline_df.score(df_test, y_test).round(2)}")
+    print(f"model score: {pipeline_df.score(df_test, y_test):.2f}")
 
 
 |
@@ -256,7 +251,7 @@ License
 -------
 
 *sklearndf* is licensed under Apache 2.0 as described in the
-`LICENSE <https://github.com/BCG-X-Official/sklearndf/blob/develop/LICENSE>`_ file.
+`LICENSE <https://github.com/BCG-X-Official/sklearndf/blob/2.5.x/LICENSE>`_ file.
 
 
 Acknowledgements
@@ -278,23 +273,20 @@ or have a look at
 
 .. Begin-Badges
 
-.. |conda| image:: https://anaconda.org/bcg_gamma/sklearndf/badges/version.svg
-   :target: https://anaconda.org/BCG_Gamma/sklearndf
-
 .. |pypi| image:: https://badge.fury.io/py/sklearndf.svg
    :target: https://pypi.org/project/sklearndf/
 
-.. |azure_build| image:: https://dev.azure.com/gamma-facet/facet/_apis/build/status/BCG-Gamma.sklearndf?repoName=BCG-X-Official%2Fsklearndf&branchName=2.5.x
-   :target: https://dev.azure.com/gamma-facet/facet/_build?definitionId=8&_a=summary
+.. |ci_build| image:: https://github.com/BCG-X-Official/sklearndf/actions/workflows/ci.yml/badge.svg?branch=2.5.x
+   :target: https://github.com/BCG-X-Official/sklearndf/actions/workflows/ci.yml?query=branch%3A2.5.x
 
-.. |azure_code_cov| image:: https://img.shields.io/azure-devops/coverage/gamma-facet/facet/8/2.5.x
-   :target: https://dev.azure.com/gamma-facet/facet/_build?definitionId=8&_a=summary
-
-.. |python_versions| image:: https://img.shields.io/badge/python-3.11|3.12|3.13|3.14-blue.svg
-   :target: https://www.python.org/downloads/release/python-380/
+.. |python_versions| image:: https://img.shields.io/badge/python-3.12|3.13|3.14-blue.svg
+   :target: https://www.python.org/downloads/
 
 .. |code_style| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
    :target: https://github.com/astral-sh/ruff
+
+.. |uv| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json
+   :target: https://github.com/astral-sh/uv
 
 .. |made_with_sphinx_doc| image:: https://img.shields.io/badge/Made%20with-Sphinx-1f425f.svg
    :target: https://bcg-x-official.github.io/sklearndf/index.html
