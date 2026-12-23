@@ -241,7 +241,7 @@ class RegressorPipelineDF[T_FinalRegressorDF: RegressorDF](
         """
         :param preprocessing: the preprocessing step in the pipeline (default:``None``)
         :param regressor: the regressor used in the pipeline
-        :type regressor: :class:`.RegressorDF`
+        :raises TypeError: arg ``regressor`` is not a :class:`.RegressorDF`
         """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
@@ -285,7 +285,7 @@ class ClassifierPipelineDF[T_FinalClassifierDF: ClassifierDF](
         """
         :param preprocessing: the preprocessing step in the pipeline (default: ``None``)
         :param classifier: the classifier used in the pipeline
-        :type classifier: :class:`.ClassifierDF`
+        :raises TypeError: arg ``classifier`` is not a :class:`.ClassifierDF`
         """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 
@@ -353,7 +353,7 @@ class ClusterPipelineDF[T_FinalClusterDF: ClusterDF](
         """
         :param preprocessing: the preprocessing step in the pipeline (default: ``None``)
         :param clusterer: the clusterer used in the pipeline
-        :type clusterer: :class:`.ClusterDF`
+        :raises TypeError: arg ``clusterer`` is not a :class:`.ClusterDF`
         """  # noqa: D205
         super().__init__(preprocessing=preprocessing)
 

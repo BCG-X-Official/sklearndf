@@ -9,14 +9,16 @@ Otherwise, the wrappers are designed to precisely mirror the API and behavior of
 native estimators they wrap.
 
 The wrappers also implement the additional column attributes introduced by `sklearndf`,
-:meth:`~EstimatorDF.feature_names_in_`, :meth:`~TransformerDF.feature_names_out_`, and
-:meth:`~TransformerDF.feature_names_original_`.
+:attr:`~sklearndf.EstimatorDF.feature_names_in_`,
+:attr:`~sklearndf.TransformerDF.feature_names_out_`, and
+:attr:`~sklearndf.TransformerDF.feature_names_original_`.
 """
 
 from __future__ import annotations
 
 import inspect
 import logging
+import re
 import warnings
 from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -39,6 +41,7 @@ from sklearn.base import (
 )
 from sklearn.exceptions import NotFittedError
 
+from ._missing import MissingEstimator
 from sklearndf import (
     ClassifierDF,
     ClusterDF,
@@ -1160,6 +1163,7 @@ class ClusterWrapperDF[T_NativeCluster: ClusterMixin](
 
     __native_base_class__ = ClusterMixin
 
+    #: The name of the series of cluster labels returned by the prediction methods.
     COL_LABELS = "labels"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -1287,6 +1291,8 @@ class MetaEstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
         The embedded base learner.
 
         A DF estimator, if the meta-estimator was initialized with a DF base learner.
+
+        :raises AttributeError: the native meta-estimator has no single base learner
         """
         native_estimator = self.native_estimator
         estimator: RegressorMixin | ClassifierMixin | None = getattr(
@@ -1323,6 +1329,8 @@ class MetaEstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
         The embedded base learners.
 
         DF estimators, if the meta-estimator was initialized with DF base learners.
+
+        :raises AttributeError: the native meta-estimator has no list of base learners
         """
         native_estimator = self.native_estimator
         estimators: (
@@ -1629,6 +1637,11 @@ def _update_class_docstring[T_NativeEstimator: BaseEstimator](
     df_estimator_type: type[EstimatorWrapperDF[T_NativeEstimator]],
     sklearn_native_estimator_type: type[T_NativeEstimator],
 ) -> None:
+    if issubclass(sklearn_native_estimator_type, MissingEstimator):
+        # the native estimator is a mock-up for an estimator that cannot be imported:
+        # keep the docstring of the wrapper class, which names the native estimator
+        return
+
     base_doc = sklearn_native_estimator_type.__doc__
 
     if not base_doc:
@@ -1652,7 +1665,7 @@ def _update_class_docstring[T_NativeEstimator: BaseEstimator](
 
     df_estimator_type.__doc__ = "\n".join(
         [
-            *tag_lines,
+            *map(_adopt_tag_line, tag_lines),
             "",
             (
                 f"""
@@ -1664,6 +1677,39 @@ def _update_class_docstring[T_NativeEstimator: BaseEstimator](
             ),
         ]
     )
+
+
+# a :doc: role, e.g. :doc:`/python/sklearn_estimator` or :doc:`title <target>`,
+# including a domain or intersphinx prefix, e.g. :std:doc:`...` or
+# :external+xgboost:doc:`...`
+_RE_DOC_ROLE = re.compile(r"(?::[\w+.-]+)*:doc:`(?P<content>[^`]*)`")
+
+# the content of a :doc: role with an explicit title
+_RE_DOC_ROLE_TITLE = re.compile(r"(?P<title>.*?)\s*<(?P<target>[^<>]*)>")
+
+
+# a reference to a footnote or citation, e.g., [1]_ or [Smith2004]_, with the
+# preceding whitespace; not directly after a word or a closing bracket, nor
+# directly before a word character, so that indexing expressions in literals or
+# math, e.g., ``x[i]_``, are kept
+_RE_FOOTNOTE_REFERENCE = re.compile(r"\s*(?<![\w\]])\[[^\]\s]+\]_(?!\w)")
+
+
+def _adopt_tag_line(line: str) -> str:
+    # Adapt a line of the first paragraph of a native docstring for the docstring of
+    # its DF wrapper: the documentation of sklearndf can refer neither to documents of
+    # the native package, so render them as literals, nor to footnotes and citations
+    # outside the first paragraph, so remove references to them.
+    return _RE_FOOTNOTE_REFERENCE.sub("", _RE_DOC_ROLE.sub(_doc_role_to_literal, line))
+
+
+def _doc_role_to_literal(match: re.Match[str]) -> str:
+    # replace a :doc: role with its explicit title, or with its target as a literal
+    content = match["content"]
+    title_match = _RE_DOC_ROLE_TITLE.fullmatch(content)
+    if title_match is None:
+        return f"``{content}``"
+    return title_match["title"] or f"``{title_match['target']}``"
 
 
 def _full_class_name(cls: type) -> str:

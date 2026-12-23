@@ -42,7 +42,7 @@ class BorutaPyWrapperDF(
     ColumnSubsetTransformerWrapperDF[BorutaPy],
 ):
     """
-    DF wrapper for :class:`~boruta.BorutaPy`.
+    DF wrapper for ``boruta.BorutaPy``.
     """
 
     def _get_features_out(self) -> pd.Index:

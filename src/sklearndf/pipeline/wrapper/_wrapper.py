@@ -115,6 +115,11 @@ class PipelineWrapperDF(
         Pipeline. This copy is shallow: modifying (or fitting) estimators in
         the sub-pipeline will affect the larger pipeline and vice-versa.
         However, replacing a value in ``steps`` will not change a copy.
+
+        :param ind: the index, slice or name of the step(s) to return
+        :return: the estimator at the given index or with the given name, or a
+            sub-pipeline for a slice
+        :raises ValueError: a slice has a step other than 1
         """
         if isinstance(ind, slice):
             base_pipeline = self.native_estimator
@@ -253,7 +258,12 @@ class FeatureUnionWrapperDF(
     DF wrapper for `scikit-learn` class :class:`~sklearn.pipeline.FeatureUnion`.
     """
 
+    #: Placeholder that can be used in place of a transformer to drop it from the
+    #: feature union.
     DROP = "drop"
+
+    #: Placeholder that can be used in place of a transformer to pass its input
+    #: through to the output unchanged.
     PASSTHROUGH = "passthrough"
 
     __native_base_class__ = FeatureUnionSparseFrames

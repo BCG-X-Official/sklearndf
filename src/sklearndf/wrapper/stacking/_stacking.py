@@ -60,7 +60,7 @@ class StackingEstimatorWrapperDF[
     """
     Abstract base class of wrappers for stacking estimators.
 
-    The native estimators implement :class:`sklearn.ensemble._stacking._BaseStacking`.
+    The native estimators implement ``sklearn.ensemble._stacking._BaseStacking``.
 
     The stacking estimator will delegate to embedded estimators; this wrapper ensures
     the required conversions from and to numpy arrays as the native stacking estimator
@@ -142,7 +142,7 @@ class StackingClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     metaclass=ABCMeta,
 ):
     """
-    DF wrapper class for :class:`sklearn.classifier.StackingClassifierDF`.
+    DF wrapper class for :class:`~sklearn.ensemble.StackingClassifier`.
     """
 
     @staticmethod
@@ -180,7 +180,7 @@ class StackingRegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     metaclass=ABCMeta,
 ):
     """
-    DF wrapper class for :class:`sklearn.regression.StackingRegressorDF`.
+    DF wrapper class for :class:`~sklearn.ensemble.StackingRegressor`.
     """
 
     @staticmethod
