@@ -244,11 +244,14 @@ class FeatureUnionSparseFrames(
     def _hstack(
         self, Xs: list[npt.NDArray[Any] | sparse.spmatrix | pd.DataFrame]
     ) -> npt.NDArray[Any] | sparse.spmatrix | pd.DataFrame:
-        if all(isinstance(X, pd.DataFrame) for X in Xs):
+        frames = [X for X in Xs if isinstance(X, pd.DataFrame)]
+        if len(frames) == len(Xs):
             return hstack_frames(
-                Xs, prefixes=[name for name, _ in self.transformer_list]
+                frames, prefixes=[name for name, _ in self.transformer_list]
             )
-        return super()._hstack(Xs)
+        return cast(
+            "npt.NDArray[Any] | sparse.spmatrix | pd.DataFrame", super()._hstack(Xs)
+        )
 
 
 class FeatureUnionWrapperDF(
@@ -289,8 +292,9 @@ class FeatureUnionWrapperDF(
                 ),
             )
 
-        # SLF001: FeatureUnion iterates its active transformers with a private method
-        return pd.concat(
+        # SLF001: FeatureUnion iterates its active transformers with a private method;
+        # pandas-stubs cannot infer the type of a concatenation of series of Any
+        features_original: pd.Series = pd.concat(
             objs=(
                 _prepend_features_original(
                     features_original=transformer.feature_names_original_,
@@ -299,6 +303,7 @@ class FeatureUnionWrapperDF(
                 for name, transformer, _ in self.native_estimator._iter()  # noqa: SLF001
             )
         )
+        return features_original
 
     def _get_features_out(self) -> pd.Index:
         # concatenate output columns from all included transformers other than
@@ -323,5 +328,5 @@ class FeatureUnionWrapperDF(
         ]
 
         if len(indices) == 0:
-            return pd.Index()
+            return pd.Index([])
         return indices[0].append(indices[1:])

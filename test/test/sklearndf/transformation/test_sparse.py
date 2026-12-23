@@ -122,8 +122,8 @@ def test_tfidf() -> None:
         ]
     )
 
-    tfidf = pipeline.fit_transform(corpus_named)
-    assert all(isinstance(dtype, pd.SparseDtype) for dtype in tfidf.dtypes)
+    transformed = pipeline.fit_transform(corpus_named)
+    assert all(isinstance(dtype, pd.SparseDtype) for dtype in transformed.dtypes)
     assert_series_equal(
         pipeline.feature_names_original_,
         pd.Series(

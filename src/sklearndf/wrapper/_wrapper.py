@@ -23,7 +23,7 @@ import warnings
 from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import update_wrapper
-from typing import Any, Literal, Self, cast
+from typing import TYPE_CHECKING, Any, Literal, Self, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -53,6 +53,10 @@ from sklearndf import (
     __sklearn_1_6__,
     __sklearn_version__,
 )
+from sklearndf._util import sparse_frame_from_spmatrix
+
+if TYPE_CHECKING:
+    from pandas.api.extensions import ExtensionArray
 
 if __sklearn_version__ >= __sklearn_1_6__:
     # TC002: imported at runtime, not only under TYPE_CHECKING, because every DF
@@ -568,7 +572,14 @@ class EstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
 
     def _prepare_y_for_delegate(
         self, y: pd.Series | pd.DataFrame | None
-    ) -> pd.Series | pd.DataFrame | npt.NDArray[Any] | sparse.csr_matrix | None:
+    ) -> (
+        pd.Series
+        | pd.DataFrame
+        | npt.NDArray[Any]
+        | ExtensionArray
+        | sparse.csr_matrix
+        | None
+    ):
         return self._adjust_y_type_for_delegate(y)
 
     # noinspection PyPep8Naming
@@ -582,7 +593,7 @@ class EstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
         features_in = self._get_features_in()
         if X.columns.is_(features_in):
             return X
-        return X.reindex(columns=features_in, copy=False)
+        return X.reindex(columns=features_in)
 
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(
@@ -594,7 +605,14 @@ class EstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
 
     def _adjust_y_type_for_delegate(
         self, y: pd.Series | pd.DataFrame | None
-    ) -> pd.Series | pd.DataFrame | npt.NDArray[Any] | sparse.csr_matrix | None:
+    ) -> (
+        pd.Series
+        | pd.DataFrame
+        | npt.NDArray[Any]
+        | ExtensionArray
+        | sparse.csr_matrix
+        | None
+    ):
         # convert y before passing it to the delegate estimator
         return y
 
@@ -702,7 +720,7 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
     def fit_transform(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series | None = None,
+        y: pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> pd.DataFrame:
         """See superclass."""
@@ -768,7 +786,7 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
     # noinspection PyPep8Naming
     def _prepare_X_for_delegate(
         self, X: pd.DataFrame, *, inverse: bool = False
-    ) -> pd.DataFrame | npt.NDArray[Any]:
+    ) -> pd.DataFrame | npt.NDArray[Any] | sparse.csr_matrix:
         x_adjusted = self._adjust_X_columns_for_delegate(X, inverse=inverse)
         if inverse:
             # when doing an inverse transform, we need X as a numpy array
@@ -786,7 +804,7 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
             features_out = self.feature_names_out_
             if X.columns.is_(features_out):
                 return X
-            return X.reindex(columns=features_out, copy=False)
+            return X.reindex(columns=features_out)
         return super()._adjust_X_columns_for_delegate(X)
 
     @staticmethod
@@ -807,9 +825,7 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
             )
             return transformed
         if isinstance(transformed, sparse.spmatrix):
-            return pd.DataFrame.sparse.from_spmatrix(
-                data=transformed, index=index, columns=columns
-            )
+            return sparse_frame_from_spmatrix(transformed, index=index, columns=columns)
         return pd.DataFrame(data=transformed, index=index, columns=columns)
 
     # noinspection PyPep8Naming
@@ -823,7 +839,7 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
 
     # noinspection PyPep8Naming
     def _fit_transform(
-        self, X: pd.DataFrame, y: pd.Series | None, **fit_params: Any
+        self, X: pd.DataFrame, y: pd.Series | pd.DataFrame | None, **fit_params: Any
     ) -> npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame:
         return cast(
             "npt.NDArray[Any] | sparse.csr_matrix | pd.DataFrame",
@@ -845,7 +861,10 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
             msg = f"{type(self).__name__} does not implement method inverse_transform()"
             raise NotImplementedError(msg) from None
 
-        return inverse_transform_fn(self._prepare_X_for_delegate(X, inverse=True))
+        # when doing an inverse transform, we need X as a numpy array
+        return inverse_transform_fn(
+            self._adjust_X_columns_for_delegate(X, inverse=True).to_numpy()
+        )
 
 
 @inheritdoc(match="See superclass.")
@@ -973,7 +992,7 @@ class SupervisedLearnerWrapperDF[
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series,
+        y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See superclass."""
@@ -1013,7 +1032,7 @@ class RegressorWrapperDF[T_NativeRegressor: RegressorMixin](
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series,
+        y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See superclass."""
@@ -1049,11 +1068,17 @@ class ClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
 
         X, _ = self._validate_parameter_types(X, None)
 
+        # scikit-learn returns probabilities as a 2-d array, or as a list of 2-d
+        # arrays for multi-output classifiers, so we get a data frame or a list of
+        # data frames, never a series
         # noinspection PyUnresolvedReferences
-        return self._prediction_with_class_labels(
-            X,
-            self.native_estimator.predict_proba(
-                self._prepare_X_for_delegate(X), **predict_params
+        return cast(
+            "pd.DataFrame | list[pd.DataFrame]",
+            self._prediction_with_class_labels(
+                X,
+                self.native_estimator.predict_proba(
+                    self._prepare_X_for_delegate(X), **predict_params
+                ),
             ),
         )
 
@@ -1066,11 +1091,17 @@ class ClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
 
         X, _ = self._validate_parameter_types(X, None)
 
+        # scikit-learn returns probabilities as a 2-d array, or as a list of 2-d
+        # arrays for multi-output classifiers, so we get a data frame or a list of
+        # data frames, never a series
         # noinspection PyUnresolvedReferences
-        return self._prediction_with_class_labels(
-            X,
-            self.native_estimator.predict_log_proba(
-                self._prepare_X_for_delegate(X), **predict_params
+        return cast(
+            "pd.DataFrame | list[pd.DataFrame]",
+            self._prediction_with_class_labels(
+                X,
+                self.native_estimator.predict_log_proba(
+                    self._prepare_X_for_delegate(X), **predict_params
+                ),
             ),
         )
 
@@ -1083,11 +1114,16 @@ class ClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
 
         X, _ = self._validate_parameter_types(X, None)
 
+        # scikit-learn returns the decision function as a 1-d or 2-d array, never as
+        # a list, so we get a series or a data frame
         # noinspection PyUnresolvedReferences
-        return self._prediction_with_class_labels(
-            X,
-            self.native_estimator.decision_function(
-                self._prepare_X_for_delegate(X), **predict_params
+        return cast(
+            "pd.Series | pd.DataFrame",
+            self._prediction_with_class_labels(
+                X,
+                self.native_estimator.decision_function(
+                    self._prepare_X_for_delegate(X), **predict_params
+                ),
             ),
         )
 
@@ -1106,7 +1142,7 @@ class ClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
         prediction: (
             pd.Series | pd.DataFrame | list[npt.NDArray[Any]] | npt.NDArray[Any]
         ),
-        classes: Sequence[Any] | None = None,
+        classes: pd.Index | npt.NDArray[Any] | range | None = None,
     ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
         if classes is None:
             classes = getattr(self.native_estimator, "classes_", None)
@@ -1141,7 +1177,7 @@ class ClassifierWrapperDF[T_NativeClassifier: ClassifierMixin](
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series,
+        y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See superclass."""

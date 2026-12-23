@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABCMeta, abstractmethod
-from typing import TYPE_CHECKING, Any, Self, cast
+from typing import TYPE_CHECKING, Any, Self, cast, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -282,9 +282,23 @@ class _StackableSupervisedLearnerDF[T_SupervisedLearnerDF: SupervisedLearnerDF](
         return self.delegate._get_n_outputs()  # noqa: SLF001
 
     # noinspection PyPep8Naming
+    @overload
     @staticmethod
     def _convert_y_to_series(
-        X: pd.DataFrame, y: npt.NDArray[Any] | None
+        X: pd.Series | pd.DataFrame, y: npt.NDArray[Any]
+    ) -> pd.Series: ...
+
+    # noinspection PyPep8Naming
+    @overload
+    @staticmethod
+    def _convert_y_to_series(
+        X: pd.Series | pd.DataFrame, y: npt.NDArray[Any] | None
+    ) -> pd.Series | None: ...
+
+    # noinspection PyPep8Naming
+    @staticmethod
+    def _convert_y_to_series(
+        X: pd.Series | pd.DataFrame, y: npt.NDArray[Any] | None
     ) -> pd.Series | None:
         if y is None:
             return y
@@ -311,16 +325,23 @@ class _StackableSupervisedLearnerDF[T_SupervisedLearnerDF: SupervisedLearnerDF](
         return cast("npt.NDArray[Any]", prediction.to_numpy())
 
 
+# The stackable learners deliberately return numpy arrays instead of series or data
+# frames, and accept a numpy array as the target, as the native stacking estimator
+# expects; their signatures are therefore incompatible with the DF base classes, which
+# they extend so that scikit-learn recognises them as classifiers or regressors
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
-class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], ClassifierDF):
+class _StackableClassifierDF(  # type: ignore[misc]
+    _StackableSupervisedLearnerDF[ClassifierDF], ClassifierDF
+):
     """See superclass."""
 
     def _get_classes(self) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         # SLF001: forward to the private implementation of the delegate (a DF estimator)
         return self.delegate._get_classes()  # noqa: SLF001
 
-    def predict_proba(
+    # returns a numpy array (see above)
+    def predict_proba(  # type: ignore[override]
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         """See superclass."""
@@ -328,7 +349,8 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
             self.delegate.predict_proba(X, **predict_params)
         )
 
-    def predict_log_proba(
+    # returns a numpy array (see above)
+    def predict_log_proba(  # type: ignore[override]
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[Any] | list[npt.NDArray[Any]]:
         """See superclass."""
@@ -336,7 +358,8 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
             self.delegate.predict_log_proba(X, **predict_params)
         )
 
-    def decision_function(
+    # returns a numpy array (see above)
+    def decision_function(  # type: ignore[override]
         self, X: pd.Series | pd.DataFrame, **predict_params: Any
     ) -> npt.NDArray[np.floating[Any]]:
         """See superclass."""
@@ -346,6 +369,9 @@ class _StackableClassifierDF(_StackableSupervisedLearnerDF[ClassifierDF], Classi
         )
 
 
+# see _StackableClassifierDF for the incompatible signatures
 @inheritdoc(match="""See superclass.""")
-class _StackableRegressorDF(_StackableSupervisedLearnerDF[RegressorDF], RegressorDF):
+class _StackableRegressorDF(  # type: ignore[misc]
+    _StackableSupervisedLearnerDF[RegressorDF], RegressorDF
+):
     """See superclass."""

@@ -29,11 +29,26 @@ repos:
         files: \.pyi?$
         language: python
         pass_filenames: false
-        # the additional dependencies are completed in a later step, so that mypy checks
-        # against the real types of all third-party dependencies
+        # mypy checks against the real types of the dependencies: keep these in
+        # line with the ranges in pyproject.toml (the hook runs on Python 3.14, so
+        # it uses the ranges for that version); pandas and scipy ship no inline
+        # types and need their stub packages; scikit-learn, joblib, boruta and arfs
+        # have no types at all and are listed under ignore_missing_imports in
+        # pyproject.toml instead
         additional_dependencies:
-          - numpy~=2.2
+          # runtime dependencies
           - gamma-pytools>=3.1rc0,<4
-          - pytest
-          - packaging
-          - sphinx>=9.1
+          - numpy>=1.26,<3
+          - packaging>=23.2
+          - pandas>=2.1.1
+          - scikit-learn>=1.3.1,<1.8
+          - scipy>=1.11.2,<2
+          # optional estimators with inline types (test group)
+          - lightgbm>=4.4
+          - xgboost>=2
+          # test group
+          - pytest~=8.2
+          - sphinx~=9.2
+          # stub packages
+          - pandas-stubs
+          - scipy-stubs

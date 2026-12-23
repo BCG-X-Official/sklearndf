@@ -146,12 +146,12 @@ def test_wrapped_fit_predict(
         method = getattr(classifier, method_name)
 
         if hasattr(classifier.native_estimator, method_name):
-            predictions = method(X=iris_features)
+            probas = method(X=iris_features)
 
             if is_multi_output:
-                assert isinstance(predictions, list)
+                assert isinstance(probas, list)
                 assert classifier.output_names_ == iris_targets_df.columns.tolist()
-                assert classifier.n_outputs_ == len(predictions)
+                assert classifier.n_outputs_ == len(probas)
             else:
                 if is_chain:
                     # for classifier chains and threshold classifiers, we have a binary
@@ -160,7 +160,7 @@ def test_wrapped_fit_predict(
                         classifier.output_names_
                         == iris_targets_binary_df.columns.tolist()
                     )
-                    assert classifier.n_outputs_ == predictions.shape[1]
+                    assert classifier.n_outputs_ == probas.shape[1]
                 elif is_threshold:
                     # for threshold classifiers, we have a single binary output
                     assert classifier.output_names_ == [
@@ -171,10 +171,10 @@ def test_wrapped_fit_predict(
                     assert classifier.output_names_ == [iris_target_sr.name]
                     assert classifier.n_outputs_ == 1
 
-                predictions = [predictions]
+                probas = [probas]
 
-            for prediction in predictions:
-                # test type and shape of predictions
+            for prediction in probas:
+                # test type and shape of probas
                 assert isinstance(prediction, pd.DataFrame)
                 assert len(prediction) == len(iris_target_sr)
                 assert prediction.shape == (len(iris_target_sr), len(classes))
@@ -236,6 +236,7 @@ def test_wrapped_partial_fit(
     )
 
     is_multi_output = isinstance(classifier.native_estimator, MultiOutputClassifier)
+    iris_target: pd.Series | pd.DataFrame
     if is_multi_output:
         classes = iris_targets_df.apply(lambda col: col.unique()).transpose().to_numpy()
         iris_target = iris_targets_df

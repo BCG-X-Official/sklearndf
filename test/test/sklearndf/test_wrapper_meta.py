@@ -180,9 +180,9 @@ def test_wrapper_class_creation() -> None:
     x = pd.DataFrame({"a": [1.0, 2.0, 3.0]})
     y = pd.Series([1.0, 2.0, 3.0], name="y")
     assert regressor.fit(x, y) is regressor
-    pd.testing.assert_series_equal(
-        regressor.predict(x), pd.Series([2.0, 2.0, 2.0], name="y")
-    )
+    prediction = regressor.predict(x)
+    assert isinstance(prediction, pd.Series)
+    pd.testing.assert_series_equal(prediction, pd.Series([2.0, 2.0, 2.0], name="y"))
 
 
 def test_class_docstring() -> None:

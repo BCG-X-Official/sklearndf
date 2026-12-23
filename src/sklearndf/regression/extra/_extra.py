@@ -25,7 +25,9 @@ try:
     remove_invalid_lgbm_type_hint(lgbm_type)
 
 except ImportError as import_error:
-    LGBMRegressor = _make_missing_estimator(
+    # misc: mypy sees the class imported above; this mock-up takes its place only
+    # if the import fails
+    LGBMRegressor = _make_missing_estimator(  # type: ignore[misc]
         "LGBMRegressor",
         RegressorMixin,
         module=__name__,
@@ -35,10 +37,12 @@ except ImportError as import_error:
 
 try:
     # import xgboost classes only if installed
-    from xgboost import XGBRegressor
+    from xgboost.sklearn import XGBRegressor
 
 except ImportError as import_error:
-    XGBRegressor = _make_missing_estimator(
+    # misc: mypy sees the class imported above; this mock-up takes its place only
+    # if the import fails
+    XGBRegressor = _make_missing_estimator(  # type: ignore[misc]
         "XGBRegressor",
         RegressorMixin,
         module=__name__,

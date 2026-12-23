@@ -153,7 +153,8 @@ def test_prediction_invalid(x_frame: pd.DataFrame) -> None:
     ):
         regressor._prediction_to_series_or_frame(
             x_frame,
-            _ArrayLike(),
+            # deliberately pass an unsupported type
+            _ArrayLike(),  # type: ignore[arg-type]
         )
 
 
@@ -198,7 +199,7 @@ def test_ensure_x_frame_arrays() -> None:
     assert all(isinstance(dtype, pd.SparseDtype) for dtype in sparse_frame.dtypes)
 
     unnamed = RegressorNPDF(LinearRegressionDF())._ensure_X_frame(array)
-    assert unnamed.columns.to_list() == [0, 1]
+    assert unnamed.columns.equals(pd.RangeIndex(2))
 
     with pytest.raises(TypeError, match=r"^expected 2-dimensional array but got 1"):
         adapter._ensure_X_frame(np.array([1.0, 2.0]))
@@ -213,4 +214,5 @@ def test_ensure_x_frame_arrays() -> None:
             r"got a list$"
         ),
     ):
-        adapter._ensure_X_frame([[1.0, 2.0]])
+        # deliberately pass an unsupported type
+        adapter._ensure_X_frame([[1.0, 2.0]])  # type: ignore[arg-type]

@@ -98,10 +98,13 @@ def test_wrapped_fit_predict(
 
     check_expected_not_fitted_error(estimator=regressor)
 
+    # the isotonic regressor is tested with a single feature, passed as a series
+    features: pd.Series | pd.DataFrame = diabetes_features
+
     if type(regressor).__name__.startswith("Multi") or isinstance(
         regressor.native_estimator, (MultiOutputRegressor, RegressorChain)
     ):
-        regressor.fit(X=diabetes_features, y=diabetes_target_df)
+        regressor.fit(X=features, y=diabetes_target_df)
 
     else:
         if isinstance(regressor, IsotonicRegressionDF):
@@ -109,13 +112,13 @@ def test_wrapped_fit_predict(
             with pytest.raises(
                 ValueError, match=r"arg X expected to have exactly 1 column but has"
             ):
-                regressor.fit(X=diabetes_features, y=diabetes_target_sr)
+                regressor.fit(X=features, y=diabetes_target_sr)
             # eliminate all features except one then continue testing
-            diabetes_features = diabetes_features.loc[:, "bmi"]
+            features = diabetes_features.loc[:, "bmi"]
 
-        regressor.fit(X=diabetes_features, y=diabetes_target_sr)
+        regressor.fit(X=features, y=diabetes_target_sr)
 
-    predictions = regressor.predict(X=diabetes_features)
+    predictions = regressor.predict(X=features)
 
     # test predictions data-type, length and values
     assert isinstance(predictions, (pd.Series, pd.DataFrame))

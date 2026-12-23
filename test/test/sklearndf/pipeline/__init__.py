@@ -6,6 +6,8 @@ Tests of the pipelines in :mod:`sklearndf.pipeline`.
 
 from collections.abc import Sequence
 
+import pandas as pd
+
 from sklearndf import TransformerDF
 from sklearndf.transformation import (
     ColumnTransformerDF,
@@ -18,8 +20,8 @@ STEP_ONE_HOT_ENCODE = "one-hot-encode"
 
 
 def make_simple_transformer(
-    impute_median_columns: Sequence[str] | None = None,
-    one_hot_encode_columns: Sequence[str] | None = None,
+    impute_median_columns: Sequence[str] | pd.Index | None = None,
+    one_hot_encode_columns: Sequence[str] | pd.Index | None = None,
 ) -> TransformerDF:
     """
     Make a column transformer that imputes and one-hot encodes the given columns.
