@@ -328,7 +328,10 @@ class _StackableSupervisedLearnerDF[T_SupervisedLearnerDF: SupervisedLearnerDF](
 # The stackable learners deliberately return numpy arrays instead of series or data
 # frames, and accept a numpy array as the target, as the native stacking estimator
 # expects; their signatures are therefore incompatible with the DF base classes, which
-# they extend so that scikit-learn recognises them as classifiers or regressors
+# they extend so that scikit-learn recognises them as classifiers or regressors.
+# mypy reports the incompatible definitions of fit, predict and score inherited from
+# _StackableSupervisedLearnerDF and the DF base classes at the class statement, not at
+# a method, so the ignore cannot be narrowed to the methods
 # noinspection PyPep8Naming
 @inheritdoc(match="""See superclass.""")
 class _StackableClassifierDF(  # type: ignore[misc]

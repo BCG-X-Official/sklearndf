@@ -112,9 +112,8 @@ class NumpyTransformerWrapperDF[T_Transformer: TransformerMixin](
         return df.to_numpy()
 
     def _get_sparse_threshold(self) -> float:
-        # return the density below which _frame_or_series_to_array will
-        # convert series and data frames to sparse matrices instead of
-        # dense arrays
+        # return the density below which _frame_to_array converts data frames to
+        # sparse matrices instead of dense arrays
         return 0.3
 
 

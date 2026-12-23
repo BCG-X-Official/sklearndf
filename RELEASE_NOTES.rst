@@ -206,10 +206,17 @@ no longer released as a conda package.
 - FIX: the output feature names of a :class:`.FeatureUnionDF` whose transformers are
   all dropped failed with a :class:`TypeError`; they are now an empty index
 - FIX: DF estimators no longer pass the ``copy`` argument to
-  :meth:`pandas.DataFrame.reindex` when they reorder the columns of their input,
-  which issued a deprecation warning with *pandas* |nbsp| 3
-- FIX: :meth:`.SupervisedLearnerPipelineDF.score` raises a :class:`ValueError` if arg
-  ``y`` is ``None``, instead of leaving it to the final estimator
+  :meth:`pandas.DataFrame.reindex` when they align the columns of their input with
+  the features they were fitted with, which issued a deprecation warning with
+  *pandas* |nbsp| 3 whenever the column index of the input was not the identical
+  index object, i.e., on almost every call of ``predict`` or ``transform``; an input
+  whose columns are already in the expected order is passed on without reindexing
+  and without a copy
+- FIX: :class:`.IsotonicRegressionDF` can be fitted on a single sparse column, which
+  failed with an :class:`AttributeError`
+- API: :meth:`.LearnerPipelineDF.preprocess` accepts a series as arg ``X``, as the
+  other methods of the pipeline do, and returns it unchanged if the pipeline has no
+  preprocessing step; for a data frame, it still returns a data frame
 
 
 *skelearndf* 2.4
