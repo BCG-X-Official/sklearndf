@@ -156,6 +156,33 @@ no longer released as a conda package.
   more than one, now lists the possible attributes ``base_estimator``, ``estimator``
   and ``estimators`` in a fixed order, instead of an order that changed from one
   Python process to the next
+- BUILD: the documentation builds without warnings in the nitpicky mode of the shared
+  Sphinx configuration of *gamma-pytools* |nbsp| 3.1, so that every cross-reference
+  must resolve: references to removed APIs and to packages without Sphinx
+  documentation, e.g., *boruta*, are written as literals, wrong paths are corrected,
+  and the intersphinx mapping links to the documentation of *scikit-learn*
+  |nbsp| 1.7, the newest supported release, and of *arfs*. New unit tests build the
+  docstrings of all public modules offline in nitpicky mode (``test_doc_links.py``),
+  and check that every exception raised explicitly by a public function or method is
+  documented with a ``:raises:`` field (``test_doc_raises.py``); the members that the
+  DF wrapper classes mirror from the native estimators are exempt from both, as from
+  the parameter validation of ``test_docs.py``
+- DOC: document the exceptions raised by the constructors of the learner pipelines,
+  by :meth:`.SupervisedLearnerDF.score`, by indexing a pipeline with a slice
+  (``__getitem__`` of :class:`.PipelineWrapperDF`) and by the ``estimator`` and
+  ``estimators`` properties of :class:`.MetaEstimatorWrapperDF`;
+  document the constants :attr:`.ClusterWrapperDF.COL_LABELS`,
+  :attr:`.FeatureUnionWrapperDF.DROP` and :attr:`.FeatureUnionWrapperDF.PASSTHROUGH`
+- DOC: the class docstrings that the DF wrapper classes adopt from the native
+  estimators no longer contain ``:doc:`` roles of the native package (e.g., in
+  :class:`.XGBRegressorDF`), which are rendered as literals, or references to
+  footnotes that are not adopted (e.g., in :class:`.KernelPCADF` with
+  *scikit-learn* |nbsp| 1.3); the DF wrappers of mock-ups for estimators that cannot
+  be imported keep their own docstrings, which name the missing native estimator,
+  instead of the docstring of the mock-up
+- DOC: the tutorial notebook runs with current versions of *scikit-learn* again
+  (``OneHotEncoder(sparse_output=False)`` instead of ``sparse=False``, and default
+  missing values for the ``SimpleImputer``), and is committed with current outputs
 
 
 *skelearndf* 2.4
@@ -175,7 +202,7 @@ no longer released as a conda package.
 2.4.1
 ~~~~~
 
-- FIX: implement method :meth:`.EstimatorDF.__sklearn_is_fitted__`, introduced in
+- FIX: implement method ``__sklearn_is_fitted__`` of :class:`.EstimatorDF`, introduced in
   *scikit-learn* |nbsp| 1.3, to correctly report if the estimator is fitted
 
 
@@ -189,8 +216,8 @@ no longer released as a conda package.
 - API: add DF wrapper class :class:`.SelfTrainingClassifierDF` for native classifier
   :class:`~sklearn.semi_supervised.SelfTrainingClassifier`
 - API: support tag propagation introduced in *scikit-learn* |nbsp| 1.6
-- API: add utility function :func:`.is_scalar_nan` that had been removed from
-  :mod:`sklearndf.utils`
+- API: add utility function ``is_scalar_nan`` that had been removed from
+  ``sklearndf.utils``
 
 
 *sklearndf* 2.3
@@ -295,9 +322,8 @@ improvements, and is now subject to static type checking with |mypy|.
 ~~~~~
 
 - BUILD: add support for :mod:`pandas` 2.0 and above
-- FIX: property :attr:`.PCADF.n_components_` now returns the value of
-  :attr:`~sklearndf.decomposition.PCA.n_components_`, not
-  :attr:`~sklearndf.decomposition.PCA.n_components`
+- FIX: property ``n_components_`` of :class:`.PCADF` now returns the value of
+  ``PCA.n_components_``, not ``PCA.n_components``
 - FIX: detect missing and extra columns when validating data frames resulting from
   transforms, even when the total column count is correct
 
@@ -364,8 +390,8 @@ This is a maintenance release to catch up with *sklearndf* |nbsp| 1.1.3.
 This release makes small API tweaks, and catches up with *sklearndf* |nbsp| 1.1.2.
 
 - API: make type hints more specific in signatures for
-  :func:`.make_df_transformer`, :func:`.make_df_classifier`, and
-  :func:`.make_df_regressor`
+  ``make_df_transformer``, ``make_df_classifier``, and
+  ``make_df_regressor``
 
 
 1.2.1
@@ -409,7 +435,7 @@ This release improves compatibility with `scikit-learn` and fixes bugs.
 
 This release addresses compatibility issues with meta-estimators.
 
-- FIX: support complex DF estimators inside :class:`.StackingEstimatorDF`
+- FIX: support complex DF estimators inside ``StackingEstimatorDF``
 - FIX: raise an exception if a base estimator is not supported by one of `sklearndf`'s
   implementations for DF meta-estimators
 
@@ -423,8 +449,8 @@ native `scikit-learn` estimators.
 - API: expose the :class:`.EstimatorWrapperDF` class hierarchy through the new
   :mod:`sklearndf.wrapper` package
 - API: create new `scikit-learn` wrapper classes with the new functions
-  :func:`.make_df_estimator`, :func:`.make_df_classifier`, :func:`.make_df_regressor`,
-  and :func:`.make_df_transformer`
+  ``make_df_estimator``, ``make_df_classifier``, ``make_df_regressor``,
+  and ``make_df_transformer``
 
 
 *sklearndf* 1.0
