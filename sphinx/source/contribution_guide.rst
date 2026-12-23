@@ -163,7 +163,7 @@ explain usage patterns.
   which is too wordy and not imperative.
 
 
-- Write docstrings for modules, classes, modules, and attributes starting with a
+- Write docstrings for modules, classes, and attributes starting with a
   descriptive phrase (as you would expect in a dictionary entry). Be concise and avoid
   unnecessary or redundant phrases.
   For example:
@@ -223,8 +223,8 @@ explain usage patterns.
     """fit the model"""
 
 
-- For multi-line docstrings, insert a line break after the leading triple quote and before
-  the trailing triple quote, e.g.,
+- For multi-line docstrings, insert a line break after the leading triple quote and
+  before the trailing triple quote, e.g.,
 
   .. code-block:: python
 
@@ -345,10 +345,10 @@ The ``sphinx/source`` folder contains:
   needed to customize the input and output behavior of the Sphinx documentation build
   (see below for further details)
 
-- a ``tutorial`` directory that contains all the notebooks (and supporting data) used in
-  the documentation build. Note that as some notebooks take a little while to generate, the
-  notebooks are currently committed with cell output. This may change in the future where
-  notebooks are run as part of the sphinx build
+- a ``tutorial`` directory that contains all the notebooks (and supporting data) used
+  in the documentation build. Note that as some notebooks take a little while to
+  generate, the notebooks are currently committed with cell output. This may change in
+  the future where notebooks are run as part of the sphinx build
 
 - the essential ``.rst`` files used for the documentation build, which are:
 
@@ -386,13 +386,18 @@ the key steps for the documentation build are:
 
 - **ApiDoc**: generate API documentation from sources
 
-- **Html**: run Sphinx build to generate HTMl documentation
+- **GettingStartedDoc**: generate the getting started page and the release notes from
+  ``README.rst`` and ``RELEASE_NOTES.rst``
+
+- **Html**: run Sphinx build to generate HTML documentation (after all of the steps
+  above)
 
 The two other commands are **Help** and **PrepareDocsDeployment**, the latter of which
 is covered below under `Release process`_ and
 `Re-deploying the documentation of a release`_.
 
-**conf.py**: All base configuration comes from ``pytools/sphinx/base/conf_base.py``. This
+**conf.py**: All base configuration comes from
+``pytools/sphinx/base/conf_base.py``. This
 `build configuration file <https://www.sphinx-doc.org/en/master/usage/configuration.html>`_
 is a requirement of Sphinx and is needed to customize the input and output behavior of
 the documentation build. In particular, this file highlights key extensions needed in
@@ -402,7 +407,8 @@ the build process, of which some key ones are as follows:
   (external links to other documentations built with Sphinx: matplotlib, numpy, ...)
 
 - `viewcode <https://www.sphinx-doc.org/en/master/usage/extensions/viewcode.html>`_
-  to include source code in the documentation, and links to the source code from the objects documentation
+  to include source code in the documentation, and links to the source code from the
+  objects documentation
 
 - `imgmath <https://www.sphinx-doc.org/en/master/usage/extensions/math.html>`_
   to render math expressions in doc strings. Note that a local latex installation is
@@ -413,24 +419,26 @@ README
 ~~~~~~
 
 The README file for the repo is .rst format instead of the perhaps more traditional
-markdown format. The reason for this is the ``README.rst`` is included as the quick start
-guide in the documentation build. This helped minimize code duplication. However,
+markdown format. The reason for this is the ``README.rst`` is included as the quick
+start guide in the documentation build. This helped minimize code duplication. However,
 there are a few key points to be aware of:
 
-- The README has links to figures, logos and icons located in the ``sphinx/source/_images`` folder.
-  To ensure these links are correct when the documentation is built, they are altered and then the
-  contents of the ``README.rst`` is incorporated into the ``getting_started.rst`` which is generated
-  during the build and can be found in ``sphinx/source/getting_started``.
+- The README has links to figures, logos and icons located in the
+  ``sphinx/source/_images`` folder. To ensure these links are correct when the
+  documentation is built, they are altered and then the contents of the ``README.rst``
+  is incorporated into the ``getting_started.rst`` which is generated during the build
+  and can be found in ``sphinx/source/_generated/getting_started.rst``.
 
-- The quick start guide based on the ``Titanic_getting_started_example.ipynb`` notebook in
-  the ``sphinx/auxiliary`` folder is not automatically included (unlike all the other
+- The quick start guide based on the ``Titanic_getting_started_example.ipynb`` notebook
+  in the ``sphinx/auxiliary`` folder is not automatically included (unlike all the other
   tutorials). For this reason any updates to this example in the README need to be
   reflected in the source notebook and vice-versa.
 
 - ``pypi_description.rst`` is the description of the package on PyPI (``readme`` in
   ``pyproject.toml``). It repeats the introduction and the badges of the README; keep
-  both in step. ``uv build`` followed by ``uv run --with twine twine check dist/*``
-  checks that PyPI can render it.
+  both in step. ``uv build`` followed by
+  ``uv run --no-project --with twine twine check dist/*`` checks that PyPI can render
+  it.
 
 
 Package builds
@@ -590,18 +598,18 @@ The workflow depends on the following settings of the GitHub repository:
   ``[3-9].[0-9]*rc[0-9]*`` (no branches). Required reviewers are recommended: then a
   reviewer must approve the ``publish`` job of every release, which also guards
   against unreviewed changes of the shared workflow in *pytools*.
-- **Branch rulesets** (settings > Rules): ``>= 2.5.x [all]`` applies to all
-  ``*.*.x`` branches except ``2.0.x`` to ``2.4.x`` and ``1.*.x``, i.e., to ``2.5.x``
-  and later baseline branches, and requires the status check ``ci / ci-passed``, bound
-  to the GitHub Actions app so that no other app can satisfy it. ``< 2.5.x [all]``
-  applies to ``develop``, ``1.*.x`` and ``2.0.x`` to ``2.4.x``, which still build with Azure Pipelines, and requires the Azure check
-  ``BCG-Gamma.sklearndf`` instead; it can be removed once those branches get no new
-  builds. Apart from the required check, both have the same rules: changes only by
-  squash-merged pull requests with all review threads resolved, and no deletion. The
-  ``*.*.x [admin exceptions]`` ruleset applies to all ``*.*.x`` branches and adds an
-  approving review, no force-pushes and a linear history; repository admins are
-  exempt from it. The ``github-pages`` ruleset lets ``deploy-docs`` push, as it only forbids deletion and
-  force-pushes.
+- **Branch rulesets** (settings > Rules): ``>= 2.5.x [all]`` applies to all ``*.*.x``
+  branches except ``2.0.x`` to ``2.4.x`` and ``1.*.x``, i.e., to ``2.5.x`` and later
+  baseline branches, and requires the status check ``ci / ci-passed``, bound to the
+  GitHub Actions app so that no other app can satisfy it. ``< 2.5.x [all]`` applies to
+  ``develop``, ``1.*.x`` and ``2.0.x`` to ``2.4.x``, which still build with Azure
+  Pipelines, and requires the Azure check ``BCG-Gamma.sklearndf`` instead; it can be
+  removed once those branches get no new builds. Apart from the required check, both
+  have the same rules: changes only by squash-merged pull requests with all review
+  threads resolved, and no deletion. The ``*.*.x [admin exceptions]`` ruleset applies to
+  all ``*.*.x`` branches and adds an approving review, no force-pushes and a linear
+  history; repository admins are exempt from it. The ``github-pages`` ruleset lets
+  ``deploy-docs`` push, as it only forbids deletion and force-pushes.
 - **Tag ruleset** ``release tags 2.5+ [admins only]``: only admins can create, move or
   delete tags ``2.5*`` to ``2.9*`` and ``3*`` to ``9*``, i.e., the release tags from
   *sklearndf* 2.5 on (see the release process below). Older tags are not covered,
@@ -639,7 +647,8 @@ The release process has the following key steps:
       git push origin <version>
 
   Push only the tag; do not create a GitHub release in the web UI, because the
-  workflow creates it, with generated release notes. This triggers the CI/CD workflow, which
+  workflow creates it, with generated release notes. This triggers the CI/CD workflow,
+  which
 
   * checks that the tag equals the version in ``pyproject.toml`` and
     ``src/sklearndf/__init__.py``, and that the tagged commit is on the baseline branch
@@ -648,7 +657,7 @@ The release process has the following key steps:
   * uploads the wheel and the sdist to PyPI using ``uv publish``
   * creates a release on GitHub for the new version, with the wheel and sdist
     attached; please check the `documentation
-    <https://docs.github.com/en/free-pro-team@latest/github/administering-a-repository/releasing-projects-on-github>`__
+    <https://docs.github.com/en/repositories/releasing-projects-on-github>`__
     for details. The release title and description can be edited afterwards
   * publishes the documentation to GitHub Pages
 

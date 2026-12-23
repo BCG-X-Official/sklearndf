@@ -33,7 +33,7 @@ with *sklearndf*.
 For additional tutorials and the API reference,
 see the `sklearndf documentation <https://bcg-x-official.github.io/sklearndf/>`__.
 Changes and additions to new versions are summarized in the
-`release notes <https://bcg-x-official.github.io/sklearndf/release_notes.html>`__.
+`release notes <https://bcg-x-official.github.io/sklearndf/_generated/release_notes.html>`__.
 
 
 Installation

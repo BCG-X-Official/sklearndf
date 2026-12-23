@@ -40,9 +40,8 @@ workflow and the shared Sphinx build of *gamma-pytools*.
   removes: the modules no longer validate their ``__all__`` declarations when they are
   imported, and the exported objects no longer have a ``__publicmodule__`` attribute.
   A unit test now validates the ``__all__`` declarations of all modules. Forward
-  references in annotations are no longer resolved at import time, so on Python
-  |nbsp| 3.12 and 3.13, :func:`inspect.signature` may show string annotations for
-  classes declared in modules with ``from __future__ import annotations``, such as
+  references in annotations are no longer resolved at import time, so
+  :func:`inspect.signature` may show string annotations for classes declared in modules with ``from __future__ import annotations``, such as
   :class:`.MetaEstimatorWrapperDF` and :class:`.ClusterWrapperDF`; use
   :func:`typing.get_type_hints` instead, which resolves annotations on demand
 - API: all *sklearndf* modules can now be imported with every supported
@@ -162,8 +161,10 @@ workflow and the shared Sphinx build of *gamma-pytools*.
   instead of the docstring of the mock-up
 - DOC: the tutorial notebook and the quickstart example in the README run with current
   versions of *scikit-learn* and *pandas* again
-  (``OneHotEncoder(sparse_output=False)`` instead of ``sparse=False``), and the
-  tutorial notebook is committed with current outputs
+  (``OneHotEncoder(sparse_output=False)`` instead of ``sparse=False``, the default
+  ``missing_values`` of ``SimpleImputer``, and
+  ``fetch_openml(..., parser="liac-arff")`` for *pandas* |nbsp| 3), and the tutorial
+  notebook is committed with current outputs
 - DOC: the README and the PyPI description describe the installation with
   `uv <https://docs.astral.sh/uv/>`__ or pip, without conda, and show the status of
   the GitHub Actions workflow instead of the Azure Pipelines badges
