@@ -27,6 +27,7 @@ from sklearndf.wrapper import (
     LearnerWrapperDF,
     RegressorWrapperDF,
 )
+from sklearndf.wrapper._missing import _make_missing_estimator
 
 
 class _NativeRegressor(RegressorMixin, BaseEstimator):  # type: ignore[misc]
@@ -182,3 +183,51 @@ def test_wrapper_class_creation() -> None:
     pd.testing.assert_series_equal(
         regressor.predict(x), pd.Series([2.0, 2.0, 2.0], name="y")
     )
+
+
+def test_class_docstring() -> None:
+    """
+    Test that wrapper classes adopt the first paragraph of the native docstring.
+
+    ``:doc:`` roles refer to documents of the native package, which the documentation
+    of sklearndf cannot link to, so they are rendered as literals or by their titles;
+    references to footnotes are removed, as the footnotes are not adopted.
+    Wrappers of mock-ups for missing estimators keep their own docstrings.
+    """
+
+    class _NativeWithDocRoles(_NativeRegressor):
+        """
+        A regressor [1]_, see :doc:`/python/estimators` and :doc:`the guide <guide>`.
+
+        More details.
+        """
+
+    class _NativeWithDocRolesDF(
+        RegressorWrapperDF[_NativeWithDocRoles], native=_NativeWithDocRoles
+    ):
+        """
+        DF wrapper of :class:`_NativeWithDocRoles`.
+        """
+
+    doc = _NativeWithDocRolesDF.__doc__
+    assert doc is not None
+    assert doc.startswith(
+        "A regressor, see ``/python/estimators`` and the guide.\n\n"
+    ), doc
+    assert ":doc:" not in doc
+    assert "More details" not in doc
+
+    _Missing = _make_missing_estimator(  # noqa: N806 (a class)
+        "_Missing",
+        RegressorMixin,
+        module=__name__,
+        import_error=ImportError("no module named 'missing'"),
+    )
+
+    class _MissingDF(RegressorWrapperDF[_Missing], native=_Missing):  # type: ignore[valid-type]
+        """
+        DataFrame wrapper of ``missing.Missing``.
+        """
+
+    assert _MissingDF.__doc__ is not None
+    assert _MissingDF.__doc__.strip() == "DataFrame wrapper of ``missing.Missing``."

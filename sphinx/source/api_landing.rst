@@ -9,16 +9,16 @@ For all methods expecting an `X` argument for a feature matrix and potentially a
 :class:`~pandas.DataFrame` for `X` and a pandas :class:`~pandas.Series` for a
 1‑dimensional `y`, or a pandas :class:`~pandas.DataFrame` for `y` when fitting to
 multiple targets or outputs.
-This includes methods such as :meth:`~EstimatorDF.fit`,
-:meth:`~TransformerDF.transform`, and :meth:`~LearnerDF.predict`.
+This includes methods such as :meth:`~sklearndf.EstimatorDF.fit`,
+:meth:`~sklearndf.TransformerDF.transform`, and :meth:`~sklearndf.LearnerDF.predict`.
 
 All estimators enhanced by `sklearndf` also implement an additional attribute
-:attr:`~EstimatorDF.feature_names_in_`, keeping track of the column names of the data
+:attr:`~sklearndf.EstimatorDF.feature_names_in_`, keeping track of the column names of the data
 frame used to fit the estimator.
 
 `sklearndf` transformers also implement attributes
-:attr:`~TransformerDF.feature_names_out_` and
-:attr:`~TransformerDF.feature_names_original_`, keeping track of the feature names of
+:attr:`~sklearndf.TransformerDF.feature_names_out_` and
+:attr:`~sklearndf.TransformerDF.feature_names_original_`, keeping track of the feature names of
 the transformed outputs as well as mapping output features back to the input features.
 This enables tracing features back to the original inputs even across complex
 pipelines (see also :class:`.PipelineDF`).
@@ -37,19 +37,19 @@ original `scikit-learn` implementation):
 
 - all `sklearndf` transformers are subclasses of :class:`.TransformerDF`, which in turn
   provides the API for all common transformer methods, e.g.,
-  :meth:`~TransformerDF.transform`
+  :meth:`~sklearndf.TransformerDF.transform`
 
 - all `sklearndf` clusterers are subclasses of :class:`.ClusterDF`, which
   in turn provides the API for all common clustering methods, e.g.,
-  :meth:`~ClusterDF.fit_predict`
+  :meth:`~sklearndf.ClusterDF.fit_predict`
 
 - all `sklearndf` regressors are subclasses of :class:`.RegressorDF`, which
   in turn provides the API for all common regressor methods, e.g.,
-  :meth:`~LearnerDF.predict`
+  :meth:`~sklearndf.LearnerDF.predict`
 
 - all `sklearndf` classifiers are subclasses of :class:`.ClassifierDF`, which
   in turn provides the API for all common classifier methods, e.g.,
-  :meth:`~ClassifierDF.predict_proba`
+  :meth:`~sklearndf.ClassifierDF.predict_proba`
 
 - all `sklearndf` regressors and classifiers are subclasses of
   :class:`.SupervisedLearnerDF`

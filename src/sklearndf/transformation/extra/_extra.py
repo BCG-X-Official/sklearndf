@@ -66,7 +66,7 @@ except ImportError as import_error:
 
 class BorutaDF(_BorutaPyWrapperDF, native=BorutaPy):
     """
-    DataFrame wrapper of :class:`~boruta.BorutaPy`.
+    DataFrame wrapper of ``boruta.BorutaPy``.
     """
 
 
@@ -84,29 +84,29 @@ class BoostAGrootaDF(_ARFSMetaEstimatorWrapperDF[BoostAGroota], native=BoostAGro
     @property
     def estimator(self) -> BaseEstimator:
         """
-        Alias for the native estimator's :attr:`.est` attribute.
+        Alias for the native estimator's ``est`` attribute.
 
         Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
 
-        :return: the value of the native estimator's :attr:`.est` attribute
+        :return: the value of the native estimator's ``est`` attribute
         """
         return self.native_estimator.est
 
     @estimator.setter
     def estimator(self, est: BaseEstimator) -> None:
         """
-        Set the native estimator's :attr:`.est` attribute.
+        Set the native estimator's ``est`` attribute.
 
         Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
 
-        :param est: the new value for the native estimator's :attr:`.est` attribute
+        :param est: the new value for the native estimator's ``est`` attribute
         """
         self.native_estimator.est = est
 
     @estimator.deleter
     def estimator(self) -> None:
         """
-        Delete the native estimator's :attr:`.est` attribute.
+        Delete the native estimator's ``est`` attribute.
 
         Conforms with the :class:`~sklearn.base.MetaEstimatorMixin` interface.
         """

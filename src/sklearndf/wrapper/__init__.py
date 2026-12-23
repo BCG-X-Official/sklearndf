@@ -23,8 +23,8 @@ In most cases, creating a DF classifier or regressor class is as simple as
 
 
 Any class implementing the `scikit-learn` estimator protocol (and subclassing
-:class:`.BaseEstimator`) can be used to create a DF wrapper by declaring a wrapper
-class as follows:
+:class:`~sklearn.base.BaseEstimator`) can be used to create a DF wrapper by declaring a
+wrapper class as follows:
 
 .. code-block::
 

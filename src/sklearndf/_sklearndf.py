@@ -164,7 +164,8 @@ class EstimatorDF(
         """
         Set the parameters of this estimator.
 
-        Valid parameter keys can be obtained by calling :meth:`.get_params`.
+        Valid parameter keys can be obtained by calling
+        :meth:`~sklearndf.EstimatorDF.get_params`.
 
         :param params: the estimator parameters to set
         :return: ``self``
@@ -344,6 +345,8 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
             resulting score as the weighted mean of the scores for the individual
             predictions
         :return: the score
+        :raises ValueError: arg ``y`` is ``None``
+        :raises TypeError: arg ``sample_weight`` is neither ``None`` nor a series
         """
 
     @property

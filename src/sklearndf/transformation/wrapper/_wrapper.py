@@ -67,7 +67,7 @@ class NumpyTransformerWrapperDF[T_Transformer: TransformerMixin](
 
     Converts data frames to numpy arrays before handing off to the native transformer.
 
-    Implementations must define :meth:`_get_features_original`.
+    Implementations must define method ``_get_features_original``.
     """
 
     # noinspection PyPep8Naming
@@ -147,7 +147,7 @@ class ColumnSubsetTransformerWrapperDF[T_Transformer: TransformerMixin](
 
     The transformers do not change column names, but may remove one or more columns.
 
-    Implementations must define :meth:`_get_features_out`.
+    Implementations must define method ``_get_features_out``.
     """
 
     @abstractmethod
@@ -223,9 +223,9 @@ class NComponentsDimensionalityReductionWrapperDF[T_Transformer: TransformerMixi
     """
     Base class of DF wrappers for dimensionality-reducing transformers.
 
-    The transformers support the :attr:`n_components` attribute.
+    The transformers support the ``n_components`` attribute.
 
-    Subclasses must implement :meth:`_get_features_original`.
+    Subclasses must implement method ``_get_features_original``.
     """
 
     _ATTR_N_COMPONENTS = "n_components"
@@ -252,8 +252,8 @@ class PCAWrapperDF(NComponentsDimensionalityReductionWrapperDF[PCA]):
     """
     DF wrapper for :class:`sklearn.decomposition.PCA`.
 
-    Uses attribute :attr:`~sklearn.decomposition.PCA.n_components_` to get the number
-    of components, which may be determined by the estimator during fitting.
+    Uses attribute ``n_components_`` of :class:`~sklearn.decomposition.PCA` to get the
+    number of components, which may be determined by the estimator during fitting.
     """
 
     @property
