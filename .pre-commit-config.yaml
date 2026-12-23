@@ -36,4 +36,4 @@ repos:
           - gamma-pytools>=3.1rc0,<4
           - pytest
           - packaging
-          - sphinx>=9.1
+          - sphinx>=9.1,<10

@@ -1679,16 +1679,20 @@ def _update_class_docstring[T_NativeEstimator: BaseEstimator](
     )
 
 
-# a :doc: role, e.g. :doc:`/python/sklearn_estimator` or :doc:`title <target>`
-_RE_DOC_ROLE = re.compile(r":doc:`(?P<content>[^`]*)`")
+# a :doc: role, e.g. :doc:`/python/sklearn_estimator` or :doc:`title <target>`,
+# including a domain or intersphinx prefix, e.g. :std:doc:`...` or
+# :external+xgboost:doc:`...`
+_RE_DOC_ROLE = re.compile(r"(?::[\w+.-]+)*:doc:`(?P<content>[^`]*)`")
 
 # the content of a :doc: role with an explicit title
 _RE_DOC_ROLE_TITLE = re.compile(r"(?P<title>.*?)\s*<(?P<target>[^<>]*)>")
 
 
 # a reference to a footnote or citation, e.g., [1]_ or [Smith2004]_, with the
-# preceding whitespace
-_RE_FOOTNOTE_REFERENCE = re.compile(r"\s*\[[^\]\s]+\]_")
+# preceding whitespace; not directly after a word or a closing bracket, nor
+# directly before a word character, so that indexing expressions in literals or
+# math, e.g., ``x[i]_``, are kept
+_RE_FOOTNOTE_REFERENCE = re.compile(r"\s*(?<![\w\]])\[[^\]\s]+\]_(?!\w)")
 
 
 def _adopt_tag_line(line: str) -> str:
