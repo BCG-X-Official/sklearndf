@@ -8,12 +8,26 @@ Release Notes
    :trim:
 
 *sklearndf* 2.5
-----------------
+---------------
 
-*sklearndf* |nbsp| 2.5 adds support for Python |nbsp| 3.14 and *pandas* |nbsp| 3,
-and drops support for Python |nbsp| 3.11 and earlier, and for *gamma-pytools* |nbsp| 3.0
-and earlier. It is built and tested with `uv <https://docs.astral.sh/uv/>`__, and is
-no longer released as a conda package.
+*sklearndf* |nbsp| 2.5 requires Python |nbsp| 3.12 or later and *gamma-pytools*
+|nbsp| 3.1 or later, and drops support for Python |nbsp| 3.11 and earlier and for
+*gamma-pytools* |nbsp| 3.0 and earlier. It adds support for Python |nbsp| 3.14 and
+*pandas* |nbsp| 3, and supports *scikit-learn* |nbsp| 1.3 to 1.7. It uses the type
+system of current Python versions: generic classes and functions are declared with
+type parameter lists (PEP |nbsp| 695), and type aliases with the ``type`` statement.
+
+Some API changes break existing code: the DF wrappers of meta-estimators now retain
+the DF estimators passed to them, :class:`.ARFSWrapperDF` is split into two base
+classes, *sklearndf* raises exceptions instead of failing ``assert`` statements, and
+the module-level type variables are removed. Several bugs found on the way are fixed,
+among them in :meth:`.TransformerNPDF.transform`, :class:`.ClusterPipelineDF` and
+in cloning meta-estimators. The documentation builds without any warnings, so that
+every cross-reference resolves.
+
+*sklearndf* is now released on PyPI only, no longer as a conda package, and is built
+with `uv <https://docs.astral.sh/uv/>`__ and GitHub Actions, using the reusable
+workflow and the shared Sphinx build of *gamma-pytools*.
 
 2.5.0
 ~~~~~
@@ -22,45 +36,12 @@ no longer released as a conda package.
 - API: drop support for Python |nbsp| 3.11 and earlier, and for *gamma-pytools* |nbsp| 3.0
   and earlier; *sklearndf* now requires Python |nbsp| 3.12 or later and
   *gamma-pytools* |nbsp| 3.1 or later
-- BUILD: require the first releases of the run dependencies that support Python
-  |nbsp| 3.12: *numpy* |nbsp| 1.26, *pandas* |nbsp| 2.1.1, *scipy* |nbsp| 1.11.2,
-  *scikit-learn* |nbsp| 1.3.1 and *packaging* |nbsp| 23.2; *scikit-learn* |nbsp| 1.8
-  is not supported yet
-- BUILD: replace flit, tox, conda, ``environment.yml`` and the ``make.py`` build script
-  with `uv <https://docs.astral.sh/uv/>`__: the package metadata moves to the
-  ``[project]`` table of ``pyproject.toml`` (PEP |nbsp| 621) and the build backend is
-  ``uv_build``. Set up the development environment with ``uv sync``, run the tests with
-  ``uv run pytest`` and build with ``uv build``. The ``testing`` and ``docs`` extras
-  are replaced by the dependency groups ``test``, ``docs``, ``notebooks`` and ``dev``,
-  so ``pip install sklearndf[testing]`` no longer installs the test dependencies. The
-  tests run with the lowest and the highest dependency versions that
-  ``pyproject.toml`` allows, using ``uv``'s ``lowest-direct`` and ``highest``
-  resolutions, instead of the ``[build.matrix.min|max]`` tables, which are removed
-- BUILD: *sklearndf* is no longer released as a conda package, only on PyPI
-- BUILD: add ``scripts/check_version.py`` and a unit test, which verify that
-  ``__version__`` in ``src/sklearndf/__init__.py`` matches the version in
-  ``pyproject.toml``, the built distributions and the name of the release tag
-- BUILD: build the documentation with the shared Sphinx configuration of
-  *gamma-pytools* |nbsp| 3.1
-- BUILD: move the CI/CD from Azure Pipelines to GitHub Actions; releases are made by
-  tags. The workflow calls the reusable workflow of *gamma-pytools*, which *sklearndf*
-  shares with *pytools* and *facet*; it also publishes releases (to PyPI, as GitHub
-  releases and to GitHub Pages). Releases are made by pushing a tag named after the
-  version (e.g., ``2.5.0``) on the ``2.5.x`` branch; only repository admins can create
-  such tags. This replaces the ``dev/<version>`` and ``release/<version>`` branches, the
-  merge into ``release/<version>`` and the back-merge; see the contribution guide
-- BUILD: the documentation of the current release can be re-deployed to GitHub Pages
-  by a manual run of the CI workflow with the option ``redeploy-docs``, after fixes
-  that leave the package unchanged (e.g., to the documentation pages); the workflow
-  refuses if the package sources or metadata changed since the release tag, so that
-  the documentation always matches the released package
 - API: *sklearndf* no longer uses ``AllTracker``, which *gamma-pytools* |nbsp| 3.1
   removes: the modules no longer validate their ``__all__`` declarations when they are
   imported, and the exported objects no longer have a ``__publicmodule__`` attribute.
   A unit test now validates the ``__all__`` declarations of all modules. Forward
-  references in annotations are no longer resolved at import time, so on Python
-  |nbsp| 3.12 and 3.13, :func:`inspect.signature` may show string annotations for
-  classes declared in modules with ``from __future__ import annotations``, such as
+  references in annotations are no longer resolved at import time, so
+  :func:`inspect.signature` may show string annotations for classes declared in modules with ``from __future__ import annotations``, such as
   :class:`.MetaEstimatorWrapperDF` and :class:`.ClusterWrapperDF`; use
   :func:`typing.get_type_hints` instead, which resolves annotations on demand
 - API: all *sklearndf* modules can now be imported with every supported
@@ -75,9 +56,10 @@ no longer released as a conda package.
   estimators passed as delegate estimators, instead of replacing them with their
   native counterparts, and return them through their ``estimator``,
   ``base_estimator`` and ``estimators`` properties; the lists of estimators may mix
-  DF and native estimators; the native meta-estimator is still initialized with the
-  native counterparts, and the warning previously issued when DF estimators were
-  replaced is therefore no longer issued
+  DF and native estimators. The native meta-estimator is still initialized with the
+  native counterparts, which :meth:`~.EstimatorDF.get_params` also returns, and the
+  warning previously issued when DF estimators were replaced is therefore no longer
+  issued
 - API: :class:`.ARFSWrapperDF` is no longer a meta-estimator; it is now the base class
   for *arfs* feature selectors without a delegate estimator, such as
   :class:`.GrootCVDF`; new class :class:`.ARFSMetaEstimatorWrapperDF` is the base class
@@ -86,24 +68,11 @@ no longer released as a conda package.
 - API: *sklearndf* raises exceptions instead of failing ``assert`` statements, so the
   checks also apply when Python runs with optimizations enabled (``-O``):
   :attr:`.SupervisedLearnerDF.output_names_` raises a :class:`RuntimeError` if the
-  learner was created with :meth:`~.EstimatorWrapperDF.from_fitted` without output names;
-  all other former ``assert`` statements are internal consistency checks, which the
-  public API already guards against, and which now raise exceptions instead
+  learner was created with :meth:`~.EstimatorWrapperDF.from_fitted` without output
+  names; all other former ``assert`` statements are internal consistency checks, which
+  the public API already guards against, and which now raise exceptions instead
 - API: :class:`.MultiOutputClassifierDF` raises a :class:`TypeError` instead of a
   :class:`ValueError` if the native classifier does not return a list of predictions
-- API: methods returning an instance of the class they are called on, such as
-  :meth:`~.EstimatorDF.set_params`, :meth:`~.EstimatorDF.clone` and
-  :meth:`~.EstimatorWrapperDF.from_fitted`, are annotated with :data:`~typing.Self` instead of
-  a type variable; the ``sample_weight`` parameter of
-  :meth:`.SupervisedLearnerPipelineDF.score` is annotated as an optional series
-- BUILD: replace *black*, *isort*, *flake8* and *pyupgrade* with
-  `ruff <https://docs.astral.sh/ruff/>`__ for linting, import sorting and formatting,
-  with all rules enabled, and update the pre-commit hooks to those of
-  *gamma-pytools* |nbsp| 3.1; run them with ``pre-commit run --all-files``. All
-  violations are resolved; the stub docstrings of the DF wrapper classes now have one
-  uniform form, which does not change the generated documentation. Sequences that are
-  combined element by element are now required to have equal lengths
-  (``zip(..., strict=True)``)
 - API: generic classes and functions are declared with type parameter lists
   (PEP |nbsp| 695), e.g.,
   ``class RegressorWrapperDF[T_NativeRegressor: RegressorMixin](...)``, and type
@@ -114,15 +83,38 @@ no longer released as a conda package.
   infer the variance of the type parameters, instead of treating them as invariant.
   The metaclass :class:`.EstimatorWrapperDFMeta` remains generic; classes without type
   parameters of their own, such as :class:`.RidgeDF`, still have an empty
-  ``__type_params__``. :meth:`.EstimatorDF.fit` is now annotated to return
-  :data:`~typing.Self`, like its implementations. The type alias ``BaseLearner``,
-  which annotates the ``estimator`` and ``estimators`` properties of
-  :class:`.MetaEstimatorWrapperDF`, is now declared with the ``type`` statement and
-  exported from :mod:`sklearndf.wrapper`. With ``from __future__ import annotations``,
+  ``__type_params__``. With ``from __future__ import annotations``,
   :func:`typing.get_type_hints` resolves annotations that use type parameters of a
   class, such as those of :attr:`.EstimatorWrapperDF.native_estimator` and
   :meth:`.EstimatorWrapperDF.from_fitted`, only if the class's ``__type_params__`` are
   passed in the local namespace; the Sphinx extensions of *gamma-pytools* do this
+- API: the type alias ``BaseLearner``, which annotates the ``estimator`` and
+  ``estimators`` properties of :class:`.MetaEstimatorWrapperDF`, is now declared with
+  the ``type`` statement and exported from :mod:`sklearndf.wrapper`
+- API: methods returning an instance of the class they are called on, such as
+  :meth:`~.EstimatorDF.fit`, :meth:`~.EstimatorDF.set_params`,
+  :meth:`~.EstimatorDF.clone` and :meth:`~.EstimatorWrapperDF.from_fitted`, are
+  annotated with :data:`~typing.Self` instead of a type variable
+- API: widen the annotations of arguments that already accepted more types:
+  :meth:`.SupervisedLearnerDF.score` and its implementations accept a data frame as
+  arg ``y``, as documented, and :meth:`.TransformerWrapperDF.fit_transform` accepts a
+  data frame as arg ``y``, as :meth:`.TransformerDF.fit_transform` does; the numpy
+  adapters such as :class:`.RegressorNPDF` accept numpy arrays, sparse matrices,
+  series and data frames as arg ``X`` of all their methods, and
+  :meth:`.SupervisedLearnerNPDF.score` accepts a data frame as arg ``y``; the
+  ``sample_weight`` parameter of :meth:`.SupervisedLearnerPipelineDF.score` is
+  annotated as an optional series. No behaviour changes
+- API: :meth:`.LearnerPipelineDF.preprocess` accepts a series as arg ``X``, as the
+  other methods of the pipeline do, and returns it unchanged if the pipeline has no
+  preprocessing step; for a data frame, it still returns a data frame
+- FIX: :meth:`.TransformerNPDF.transform` called the ``predict`` method of its
+  delegate transformer instead of ``transform``, and failed with an
+  :class:`AttributeError`
+- FIX: the ``labels_`` property of a fitted :class:`.ClusterPipelineDF` failed with a
+  :class:`TypeError`, as the pipeline declared the method that provides the labels as
+  a property
+- FIX: the output feature names of a :class:`.FeatureUnionDF` whose transformers are
+  all dropped failed with a :class:`TypeError`; they are now an empty index
 - FIX: :meth:`~.EstimatorDF.set_params` of meta-estimators such as
   :class:`.VotingRegressorDF` and :class:`.MultiOutputRegressorDF` now updates the DF
   delegate estimators returned by the ``estimator``, ``base_estimator`` and
@@ -132,20 +124,18 @@ no longer released as a conda package.
 - FIX: meta-estimators with a list of delegate estimators, such as
   :class:`.VotingRegressorDF` and :class:`.VotingClassifierDF`, can be cloned with
   :meth:`~.EstimatorDF.clone` and :func:`sklearn.base.clone`; their constructor no
-  longer replaces a list of native estimators with a copy, which made cloning fail
-- BUILD: imports that are only used in annotations are declared in
-  ``if TYPE_CHECKING:`` blocks (ruff rules ``TC001`` to ``TC003``). All modules follow
-  the convention of the type-checking import hook of *gamma-pytools* |nbsp| 3.1, which
-  the documentation build installs to resolve these annotations: ``TYPE_CHECKING`` is
-  only imported as ``from typing import TYPE_CHECKING``, and only used as
-  ``if TYPE_CHECKING:``. A unit test imports all modules with the hook installed, and
-  resolves the annotations of all functions and methods; another one checks that the
-  bounds and constraints of all type parameters and the values of all type aliases
-  resolve without the hook. A few annotations of non-public helpers, e.g.
-  ``_get_features_out`` of the *boruta* and *arfs* wrappers and
-  ``_make_learner_np_df`` of the stacking wrappers, resolve with
-  :func:`typing.get_type_hints` only when the type-checking import hook of
-  *gamma-pytools* is installed, as for the documentation build
+  longer replaces a list of native estimators with a copy, which made cloning fail.
+  As cloning uses :meth:`~.EstimatorDF.get_params`, the delegate estimators of the
+  clone are the native counterparts of the original's DF delegate estimators
+- FIX: DF estimators no longer pass the ``copy`` argument to
+  :meth:`pandas.DataFrame.reindex` when they align the columns of their input with
+  the features they were fitted with, which issued a deprecation warning with
+  *pandas* |nbsp| 3 whenever the column index of the input was not the identical
+  index object, i.e., on almost every call of ``predict`` or ``transform``; an input
+  whose columns are already in the expected order is passed on without reindexing
+  and without a copy
+- FIX: :class:`.IsotonicRegressionDF` can be fitted on a single sparse column, which
+  failed with an :class:`AttributeError`
 - FIX: :func:`typing.get_type_hints` no longer fails with a :class:`NameError` for the
   ``__init__`` method of DF classes whose native class has no ``__init__`` of its own,
   such as :class:`.LabelEncoderDF`
@@ -156,18 +146,6 @@ no longer released as a conda package.
   more than one, now lists the possible attributes ``base_estimator``, ``estimator``
   and ``estimators`` in a fixed order, instead of an order that changed from one
   Python process to the next
-- BUILD: the documentation builds without warnings in the nitpicky mode of the shared
-  Sphinx configuration of *gamma-pytools* |nbsp| 3.1, so that every cross-reference
-  must resolve: references to removed APIs and to packages without Sphinx
-  documentation, e.g., *boruta*, are written as literals, wrong paths are corrected,
-  and the intersphinx mapping links to the documentation of *scikit-learn*
-  |nbsp| 1.7, the newest supported release, and of *arfs*. New unit tests build the
-  docstrings of all public modules offline in nitpicky mode (``test_doc_links.py``),
-  and check that every exception raised explicitly by a public function or method is
-  documented with a ``:raises:`` field (``test_doc_raises.py``); both skip members
-  defined outside *sklearndf*, e.g., those that the DF classes inherit from
-  *scikit-learn*, and the DF wrapper classes of native estimators remain exempt from
-  the parameter validation of ``test_docs.py``
 - DOC: document the exceptions raised by the constructors of the learner pipelines,
   by :meth:`.SupervisedLearnerDF.score`, by indexing a pipeline with a slice
   (``__getitem__`` of :class:`.PipelineWrapperDF`) and by the ``estimator`` and
@@ -181,9 +159,66 @@ no longer released as a conda package.
   *scikit-learn* |nbsp| 1.3); the DF wrappers of mock-ups for estimators that cannot
   be imported keep their own docstrings, which name the missing native estimator,
   instead of the docstring of the mock-up
-- DOC: the tutorial notebook runs with current versions of *scikit-learn* again
-  (``OneHotEncoder(sparse_output=False)`` instead of ``sparse=False``, and default
-  missing values for the ``SimpleImputer``), and is committed with current outputs
+- DOC: the tutorial notebook and the quickstart example in the README run with current
+  versions of *scikit-learn* and *pandas* again
+  (``OneHotEncoder(sparse_output=False)`` instead of ``sparse=False``, the default
+  ``missing_values`` of ``SimpleImputer``, and
+  ``fetch_openml(..., parser="liac-arff")`` for *pandas* |nbsp| 3), and the tutorial
+  notebook is committed with current outputs
+- DOC: the README and the PyPI description describe the installation with
+  `uv <https://docs.astral.sh/uv/>`__ or pip, without conda, and show the status of
+  the GitHub Actions workflow instead of the Azure Pipelines badges
+- BUILD: require the first releases of the run dependencies that support Python
+  |nbsp| 3.12: *numpy* |nbsp| 1.26, *pandas* |nbsp| 2.1.1, *scipy* |nbsp| 1.11.2,
+  *scikit-learn* |nbsp| 1.3.1 and *packaging* |nbsp| 23.2; *scikit-learn* |nbsp| 1.8
+  is not supported yet
+- BUILD: *sklearndf* is no longer released as a conda package, only on PyPI. Replace
+  flit, tox, conda, ``environment.yml`` and the ``make.py`` build script with
+  `uv <https://docs.astral.sh/uv/>`__: the package metadata moves to the
+  ``[project]`` table of ``pyproject.toml`` (PEP |nbsp| 621) and the build backend is
+  ``uv_build``. Set up the development environment with ``uv sync``, run the tests with
+  ``uv run pytest`` and build with ``uv build``. The ``testing`` and ``docs`` extras
+  are replaced by the dependency groups ``test``, ``docs``, ``notebooks`` and ``dev``,
+  so ``pip install sklearndf[testing]`` no longer installs the test dependencies. The
+  tests run with the lowest and the highest dependency versions that
+  ``pyproject.toml`` allows, using ``uv``'s ``lowest-direct`` and ``highest``
+  resolutions, instead of the ``[build.matrix.min|max]`` tables, which are removed
+- BUILD: add ``scripts/check_version.py`` and a unit test, which verify that
+  ``__version__`` in ``src/sklearndf/__init__.py`` matches the version in
+  ``pyproject.toml``, the built distributions and the name of the release tag
+- BUILD: move the CI/CD from Azure Pipelines to GitHub Actions. The workflow calls the
+  reusable workflow of *gamma-pytools*, which *sklearndf* shares with *pytools* and
+  *facet*, and also publishes releases (to PyPI, as GitHub releases and to GitHub
+  Pages). Releases are made by pushing a tag named after the version (e.g.,
+  ``2.5.0``) on the ``2.5.x`` branch; only repository admins can create such tags.
+  This replaces the ``dev/<version>`` and ``release/<version>`` branches, the merge
+  into ``release/<version>`` and the back-merge; see the contribution guide
+- BUILD: the documentation of the current release can be re-deployed to GitHub Pages
+  by a manual run of the CI workflow with the option ``redeploy-docs``, after fixes
+  that leave the package unchanged (e.g., to the documentation pages); the workflow
+  refuses if the package sources or metadata changed since the release tag, so that
+  the documentation always matches the released package
+- BUILD: replace *black*, *isort*, *flake8* and *pyupgrade* with
+  `ruff <https://docs.astral.sh/ruff/>`__ for linting, import sorting and formatting,
+  with all rules enabled, and update the pre-commit hooks to those of
+  *gamma-pytools* |nbsp| 3.1; run them with ``pre-commit run --all-files``. All
+  violations are resolved; the stub docstrings of the DF wrapper classes now have one
+  uniform form, which does not change the generated documentation. Sequences that are
+  combined element by element are now required to have equal lengths
+  (``zip(..., strict=True)``)
+- BUILD: imports that are only used in annotations are declared in
+  ``if TYPE_CHECKING:`` blocks (ruff rules ``TC001`` to ``TC003``). All modules follow
+  the convention of the type-checking import hook of *gamma-pytools* |nbsp| 3.1, which
+  the documentation build installs to resolve these annotations: ``TYPE_CHECKING`` is
+  only imported as ``from typing import TYPE_CHECKING``, and only used as
+  ``if TYPE_CHECKING:``. A unit test imports all modules with the hook installed, and
+  resolves the annotations of all functions and methods; another one checks that the
+  bounds and constraints of all type parameters and the values of all type aliases
+  resolve without the hook. A few annotations of non-public helpers, e.g.
+  ``_get_features_out`` of the *boruta* and *arfs* wrappers and
+  ``_make_learner_np_df`` of the stacking wrappers, resolve with
+  :func:`typing.get_type_hints` only when the type-checking import hook of
+  *gamma-pytools* is installed, as for the documentation build
 - BUILD: |mypy| checks *sklearndf* against the real types of its dependencies:
   the mypy pre-commit hook installs *gamma-pytools*, *numpy*, *pandas*, *scipy*,
   *scikit-learn*, *packaging*, |lightgbm|, |xgboost|, *pytest* and *Sphinx*, plus the
@@ -191,37 +226,25 @@ no longer released as a conda package.
   ``pyproject.toml``; only packages without any type information (*scikit-learn*,
   *joblib*, *boruta* and *arfs*) are ignored, instead of also treating *numpy*,
   *pandas*, *scipy*, |lightgbm| and |xgboost| as untyped
-- API: :meth:`.SupervisedLearnerDF.score` and its implementations accept a data
-  frame as arg ``y``, as documented, and :meth:`.TransformerWrapperDF.fit_transform`
-  accepts a data frame as arg ``y``, as :meth:`.TransformerDF.fit_transform` does;
-  the numpy adapters such as :class:`.RegressorNPDF` accept numpy arrays, sparse
-  matrices, series and data frames as arg ``X`` of all their methods, and
-  :meth:`.SupervisedLearnerNPDF.score` accepts a data frame as arg ``y``. All of
-  these widen the annotations of the arguments; no behaviour changes
-- FIX: :meth:`.TransformerNPDF.transform` called the ``predict`` method of its
-  delegate transformer instead of ``transform``, and failed with an
-  :class:`AttributeError`
-- FIX: the ``labels_`` property of a fitted :class:`.ClusterPipelineDF` failed with a
-  :class:`TypeError`, as the pipeline declared the method that provides the labels as
-  a property
-- FIX: the output feature names of a :class:`.FeatureUnionDF` whose transformers are
-  all dropped failed with a :class:`TypeError`; they are now an empty index
-- FIX: DF estimators no longer pass the ``copy`` argument to
-  :meth:`pandas.DataFrame.reindex` when they align the columns of their input with
-  the features they were fitted with, which issued a deprecation warning with
-  *pandas* |nbsp| 3 whenever the column index of the input was not the identical
-  index object, i.e., on almost every call of ``predict`` or ``transform``; an input
-  whose columns are already in the expected order is passed on without reindexing
-  and without a copy
-- FIX: :class:`.IsotonicRegressionDF` can be fitted on a single sparse column, which
-  failed with an :class:`AttributeError`
-- API: :meth:`.LearnerPipelineDF.preprocess` accepts a series as arg ``X``, as the
-  other methods of the pipeline do, and returns it unchanged if the pipeline has no
-  preprocessing step; for a data frame, it still returns a data frame
+- BUILD: build the documentation with the shared Sphinx configuration of
+  *gamma-pytools* |nbsp| 3.1. It builds without warnings in the nitpicky mode of that
+  configuration, so that every cross-reference must resolve: references to removed
+  APIs and to packages without Sphinx documentation, e.g., *boruta*, are written as
+  literals, wrong paths are corrected, and the intersphinx mapping links to the
+  documentation of *scikit-learn* |nbsp| 1.7, the newest supported release, and of
+  *arfs*. New unit tests build the docstrings of all public modules offline in
+  nitpicky mode (``test_doc_links.py``), and check that every exception raised
+  explicitly by a public function or method is documented with a ``:raises:`` field
+  (``test_doc_raises.py``); both skip members defined outside *sklearndf*, e.g.,
+  those that the DF classes inherit from *scikit-learn*, and the DF wrapper classes
+  of native estimators remain exempt from the parameter validation of
+  ``test_docs.py``
+- BUILD: remove the unused ``config`` folder (``test_config.yml`` and
+  ``spelling.dic``)
 
 
-*skelearndf* 2.4
-----------------
+*sklearndf* 2.4
+---------------
 
 *sklearndf* |nbsp| 2.4 adds support for
 `scikit-learn 1.7 <https://scikit-learn.org/1.7>`_, and drops support for
