@@ -234,8 +234,9 @@ workflow and the shared Sphinx build of *gamma-pytools*.
   *arfs*. New unit tests build the docstrings of all public modules offline in
   nitpicky mode (``test_doc_links.py``), and check that every exception raised
   explicitly by a public function or method is documented with a ``:raises:`` field
-  (``test_doc_raises.py``); the members that the DF wrapper classes mirror from the
-  native estimators are exempt from both, as from the parameter validation of
+  (``test_doc_raises.py``); both skip members defined outside *sklearndf*, e.g.,
+  those that the DF classes inherit from *scikit-learn*, and the DF wrapper classes
+  of native estimators remain exempt from the parameter validation of
   ``test_docs.py``
 - BUILD: remove the unused ``config`` folder (``test_config.yml`` and
   ``spelling.dic``)
