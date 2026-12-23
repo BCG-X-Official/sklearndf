@@ -62,6 +62,55 @@ but not
 
   added method foo to class Bar
 
+Prefixes such as ``API:``, ``FIX:``, ``BUILD:``, ``DOC:`` and ``TEST:`` mark the kind
+of change, as in the release notes.
+
+Pull requests into the baseline branch (e.g., ``2.5.x``) are squash-merged, so the
+title and the description of the pull request become the commit message: write the
+description as a self-contained summary of the change, not as a guide to the
+individual commits. All review threads must be resolved before merging (see
+*Repository settings* below). Add an entry to ``RELEASE_NOTES.rst`` for every change
+that users can notice.
+
+
+Coding conventions
+------------------
+
+*sklearndf* requires Python 3.12 or later, and uses its idioms: ``X | Y`` unions,
+built-in generics, type parameter lists (PEP 695) for generic classes and functions,
+e.g., ``class RegressorWrapperDF[T_NativeRegressor: RegressorMixin](...)``, the
+``type`` statement for type aliases, and ``typing.Self`` for methods returning their
+instance. Ruff checks the code with all rules enabled (see ``[tool.ruff]`` in
+``pyproject.toml``), and mypy in strict mode, against the real types of the
+dependencies; both run as pre-commit hooks.
+
+- Every ``# noqa`` and ``# type: ignore`` names the rules or error codes it suppresses,
+  and gives a reason.
+- Each subpackage implements everything in private modules (e.g.,
+  ``_classification.py``), which list all public classes, functions and type aliases
+  they define in ``__all__``; the ``__init__.py`` of the package star-imports them. A
+  unit test validates the ``__all__`` declarations of all modules. Imports of other
+  packages, and of parent packages, are absolute.
+- Imports used only in annotations are declared in ``if TYPE_CHECKING:`` blocks, which
+  the documentation build executes with the import hook of *pytools*. Import the flag
+  only as ``from typing import TYPE_CHECKING`` and use it only as
+  ``if TYPE_CHECKING:``; the hook rejects any other use.
+- Raise exceptions, not ``assert`` statements, in the package; raise a ``TypeError``
+  for arguments of the wrong type; make boolean flags of new functions keyword-only.
+- DF wrapper classes are stubs, e.g.,
+
+  .. code-block:: python
+
+    class RidgeDF(RegressorWrapperDF[Ridge], native=Ridge):
+        """
+        DataFrame wrapper of :class:`~sklearn.linear_model.Ridge`.
+        """
+
+  The metaclass derives the class docstring and the signatures from the native
+  class. A module for the classes that a newer *scikit-learn* version introduced
+  defines them only if the installed version supports them, so that every module
+  imports with every supported version.
+
 
 Documentation
 -------------
@@ -226,6 +275,14 @@ explain usage patterns.
       :return float: output value
       """
 
+- Document every exception that a public function or method raises explicitly with a
+  ``:raises <Exception>:`` field; a unit test checks this (``AssertionError`` and
+  ``NotImplementedError`` are exempt). A method that its superclass documents has the
+  docstring ``"""See superclass."""``, and the superclass documents its exceptions.
+
+- Constructor docstrings contain only the ``:param:`` and ``:raises:`` fields; the
+  summary and the description are in the class docstring.
+
 
 Sphinx Build
 ~~~~~~~~~~~~
@@ -251,6 +308,13 @@ provide it.
 
 By default this will clean any previous build. The generated Sphinx
 documentation for *sklearndf* can then be found at ``sphinx/build/html``.
+
+The build treats every warning as an error, and runs in Sphinx's nitpicky mode: every
+cross-reference in a docstring, in an ``.rst`` page or in the release notes must
+resolve. Write references to removed APIs, and to packages that are not in the
+intersphinx mapping, as literals (````name````). The unit test ``test_doc_links.py``
+builds all docstrings offline in the same mode, so that broken references fail the
+tests early.
 
 Documentation versioning is managed via the release process - see the sections
 `Release process`_ and `Re-deploying the documentation of a release`_ below.
@@ -281,7 +345,7 @@ The ``sphinx/source`` folder contains:
   needed to customize the input and output behavior of the Sphinx documentation build
   (see below for further details)
 
-- a ``tutorials`` directory that contains all the notebooks (and supporting data) used in
+- a ``tutorial`` directory that contains all the notebooks (and supporting data) used in
   the documentation build. Note that as some notebooks take a little while to generate, the
   notebooks are currently committed with cell output. This may change in the future where
   notebooks are run as part of the sphinx build
@@ -303,8 +367,8 @@ The ``sphinx/source`` folder contains:
     ``src/sklearndf/__init__.py``. This file
     is included in the documentation build via the ``custom-module-template.rst``
 
-- ``_static`` contains additional material used in the documentation build, in this
-  case, logos and icons
+- ``_images`` contains additional material used in the documentation build, in this
+  case, logos and figures
 
 
 The two key scripts are ``make.py`` and ``conf.py``. The base configuration for the
@@ -353,7 +417,7 @@ markdown format. The reason for this is the ``README.rst`` is included as the qu
 guide in the documentation build. This helped minimize code duplication. However,
 there are a few key points to be aware of:
 
-- The README has links to figures, logos and icons located in the ``sphinx/source/_static`` folder.
+- The README has links to figures, logos and icons located in the ``sphinx/source/_images`` folder.
   To ensure these links are correct when the documentation is built, they are altered and then the
   contents of the ``README.rst`` is incorporated into the ``getting_started.rst`` which is generated
   during the build and can be found in ``sphinx/source/getting_started``.
@@ -363,7 +427,10 @@ there are a few key points to be aware of:
   tutorials). For this reason any updates to this example in the README need to be
   reflected in the source notebook and vice-versa.
 
-
+- ``pypi_description.rst`` is the description of the package on PyPI (``readme`` in
+  ``pyproject.toml``). It repeats the introduction and the badges of the README; keep
+  both in step. ``uv build`` followed by ``uv run --with twine twine check dist/*``
+  checks that PyPI can render it.
 
 
 Package builds
@@ -526,15 +593,14 @@ The workflow depends on the following settings of the GitHub repository:
 - **Branch rulesets** (settings > Rules): ``>= 2.5.x [all]`` applies to all
   ``*.*.x`` branches except ``2.0.x`` to ``2.4.x`` and ``1.*.x``, i.e., to ``2.5.x``
   and later baseline branches, and requires the status check ``ci / ci-passed``, bound
-  to the GitHub Actions app so that no other app can satisfy it. ``< 2.5.x [all]`` applies to ``develop``, ``1.*.x`` and ``2.0.x``
-  to ``2.4.x``, which still build with Azure Pipelines, and requires the Azure check
+  to the GitHub Actions app so that no other app can satisfy it. ``< 2.5.x [all]``
+  applies to ``develop``, ``1.*.x`` and ``2.0.x`` to ``2.4.x``, which still build with Azure Pipelines, and requires the Azure check
   ``BCG-Gamma.sklearndf`` instead; it can be removed once those branches get no new
   builds. Apart from the required check, both have the same rules: changes only by
   squash-merged pull requests with all review threads resolved, and no deletion. The
   ``*.*.x [admin exceptions]`` ruleset applies to all ``*.*.x`` branches and adds an
   approving review, no force-pushes and a linear history; repository admins are
-  exempt from it. The
-  ``github-pages`` ruleset lets ``deploy-docs`` push, as it only forbids deletion and
+  exempt from it. The ``github-pages`` ruleset lets ``deploy-docs`` push, as it only forbids deletion and
   force-pushes.
 - **Tag ruleset** ``release tags 2.5+ [admins only]``: only admins can create, move or
   delete tags ``2.5*`` to ``2.9*`` and ``3*`` to ``9*``, i.e., the release tags from
