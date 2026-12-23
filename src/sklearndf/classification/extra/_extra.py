@@ -22,7 +22,9 @@ try:
 
     remove_invalid_lgbm_type_hint(LGBMClassifier)
 except ImportError as import_error:
-    LGBMClassifier = _make_missing_estimator(
+    # misc: mypy sees the class imported above; this mock-up takes its place only
+    # if the import fails
+    LGBMClassifier = _make_missing_estimator(  # type: ignore[misc]
         "LGBMClassifier",
         ClassifierMixin,
         module=__name__,
@@ -32,9 +34,11 @@ except ImportError as import_error:
 
 try:
     # import xgboost classes only if installed
-    from xgboost import XGBClassifier
+    from xgboost.sklearn import XGBClassifier
 except ImportError as import_error:
-    XGBClassifier = _make_missing_estimator(
+    # misc: mypy sees the class imported above; this mock-up takes its place only
+    # if the import fails
+    XGBClassifier = _make_missing_estimator(  # type: ignore[misc]
         "XGBClassifier",
         ClassifierMixin,
         module=__name__,

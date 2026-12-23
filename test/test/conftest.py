@@ -138,9 +138,10 @@ def iris_target_sr(
     Provide the target of the iris dataset as a series of class names.
     """
     # replace numerical targets with actual class labels
-    return iris_df.loc[:, iris_target_name].apply(
+    target: pd.Series = iris_df.loc[:, iris_target_name].apply(
         lambda x: iris_dataset.target_names[int(x)]
     )
+    return target
 
 
 @pytest.fixture

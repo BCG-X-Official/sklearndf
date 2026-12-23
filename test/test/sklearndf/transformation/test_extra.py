@@ -36,7 +36,7 @@ __arfs_1_1__ = Version("1.1")
 
 # set up a regressors for use in the feature selection tests
 
-regressor_params = {
+regressor_params: dict[str, Any] = {
     "max_depth": 5,
     "n_jobs": -3,
     "random_state": 42,

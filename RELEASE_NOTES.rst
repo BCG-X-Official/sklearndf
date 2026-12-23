@@ -184,6 +184,40 @@ no longer released as a conda package.
 - DOC: the tutorial notebook runs with current versions of *scikit-learn* again
   (``OneHotEncoder(sparse_output=False)`` instead of ``sparse=False``, and default
   missing values for the ``SimpleImputer``), and is committed with current outputs
+- BUILD: |mypy| checks *sklearndf* against the real types of its dependencies:
+  the mypy pre-commit hook installs *gamma-pytools*, *numpy*, *pandas*, *scipy*,
+  *scikit-learn*, *packaging*, |lightgbm|, |xgboost|, *pytest* and *Sphinx*, plus the
+  stub packages *pandas-stubs* and *scipy-stubs*, with the same version ranges as
+  ``pyproject.toml``; only packages without any type information (*scikit-learn*,
+  *joblib*, *boruta* and *arfs*) are ignored, instead of also treating *numpy*,
+  *pandas*, *scipy*, |lightgbm| and |xgboost| as untyped
+- API: :meth:`.SupervisedLearnerDF.score` and its implementations accept a data
+  frame as arg ``y``, as documented, and :meth:`.TransformerWrapperDF.fit_transform`
+  accepts a data frame as arg ``y``, as :meth:`.TransformerDF.fit_transform` does;
+  the numpy adapters such as :class:`.RegressorNPDF` accept numpy arrays, sparse
+  matrices, series and data frames as arg ``X`` of all their methods, and
+  :meth:`.SupervisedLearnerNPDF.score` accepts a data frame as arg ``y``. All of
+  these widen the annotations of the arguments; no behaviour changes
+- FIX: :meth:`.TransformerNPDF.transform` called the ``predict`` method of its
+  delegate transformer instead of ``transform``, and failed with an
+  :class:`AttributeError`
+- FIX: the ``labels_`` property of a fitted :class:`.ClusterPipelineDF` failed with a
+  :class:`TypeError`, as the pipeline declared the method that provides the labels as
+  a property
+- FIX: the output feature names of a :class:`.FeatureUnionDF` whose transformers are
+  all dropped failed with a :class:`TypeError`; they are now an empty index
+- FIX: DF estimators no longer pass the ``copy`` argument to
+  :meth:`pandas.DataFrame.reindex` when they align the columns of their input with
+  the features they were fitted with, which issued a deprecation warning with
+  *pandas* |nbsp| 3 whenever the column index of the input was not the identical
+  index object, i.e., on almost every call of ``predict`` or ``transform``; an input
+  whose columns are already in the expected order is passed on without reindexing
+  and without a copy
+- FIX: :class:`.IsotonicRegressionDF` can be fitted on a single sparse column, which
+  failed with an :class:`AttributeError`
+- API: :meth:`.LearnerPipelineDF.preprocess` accepts a series as arg ``X``, as the
+  other methods of the pipeline do, and returns it unchanged if the pipeline has no
+  preprocessing step; for a data frame, it still returns a data frame
 
 
 *skelearndf* 2.4

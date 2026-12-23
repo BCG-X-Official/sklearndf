@@ -215,16 +215,18 @@ show_error_codes = true
 exclude = ["sphinx/base/"]
 
 [[tool.mypy.overrides]]
+# only for modules without type information; all other third-party packages are
+# installed with their inline types (or stub packages) in the mypy pre-commit hook, so
+# that a missing one fails the check instead of silently becoming Any
 module = [
+    # arfs and boruta are optional dependencies without inline types or stub packages
     "arfs.*",
     "boruta.*",
-    "conf_base",  # provided by sphinx/base at docs build time
+    # provided by sphinx/base, which is downloaded at docs build time
+    "conf_base",
+    # joblib ships no type information
     "joblib.*",
-    "lightgbm.*",
-    "packaging.*",
-    "pandas.*",
-    "scipy.*",
+    # scikit-learn ships no type information, and there is no maintained stub package
     "sklearn.*",
-    "xgboost.*"
 ]
 ignore_missing_imports = true

@@ -13,6 +13,7 @@ from typing import Any, cast
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from pandas.api.extensions import ExtensionArray
 from scipy import sparse
 from sklearn.base import TransformerMixin
 from sklearn.compose import ColumnTransformer
@@ -24,7 +25,12 @@ from sklearn.manifold import Isomap
 from sklearn.preprocessing import FunctionTransformer, KBinsDiscretizer, OneHotEncoder
 
 from sklearndf import TransformerDF
-from sklearndf._util import hstack_frames, is_sparse_frame, sparse_frame_density
+from sklearndf._util import (
+    hstack_frames,
+    is_sparse_frame,
+    sparse_frame_density,
+    sparse_frame_to_coo,
+)
 from sklearndf.wrapper import TransformerWrapperDF
 
 log = logging.getLogger(__name__)
@@ -75,30 +81,29 @@ class NumpyTransformerWrapperDF[T_Transformer: TransformerMixin](
         self,
         X: pd.DataFrame,
     ) -> npt.NDArray[Any] | sparse.csr_matrix:
-        return self._frame_or_series_to_array(X)
+        return self._frame_to_array(X)
 
     def _adjust_y_type_for_delegate(
         self, y: pd.Series | pd.DataFrame | None
-    ) -> npt.NDArray[Any] | pd.arrays.SparseArray | sparse.csr_matrix | None:
-        return None if y is None else self._frame_or_series_to_array(y)
-
-    def _frame_or_series_to_array(
-        self, df: pd.Series | pd.DataFrame
-    ) -> npt.NDArray[Any] | pd.arrays.SparseArray | sparse.csr_matrix:
-        if df.ndim == 1:
+    ) -> npt.NDArray[Any] | ExtensionArray | sparse.csr_matrix | None:
+        if y is None:
+            return None
+        if isinstance(y, pd.Series):
             # PD011: a sparse series must remain a sparse array, which .to_numpy() would
             # convert to a dense array
-            return df.values  # noqa: PD011
+            return y.values  # noqa: PD011
+        return self._frame_to_array(y)
 
+    def _frame_to_array(self, df: pd.DataFrame) -> npt.NDArray[Any] | sparse.csr_matrix:
         sparse_threshold = self._get_sparse_threshold()
 
         if sparse_threshold > 0.0 and sparse_frame_density(df) < sparse_threshold:
             return sparse.hstack(
                 [
                     (
-                        sr.to_frame().sparse.to_coo()
+                        sparse_frame_to_coo(sr.to_frame())
                         if isinstance(sr.dtype, pd.SparseDtype)
-                        else sr.to_numpy().reshape(-1, 1)
+                        else sparse.coo_matrix(sr.to_numpy().reshape(-1, 1))
                     )
                     for _, sr in df.items()
                 ]
@@ -107,9 +112,8 @@ class NumpyTransformerWrapperDF[T_Transformer: TransformerMixin](
         return df.to_numpy()
 
     def _get_sparse_threshold(self) -> float:
-        # return the density below which _frame_or_series_to_array will
-        # convert series and data frames to sparse matrices instead of
-        # dense arrays
+        # return the density below which _frame_to_array converts data frames to
+        # sparse matrices instead of dense arrays
         return 0.3
 
 
@@ -126,7 +130,7 @@ class SingleColumnTransformerWrapperDF[T_Transformer: TransformerMixin](
         X: pd.Series | pd.DataFrame,
         y: T_Target,
         *,
-        expected_columns: pd.Index = None,
+        expected_columns: pd.Index | None = None,
     ) -> tuple[pd.DataFrame, T_Target]:
         X, y = super()._validate_parameter_types(
             X, y, expected_columns=expected_columns
@@ -276,7 +280,10 @@ class ComponentsDimensionalityReductionWrapperDF[T_Transformer: TransformerMixin
 
     # noinspection PyPep8Naming
     def _post_fit(
-        self, X: pd.DataFrame, y: pd.Series | None = None, **fit_params: Any
+        self,
+        X: pd.DataFrame,
+        y: pd.Series | pd.DataFrame | None = None,
+        **fit_params: Any,
     ) -> None:
         # noinspection PyProtectedMember
         super()._post_fit(X, y, **fit_params)
@@ -305,7 +312,8 @@ class FeatureSelectionWrapperDF[T_Transformer: TransformerMixin](
 
     def _get_features_out(self) -> pd.Index:
         get_support = getattr(self.native_estimator, self._ATTR_GET_SUPPORT)
-        return self.feature_names_in_[get_support()]
+        support: npt.NDArray[np.bool_] = get_support()
+        return self.feature_names_in_[support]
 
     # noinspection PyPep8Naming
 
@@ -327,7 +335,8 @@ class ColumnTransformerSparseFrames(
         *,
         n_samples: int | None = None,
     ) -> npt.NDArray[Any] | sparse.spmatrix | pd.DataFrame:
-        if all(isinstance(X, pd.DataFrame) for X in Xs):
+        frames = [X for X in Xs if isinstance(X, pd.DataFrame)]
+        if len(frames) == len(Xs):
             stacked: pd.DataFrame
 
             if self.verbose_feature_names_out:
@@ -340,18 +349,23 @@ class ColumnTransformerSparseFrames(
                 if self._remainder[2] and self.remainder != "drop":
                     # Remainder columns exist and are not being dropped
                     prefixes.append("remainder")
-                stacked = hstack_frames(Xs, prefixes=prefixes)
+                stacked = hstack_frames(frames, prefixes=prefixes)
             else:
-                stacked = hstack_frames(Xs)
+                stacked = hstack_frames(frames)
             self.sparse_output_ = is_sparse_frame(stacked)
             return stacked
         if n_samples is None:
             # Do not pass n_samples if we did not receive it, for backwards
             # compatibility
             # noinspection PyArgumentList
-            return super()._hstack(Xs)
+            return cast(
+                "npt.NDArray[Any] | sparse.spmatrix | pd.DataFrame", super()._hstack(Xs)
+            )
         # Only pass n_samples if we receive it
-        return super()._hstack(Xs, n_samples=n_samples)
+        return cast(
+            "npt.NDArray[Any] | sparse.spmatrix | pd.DataFrame",
+            super()._hstack(Xs, n_samples=n_samples),
+        )
 
 
 class ColumnTransformerWrapperDF(
@@ -441,7 +455,9 @@ class ColumnTransformerWrapperDF(
                 # 'passthrough' transformer, and in that case need to look up the
                 # associated column names
                 if all(isinstance(column, int) for column in columns):
-                    output_column_names = self._get_features_in().to_numpy()[columns]
+                    output_column_names = self._get_features_in().to_numpy()[
+                        list(columns)
+                    ]
                 else:
                     output_column_names = np.array(columns)
                 input_column_names = output_column_names
@@ -470,7 +486,8 @@ class ColumnTransformerWrapperDF(
 
             return pd.Series(index=output_column_names, data=input_column_names)
 
-        return pd.concat(
+        # pandas-stubs cannot infer the type of a concatenation of series of Any
+        features_original: pd.Series = pd.concat(
             [
                 _features_original(transformer_name, df_transformer, columns)
                 for transformer_name, df_transformer, columns in (
@@ -482,6 +499,7 @@ class ColumnTransformerWrapperDF(
                 )
             ]
         )
+        return features_original
 
 
 class ImputerWrapperDF[T_Imputer: (SimpleImputer, IterativeImputer)](
@@ -502,7 +520,9 @@ class ImputerWrapperDF[T_Imputer: (SimpleImputer, IterativeImputer)](
         ) -> list[bool] | npt.NDArray[np.bool_]:
             if issubclass(stats.dtype.type, float):
                 return cast("npt.NDArray[np.bool_]", np.isnan(stats))
-            return [x is None or (isinstance(x, float) and np.isnan(x)) for x in stats]
+            return [
+                x is None or (isinstance(x, float) and bool(np.isnan(x))) for x in stats
+            ]
 
         # implementation for SimpleImputer
         if hasattr(delegate_estimator, "statistics_"):
@@ -519,7 +539,7 @@ class ImputerWrapperDF[T_Imputer: (SimpleImputer, IterativeImputer)](
             nan_mask = np.all(delegate_estimator._mask_fit_X, axis=0)  # noqa: SLF001
 
         # the imputed columns are all ingoing columns, except the ones that were dropped
-        imputed_columns = self.feature_names_in_.delete(np.argwhere(nan_mask).tolist())
+        imputed_columns = self.feature_names_in_.delete(np.flatnonzero(nan_mask))
         features_original = pd.Series(
             index=imputed_columns, data=imputed_columns.values
         )
@@ -535,9 +555,11 @@ class ImputerWrapperDF[T_Imputer: (SimpleImputer, IterativeImputer)](
                 features_in=self.feature_names_in_,
                 output_names=self.output_names_,
             )
-            return pd.concat(
+            # pandas-stubs cannot infer the type of a concatenation of series of Any
+            features_with_indicator: pd.Series = pd.concat(
                 [features_original, missing_indicator.feature_names_original_]
             )
+            return features_with_indicator
         return features_original
 
 
@@ -595,11 +617,15 @@ class PolynomialTransformerWrapperDF[T_Polynomial: TransformerMixin](
     """
 
     def _get_features_out(self) -> pd.Index:
-        return pd.Index(
+        feature_names_out: npt.NDArray[np.object_] = (
             self.native_estimator.get_feature_names_out(
                 self.feature_names_in_.to_numpy().astype(str)
             )
         )
+        # with some versions of numpy, pandas-stubs cannot infer the type of an index of
+        # an object array
+        features_out: pd.Index = pd.Index(feature_names_out)
+        return features_out
 
 
 class OneHotEncoderWrapperDF(TransformerWrapperDF[OneHotEncoder], metaclass=ABCMeta):
@@ -762,7 +788,9 @@ class VectorizerWrapperDF[T_Transformer: TransformerMixin](
 
     def _get_features_out(self) -> pd.Index:
         try:
-            feature_names = self.native_estimator.get_feature_names_out()
+            feature_names: npt.NDArray[np.object_] = (
+                self.native_estimator.get_feature_names_out()
+            )
         except AttributeError:
             try:
                 n_features = self.native_estimator.n_features
@@ -775,7 +803,9 @@ class VectorizerWrapperDF[T_Transformer: TransformerMixin](
             else:
                 return pd.RangeIndex(n_features)
         else:
-            return pd.Index(feature_names)
+            # see PolynomialTransformerWrapperDF._get_features_out
+            features_out: pd.Index = pd.Index(feature_names)
+            return features_out
 
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:

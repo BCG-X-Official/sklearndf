@@ -6,7 +6,7 @@ Estimator adapter classes to handle numpy arrays in meta-estimators.
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import Any, Self
+from typing import Any, Self, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -22,6 +22,7 @@ from sklearndf import (
     SupervisedLearnerDF,
     TransformerDF,
 )
+from sklearndf._util import sparse_frame_from_spmatrix
 
 log = logging.getLogger(__name__)
 
@@ -118,23 +119,40 @@ class EstimatorNPDF[T_DelegateEstimatorDF: EstimatorDF](
         if isinstance(X, (pd.Series, pd.DataFrame)):
             return _pandas_X_to_frame(X, column_names=column_names)
         try:
-            ndim = X.ndim
+            shape = X.shape
         except AttributeError:
             msg = (
                 f"expected numpy array, sparse matrix, pandas series or data frame "
                 f"but got a {type(X).__name__}"
             )
             raise TypeError(msg) from None
+        ndim = len(shape)
         # PLR2004: the features are a two-dimensional array
         if ndim != 2:  # noqa: PLR2004
             msg = f"expected 2-dimensional array but got {ndim} dimensions"
             raise TypeError(msg)
-        if column_names is not None and X.shape[1] != len(column_names):
-            msg = f"expected {len(column_names)} columns but got {X.shape[1]}"
-            raise ValueError(msg)
+        if column_names is None:
+            columns = None
+        else:
+            if shape[1] != len(column_names):
+                msg = f"expected {len(column_names)} columns but got {shape[1]}"
+                raise ValueError(msg)
+            columns = list(column_names)
         if isinstance(X, sparse.spmatrix):
-            return pd.DataFrame.sparse.from_spmatrix(X, columns=column_names)
-        return pd.DataFrame(X, columns=column_names)
+            return sparse_frame_from_spmatrix(X, columns=columns)
+        return pd.DataFrame(X, columns=columns)
+
+    @overload
+    @staticmethod
+    def _ensure_y_series_or_frame(
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame,
+    ) -> pd.Series | pd.DataFrame: ...
+
+    @overload
+    @staticmethod
+    def _ensure_y_series_or_frame(
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None,
+    ) -> pd.Series | pd.DataFrame | None: ...
 
     @staticmethod
     def _ensure_y_series_or_frame(
@@ -164,7 +182,9 @@ class LearnerNPDF[T_DelegateLearnerDF: LearnerDF](
     column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
     def predict(
-        self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
     ) -> pd.Series | pd.DataFrame:
         """See superclass."""
         return self.delegate.predict(self._ensure_X_frame(X), **predict_params)
@@ -185,8 +205,8 @@ class SupervisedLearnerNPDF[T_DelegateSupervisedLearnerDF: SupervisedLearnerDF](
 
     def score(
         self,
-        X: npt.NDArray[Any] | pd.DataFrame,
-        y: npt.NDArray[Any] | pd.Series,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        y: npt.NDArray[Any] | pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See superclass."""
@@ -215,13 +235,17 @@ class ClassifierNPDF[T_DelegateClassifierDF: ClassifierDF](
         return self.delegate._get_classes()  # noqa: SLF001
 
     def predict_proba(
-        self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
     ) -> pd.DataFrame | list[pd.DataFrame]:
         """See superclass."""
         return self.delegate.predict_proba(self._ensure_X_frame(X), **predict_params)
 
     def predict_log_proba(
-        self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
     ) -> pd.DataFrame | list[pd.DataFrame]:
         """See superclass."""
         return self.delegate.predict_log_proba(
@@ -229,7 +253,9 @@ class ClassifierNPDF[T_DelegateClassifierDF: ClassifierDF](
         )
 
     def decision_function(
-        self, X: npt.NDArray[Any] | pd.DataFrame, **predict_params: Any
+        self,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
+        **predict_params: Any,
     ) -> pd.Series | pd.DataFrame:
         """See superclass."""
         return self.delegate.decision_function(
@@ -263,17 +289,21 @@ class TransformerNPDF[T_DelegateTransformerDF: TransformerDF](
     delegate: T_DelegateTransformerDF
     column_names: Sequence[str] | Callable[[], Sequence[str]] | None
 
-    def transform(self, X: npt.NDArray[Any] | pd.DataFrame) -> pd.DataFrame:
+    def transform(
+        self, X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame
+    ) -> pd.DataFrame:
         """See superclass."""
-        return self.delegate.predict(self._ensure_X_frame(X))
+        return self.delegate.transform(self._ensure_X_frame(X))
 
-    def inverse_transform(self, X: npt.NDArray[Any] | pd.DataFrame) -> pd.DataFrame:
+    def inverse_transform(
+        self, X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame
+    ) -> pd.DataFrame:
         """See superclass."""
         return self.delegate.inverse_transform(self._ensure_X_frame(X))
 
     def fit_transform(
         self,
-        X: npt.NDArray[Any] | pd.DataFrame,
+        X: npt.NDArray[Any] | sparse.spmatrix | pd.Series | pd.DataFrame,
         y: npt.NDArray[Any] | pd.Series | pd.DataFrame | None = None,
         **fit_params: Any,
     ) -> pd.DataFrame:

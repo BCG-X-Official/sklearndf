@@ -6,9 +6,11 @@ Auxiliary functions for internal use.
 
 import math
 import numbers
+from collections.abc import Sequence
 from typing import Any, cast
 
 import pandas as pd
+from scipy import sparse
 
 # the auxiliary functions are used across sklearndf, but are not part of its public API:
 # this module is not imported into any public module
@@ -18,6 +20,8 @@ __all__ = [
     "is_sparse_frame",
     "remove_invalid_lgbm_type_hint",
     "sparse_frame_density",
+    "sparse_frame_from_spmatrix",
+    "sparse_frame_to_coo",
 ]
 
 
@@ -75,10 +79,48 @@ def sparse_frame_density(frame: pd.DataFrame) -> float:
 
     def _density(sr: pd.Series) -> float:
         if isinstance(sr.dtype, pd.SparseDtype):
-            return cast("float", sr.sparse.density)
+            # pandas-stubs declares the sparse accessor without a type
+            return cast("float", sr.sparse.density)  # type: ignore[attr-defined]
         return 1.0
 
     return sum(_density(sr) for _, sr in frame.items()) / len(frame.columns)
+
+
+def sparse_frame_from_spmatrix(
+    data: sparse.spmatrix,
+    *,
+    index: pd.Index | None = None,
+    columns: pd.Index | Sequence[str] | None = None,
+) -> pd.DataFrame:
+    """
+    Create a data frame with sparse columns from a sparse matrix.
+
+    :param data: the sparse matrix
+    :param index: the row index of the data frame (default: a range index)
+    :param columns: the column names of the data frame (default: a range index)
+    :return: the data frame with sparse columns
+    """
+    # pandas-stubs declares the sparse accessor without a type
+    return cast(
+        "pd.DataFrame",
+        pd.DataFrame.sparse.from_spmatrix(  # type: ignore[attr-defined]
+            data, index=index, columns=columns
+        ),
+    )
+
+
+def sparse_frame_to_coo(frame: pd.DataFrame) -> sparse.coo_matrix:
+    """
+    Convert a data frame with sparse columns to a sparse matrix in COO format.
+
+    :param frame: a data frame whose columns are all sparse
+    :return: the sparse matrix
+    """
+    # pandas-stubs declares the sparse accessor without a type
+    return cast(
+        "sparse.coo_matrix",
+        frame.sparse.to_coo(),  # type: ignore[attr-defined]
+    )
 
 
 def remove_invalid_lgbm_type_hint(lgbm_type: type[Any]) -> None:

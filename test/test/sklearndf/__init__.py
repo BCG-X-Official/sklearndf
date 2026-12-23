@@ -8,6 +8,7 @@ import re
 import sys
 from collections.abc import Iterable
 from types import ModuleType
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 import sklearn
@@ -19,6 +20,9 @@ from sklearndf import EstimatorDF, LearnerDF, TransformerDF
 from sklearndf.pipeline.wrapper import FeatureUnionSparseFrames
 from sklearndf.transformation.wrapper import ColumnTransformerSparseFrames
 from sklearndf.wrapper import EstimatorWrapperDF
+
+if TYPE_CHECKING:
+    import numpy.typing as npt
 
 OVERRIDDEN_SKLEARN_CLASSES = {
     ColumnTransformerSparseFrames: ColumnTransformer,
@@ -152,6 +156,7 @@ def _check_sklearndf_call(
     # Re-run the predict/transform ahead of fitting, and compare errors
     # across sklearn and sklearndf:
     sklearn_exception: Exception | None = None
+    x: npt.NDArray[Any]
     try:
         if func_to_call == "transform":
             x = test_x.to_numpy()

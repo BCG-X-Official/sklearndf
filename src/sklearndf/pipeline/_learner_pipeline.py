@@ -6,7 +6,7 @@ Two-step pipelines with an optional preprocessing step and a learner step.
 
 import logging
 from abc import ABCMeta, abstractmethod
-from typing import Any, Self
+from typing import Any, Self, overload
 
 import numpy.typing as npt
 import pandas as pd
@@ -111,7 +111,7 @@ class _EstimatorPipelineDF[T_FinalEstimatorDF: EstimatorDF](
             estimator implementations
         :return: ``self``
         """
-        x_preprocessed: pd.DataFrame = self._pre_fit_transform(X, y, **fit_params)
+        x_preprocessed = self._pre_fit_transform(X, y, **fit_params)
 
         if sample_weight is None:
             self.final_estimator.fit(x_preprocessed, y, **fit_params)
@@ -130,14 +130,24 @@ class _EstimatorPipelineDF[T_FinalEstimatorDF: EstimatorDF](
         ) and self.final_estimator.is_fitted
 
     # noinspection PyPep8Naming
-    def preprocess(self, X: pd.DataFrame) -> pd.DataFrame:
+    @overload
+    def preprocess(self, X: pd.DataFrame) -> pd.DataFrame: ...
+
+    # noinspection PyPep8Naming
+    @overload
+    def preprocess(self, X: pd.Series | pd.DataFrame) -> pd.Series | pd.DataFrame: ...
+
+    # noinspection PyPep8Naming
+    def preprocess(self, X: pd.Series | pd.DataFrame) -> pd.Series | pd.DataFrame:
         """
         Preprocess the given feature values using this pipeline's preprocessing step.
 
         If the pipeline has no preprocessing step, return the input unchanged.
 
-        :param X: input data frame with observations as rows and features as columns
-        :return: the preprocessed input data frame
+        :param X: input series or data frame with observations as rows and features as
+            columns
+        :return: the preprocessed input data frame, or the unchanged input if the
+            pipeline has no preprocessing step
         """
         if self.preprocessing is not None:
             return self.preprocessing.transform(X)
@@ -167,8 +177,11 @@ class _EstimatorPipelineDF[T_FinalEstimatorDF: EstimatorDF](
 
     # noinspection PyPep8Naming
     def _pre_fit_transform(
-        self, X: pd.DataFrame, y: pd.Series, **fit_params: Any
-    ) -> pd.DataFrame:
+        self,
+        X: pd.Series | pd.DataFrame,
+        y: pd.Series | pd.DataFrame | None,
+        **fit_params: Any,
+    ) -> pd.Series | pd.DataFrame:
         if self.preprocessing is not None:
             return self.preprocessing.fit_transform(X, y, **fit_params)
         return X
@@ -210,10 +223,13 @@ class SupervisedLearnerPipelineDF[T_FinalSupervisedLearnerDF: SupervisedLearnerD
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series | None = None,
+        y: pd.Series | pd.DataFrame | None = None,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See superclass."""
+        if y is None:
+            msg = "arg y must not be None"
+            raise ValueError(msg)
         if sample_weight is None:
             return self.final_estimator.score(self.preprocess(X), y)
         return self.final_estimator.score(
@@ -375,9 +391,7 @@ class ClusterPipelineDF[T_FinalClusterDF: ClusterDF](
         """See superclass."""
         return "cluster"
 
-    @property
     def _get_labels(self) -> pd.Series:
-        """See superclass."""
         # SLF001: forward to the DF estimator of the pipeline step
         return self.final_estimator._get_labels()  # noqa: SLF001
 

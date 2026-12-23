@@ -10,6 +10,7 @@ from typing import Any, Self, cast
 
 import numpy.typing as npt
 import pandas as pd
+from scipy import sparse
 from sklearn.base import RegressorMixin
 from sklearn.isotonic import IsotonicRegression
 from sklearn.multioutput import MultiOutputRegressor
@@ -134,4 +135,8 @@ class IsotonicRegressionWrapperDF(
     # noinspection PyPep8Naming
     def _adjust_X_type_for_delegate(self, X: pd.DataFrame) -> npt.NDArray[Any]:
         arr = super()._adjust_X_type_for_delegate(X)
+        if isinstance(arr, sparse.spmatrix):
+            # IsotonicRegression does not accept sparse input; a single sparse column
+            # is converted to a dense array
+            arr = arr.toarray()
         return arr.ravel()

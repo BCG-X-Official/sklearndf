@@ -18,6 +18,8 @@ from sklearndf.transformation.wrapper import (
 from sklearndf.wrapper import MetaEstimatorWrapperDF
 
 if TYPE_CHECKING:
+    import numpy as np
+    import numpy.typing as npt
     import pandas as pd
 
 log = logging.getLogger(__name__)
@@ -46,7 +48,8 @@ class BorutaPyWrapperDF(
     """
 
     def _get_features_out(self) -> pd.Index:
-        return self.feature_names_in_[self.native_estimator.support_]
+        support: npt.NDArray[np.bool_] = self.native_estimator.support_
+        return self.feature_names_in_[support]
 
     def _get_sparse_threshold(self) -> float:
         # don't allow sparse input
@@ -65,7 +68,8 @@ class ARFSWrapperDF[T_FeatureSelector: SelectorMixin](
     """
 
     def _get_features_out(self) -> pd.Index:
-        return self.feature_names_in_[self.native_estimator.support_]
+        support: npt.NDArray[np.bool_] = self.native_estimator.support_
+        return self.feature_names_in_[support]
 
     def _get_sparse_threshold(self) -> float:
         # don't allow sparse input

@@ -131,7 +131,7 @@ class MultiOutputClassifierWrapperDF(
         prediction: (
             pd.Series | pd.DataFrame | list[npt.NDArray[Any]] | npt.NDArray[Any]
         ),
-        classes: Sequence[Any] | None = None,
+        classes: pd.Index | npt.NDArray[Any] | range | None = None,
     ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
         # if we have a multi-output classifier, prediction of probabilities
         # yields a list of NumPy arrays
@@ -155,11 +155,20 @@ class MultiOutputClassifierWrapperDF(
         # individual class labels for each output; otherwise we cannot assign class
         # labels
         estimators = getattr(delegate_estimator, "estimators_", None)
+        # the prediction for each output is a 2-d array, which yields a data frame
         if estimators is None:
-            return [with_class_labels(X=X, prediction=output) for output in prediction]
+            return [
+                cast("pd.DataFrame", with_class_labels(X=X, prediction=output))
+                for output in prediction
+            ]
         return [
-            with_class_labels(
-                X=X, prediction=output, classes=getattr(estimator, "classes_", None)
+            cast(
+                "pd.DataFrame",
+                with_class_labels(
+                    X=X,
+                    prediction=output,
+                    classes=getattr(estimator, "classes_", None),
+                ),
             )
             for estimator, output in zip(estimators, prediction, strict=True)
         ]
@@ -182,7 +191,7 @@ class ClassifierChainWrapperDF(
         prediction: (
             pd.Series | pd.DataFrame | list[npt.NDArray[Any]] | npt.NDArray[Any]
         ),
-        classes: Sequence[Any] | None = None,
+        classes: pd.Index | npt.NDArray[Any] | range | None = None,
     ) -> pd.Series | pd.DataFrame | list[pd.DataFrame]:
         # the class names of the chained outputs are not known, so we number them
         return super()._prediction_with_class_labels(

@@ -416,7 +416,8 @@ def test_feature_union(
 
     # if the output is sparse, make it dense
     if sparse_output:
-        transformed = transformed.sparse.to_dense()
+        # pandas-stubs declares the sparse accessor without a type
+        transformed = transformed.sparse.to_dense()  # type: ignore[attr-defined]
 
     # assert that the one-hot encoding is as expected
     assert_frame_equal(

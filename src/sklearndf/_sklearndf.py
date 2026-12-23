@@ -333,7 +333,7 @@ class SupervisedLearnerDF(LearnerDF, metaclass=ABCMeta):
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series,
+        y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """
@@ -387,7 +387,7 @@ class TransformerDF(
         :param kwargs: transformer keyword parameters
         """  # noqa: D205
         super().__init__(*args, **kwargs)
-        self._features_original = None
+        self._features_original: pd.Series | None = None
 
     @property
     @fitted_only(not_fitted_error=AttributeError)
@@ -495,7 +495,7 @@ class RegressorDF(
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series,
+        y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See :meth:`.SupervisedLearnerDF.score`."""
@@ -598,7 +598,7 @@ class ClassifierDF(
     def score(
         self,
         X: pd.Series | pd.DataFrame,
-        y: pd.Series,
+        y: pd.Series | pd.DataFrame,
         sample_weight: pd.Series | None = None,
     ) -> float:
         """See :meth:`.SupervisedLearnerDF.score`."""
