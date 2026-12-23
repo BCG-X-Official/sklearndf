@@ -27,13 +27,13 @@ def hstack_frames(
     prefixes: list[str] | None = None,
 ) -> pd.DataFrame:
     """
-    If only data frames are passed, stack them horizontally.
+    Stack data frames horizontally.
 
-    :param frames: a list of array-likes
+    :param frames: the data frames to stack
     :param prefixes: an optional list of prefixes to use for the columns of each data
-        frame in arg ``frames``; must have the same length as arg ``frames``
-    :return: the stacked data frame if all elements of ``frames`` are data frames;
-        ``None`` otherwise
+        frame in arg ``frames``, separated from the column names by ``__``; must have
+        the same length as arg ``frames``
+    :return: the stacked data frame
     :raises ValueError: the number of prefixes does not match the number of frames
     """
     if prefixes is not None:
