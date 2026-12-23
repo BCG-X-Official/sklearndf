@@ -164,8 +164,9 @@ no longer released as a conda package.
   |nbsp| 1.7, the newest supported release, and of *arfs*. New unit tests build the
   docstrings of all public modules offline in nitpicky mode (``test_doc_links.py``),
   and check that every exception raised explicitly by a public function or method is
-  documented with a ``:raises:`` field (``test_doc_raises.py``); the members that the
-  DF wrapper classes mirror from the native estimators are exempt from both, as from
+  documented with a ``:raises:`` field (``test_doc_raises.py``); both skip members
+  defined outside *sklearndf*, e.g., those that the DF classes inherit from
+  *scikit-learn*, and the DF wrapper classes of native estimators remain exempt from
   the parameter validation of ``test_docs.py``
 - DOC: document the exceptions raised by the constructors of the learner pipelines,
   by :meth:`.SupervisedLearnerDF.score`, by indexing a pipeline with a slice

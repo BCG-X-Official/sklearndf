@@ -8,10 +8,10 @@ The build runs in nitpicky mode, so that every cross-reference (e.g.,
 reference to a third-party or standard library object counts as resolved if the
 referenced object can be imported.
 
-The members that the DF wrapper classes mirror from the native estimators are not
-built, see :func:`test.mirroring.is_mirrored_member`: their docstrings follow the
-conventions of the native packages, and the full documentation build replaces them
-with references to the native documentation.
+Members that are defined outside sklearndf, e.g., the members that the DF classes
+inherit from the native estimators, are not built, see
+:func:`test.mirroring.is_foreign_member`: their docstrings follow the conventions of
+the native packages.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING
 from sphinx.application import Sphinx
 
 import sklearndf
-from test.mirroring import is_mirrored_member
+from test.mirroring import is_foreign_member
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -72,6 +72,10 @@ _LINKABLE_PACKAGES = {
     "xgboost",
 }
 
+# linkable packages that are not installed with the test dependencies, so that
+# references to their objects cannot be checked offline
+_UNINSTALLED_PACKAGES = {"arfs"}
+
 # references that the docs build cannot resolve, and ignores in its configuration
 # (nitpick_ignore in sphinx/source/conf.py): classes of boruta, which publishes no
 # Sphinx documentation, in the class docstrings that the DF wrappers adopt
@@ -111,7 +115,7 @@ def test_doc_links(tmp_path: Path) -> None:
         warning=warnings,
         freshenv=True,
     )
-    _SkipForeignMembers().connect(app)
+    app.connect("autodoc-skip-member", _skip_member)
     app.build()
 
     problems: list[str] = []
@@ -129,51 +133,16 @@ def test_doc_links(tmp_path: Path) -> None:
     )
 
 
-class _SkipForeignMembers:
-    # Skip the members of modules that are imported from outside sklearndf, and the
-    # members of classes that mirror native estimators. Autodoc does not pass the
-    # class to the skip handler, so we track the class whose docstring was processed
-    # last: autodoc processes the docstring of a class before it filters its members.
-
-    def __init__(self) -> None:
-        self.current_class: type | None = None
-
-    def connect(self, app: Sphinx) -> None:
-        app.connect("autodoc-process-docstring", self.track_class)
-        app.connect("autodoc-skip-member", self.skip_member)
-
-    def track_class(  # noqa: PLR0917 (arguments of the Sphinx event)
-        self,
-        app: Sphinx,  # noqa: ARG002
-        what: str,
-        name: str,  # noqa: ARG002
-        obj: object,
-        options: object,  # noqa: ARG002
-        lines: list[str],  # noqa: ARG002
-    ) -> None:
-        if what in ("class", "exception") and isinstance(obj, type):
-            self.current_class = obj
-
-    def skip_member(  # noqa: PLR0917 (arguments of the Sphinx event)
-        self,
-        app: Sphinx,  # noqa: ARG002
-        what: str,
-        name: str,
-        obj: object,
-        skip: bool,  # noqa: ARG002, FBT001
-        options: object,  # noqa: ARG002
-    ) -> bool | None:
-        if what == "module":
-            module = getattr(obj, "__module__", None)
-            if isinstance(module, str) and not module.startswith("sklearndf"):
-                return True
-        elif (
-            what in ("class", "exception")
-            and self.current_class is not None
-            and is_mirrored_member(self.current_class, name, obj)
-        ):
-            return True
-        return None
+def _skip_member(  # noqa: PLR0917 (arguments of the Sphinx event)
+    app: Sphinx,  # noqa: ARG001
+    what: str,  # noqa: ARG001
+    name: str,  # noqa: ARG001
+    obj: object,
+    skip: bool,  # noqa: ARG001, FBT001
+    options: object,  # noqa: ARG001
+) -> bool | None:
+    # skip the members of modules and classes that are defined outside sklearndf
+    return True if is_foreign_member(obj) else None
 
 
 def _public_packages() -> list[str]:
@@ -201,9 +170,9 @@ def _is_linkable(target: str) -> bool:
     parts = target.split(".")
     if parts[0] not in _LINKABLE_PACKAGES and parts[0] not in sys.stdlib_module_names:
         return False
-    if importlib.util.find_spec(parts[0]) is None:
+    if parts[0] in _UNINSTALLED_PACKAGES and importlib.util.find_spec(parts[0]) is None:
         # a package in the intersphinx mapping that is not installed with the test
-        # dependencies, e.g., arfs: the reference cannot be checked offline
+        # dependencies: the reference cannot be checked offline
         return True
     return _object_exists(parts)
 

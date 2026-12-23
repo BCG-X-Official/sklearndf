@@ -13,6 +13,7 @@ import typing
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+import pytest
 from sklearn.base import BaseEstimator, ClassifierMixin, ClusterMixin, RegressorMixin
 from sklearn.linear_model import Ridge
 from sklearn.svm import SVC
@@ -28,6 +29,7 @@ from sklearndf.wrapper import (
     RegressorWrapperDF,
 )
 from sklearndf.wrapper._missing import _make_missing_estimator
+from sklearndf.wrapper._wrapper import _adopt_tag_line
 
 
 class _NativeRegressor(RegressorMixin, BaseEstimator):  # type: ignore[misc]
@@ -231,3 +233,32 @@ def test_class_docstring() -> None:
 
     assert _MissingDF.__doc__ is not None
     assert _MissingDF.__doc__.strip() == "DataFrame wrapper of ``missing.Missing``."
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        # :doc: roles, with and without a title, domain or intersphinx prefix
+        ("see :doc:`/python/estimators`.", "see ``/python/estimators``."),
+        ("see :doc:`the guide <guide>`.", "see the guide."),
+        ("see :std:doc:`/python/estimators`.", "see ``/python/estimators``."),
+        ("see :external+xgboost:doc:`the guide <guide>`.", "see the guide."),
+        ("see :external+xgboost:std:doc:`guide`.", "see ``guide``."),
+        # references to footnotes and citations, with the preceding whitespace
+        ("A regressor [1]_, fitted.", "A regressor, fitted."),
+        ("A regressor [Smith2004]_.", "A regressor."),
+        ("[1]_ A regressor.", " A regressor."),
+        # indexing expressions in literals or math are kept
+        ("The feature ``x[i]_``.", "The feature ``x[i]_``."),
+        (":math:`x[i]_j + a[0][1]_`", ":math:`x[i]_j + a[0][1]_`"),
+        ("The term ``[i]_j``.", "The term ``[i]_j``."),
+    ],
+)
+def test_adopt_tag_line(line: str, expected: str) -> None:
+    """
+    Test the adaptation of a line of a native docstring for its DF wrapper.
+
+    :param line: the line of the native docstring
+    :param expected: the expected line of the docstring of the DF wrapper
+    """
+    assert _adopt_tag_line(line) == expected
