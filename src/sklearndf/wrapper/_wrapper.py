@@ -591,7 +591,8 @@ class EstimatorWrapperDF[T_NativeEstimator: BaseEstimator](
             return X
 
         features_in = self._get_features_in()
-        if X.columns.is_(features_in):
+        if X.columns.is_(features_in) or X.columns.equals(features_in):
+            # pass X on as is: reindexing would copy X under pandas < 3
             return X
         return X.reindex(columns=features_in)
 
@@ -802,7 +803,8 @@ class TransformerWrapperDF[T_NativeTransformer: TransformerMixin](
             # aligned with the output features, and convert the data frame to a
             # numpy array
             features_out = self.feature_names_out_
-            if X.columns.is_(features_out):
+            if X.columns.is_(features_out) or X.columns.equals(features_out):
+                # pass X on as is: reindexing would copy X under pandas < 3
                 return X
             return X.reindex(columns=features_out)
         return super()._adjust_X_columns_for_delegate(X)

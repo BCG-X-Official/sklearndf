@@ -105,6 +105,9 @@ workflow and the shared Sphinx build of *gamma-pytools*.
   :meth:`.SupervisedLearnerNPDF.score` accepts a data frame as arg ``y``; the
   ``sample_weight`` parameter of :meth:`.SupervisedLearnerPipelineDF.score` is
   annotated as an optional series. No behaviour changes
+- API: :meth:`.LearnerPipelineDF.preprocess` accepts a series as arg ``X``, as the
+  other methods of the pipeline do, and returns it unchanged if the pipeline has no
+  preprocessing step; for a data frame, it still returns a data frame
 - FIX: :meth:`.TransformerNPDF.transform` called the ``predict`` method of its
   delegate transformer instead of ``transform``, and failed with an
   :class:`AttributeError`
@@ -125,11 +128,15 @@ workflow and the shared Sphinx build of *gamma-pytools*.
   longer replaces a list of native estimators with a copy, which made cloning fail.
   As cloning uses :meth:`~.EstimatorDF.get_params`, the delegate estimators of the
   clone are the native counterparts of the original's DF delegate estimators
-- FIX: :meth:`.SupervisedLearnerPipelineDF.score` raises a :class:`ValueError` if arg
-  ``y`` is ``None``, instead of leaving it to the final estimator
 - FIX: DF estimators no longer pass the ``copy`` argument to
-  :meth:`pandas.DataFrame.reindex` when they reorder the columns of their input,
-  which issued a deprecation warning with *pandas* |nbsp| 3
+  :meth:`pandas.DataFrame.reindex` when they align the columns of their input with
+  the features they were fitted with, which issued a deprecation warning with
+  *pandas* |nbsp| 3 whenever the column index of the input was not the identical
+  index object, i.e., on almost every call of ``predict`` or ``transform``; an input
+  whose columns are already in the expected order is passed on without reindexing
+  and without a copy
+- FIX: :class:`.IsotonicRegressionDF` can be fitted on a single sparse column, which
+  failed with an :class:`AttributeError`
 - FIX: :func:`typing.get_type_hints` no longer fails with a :class:`NameError` for the
   ``__init__`` method of DF classes whose native class has no ``__init__`` of its own,
   such as :class:`.LabelEncoderDF`
